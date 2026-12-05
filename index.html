@@ -276,7 +276,7 @@ h2.sec{margin:20px 0 8px}
 .t-st.good{color:var(--ok);font-weight:700}
 .t-meter{position:relative;height:64px;margin:16px 6px 0}
 .t-scale{position:absolute;left:0;right:0;top:26px;height:8px;border-radius:8px;background:linear-gradient(90deg,rgba(239,106,94,.45),rgba(240,168,58,.35) 35%,rgba(240,168,58,.35) 65%,rgba(239,106,94,.45))}
-.t-zone{position:absolute;top:18px;height:24px;left:48%;width:4%;border-radius:5px;background:rgba(121,201,123,.45)}
+.t-zone{position:absolute;top:18px;height:24px;left:47%;width:6%;border-radius:5px;background:rgba(121,201,123,.45)}
 .t-ndl{position:absolute;top:6px;width:4px;height:48px;margin-left:-2px;border-radius:3px;background:var(--ink);left:50%;transition:left .1s linear,background .2s}
 .t-ndl.good{background:var(--ok);box-shadow:0 0 12px rgba(121,201,123,.7)}
 .t-ndl.idle{opacity:.25}
@@ -298,7 +298,7 @@ h2.sec{margin:20px 0 8px}
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.7</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.8</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -833,7 +833,7 @@ VIEWS.home = () => {
     <div class="card off"><div class="num">VELOCIDAD</div><h3>Metrónomo con curva</h3><p>Arranca cómodo, sube hasta pasar tu límite y baja a un tempo de trabajo. Guarda tu récord en cada ejercicio.</p></div>
     <div class="card off"><div class="num">CURSO</div><h3>Teoría con tus temas</h3><p>Tonalidad, grados y en qué escala está cada solo, con Pearl Jam, Kings of Leon y grunge.</p></div>
   </section>
-  <p class="foot">Guitar Flow v0.7 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.8 · Tu progreso se guarda en este dispositivo.</p>`;
   return {};
 };
 
@@ -1343,7 +1343,17 @@ VIEWS.tuner = () => {
   const keys = Object.keys(TUNINGS).filter(k => !TUNINGS[k].noTuner);
   let tk = TUNINGS[S.tuning].noTuner ? 'half' : S.tuning;   // "½ tono abajo (notas reales)" suena igual que "½ tono abajo"
   if (store.get('tunerCrom', false)) tk = 'crom';
-  let a4 = store.get('a4', 440), lock = null, okStr = new Set(), okSince = 0;
+  let a4 = store.get('a4', 440), lock = null, okStr = new Set(), win = [];
+  // Afinada = el PROMEDIO del último medio segundo queda dentro de ±3 cents.
+  // (Cada pulsada sale unos cents distinta y la cuerda baja un poquito al apagarse: exigir cada lectura
+  //  por separado haría perseguir diferencias que no son de afinación.)
+  const TOL = 3;
+  function judge(cents){
+    const now = performance.now();
+    win.push([now, cents]); while (win.length && now - win[0][0] > 600) win.shift();
+    const avg = win.reduce((a, w) => a + w[1], 0) / win.length;
+    return win.length >= 5 && now - win[0][0] >= 450 && Math.abs(avg) <= TOL ? 'ok' : '';
+  }
   let hist = [], smooth = null, an = null, anSrc = null, buf = null, timer = 0, attackAt = 0, env = 0, fresh = false, lastGood = 0, pend = null;
 
   const flat = () => tk !== 'crom' && (TUNINGS[tk].shift || 0) < 0;
@@ -1431,11 +1441,11 @@ VIEWS.tuner = () => {
     if (cents == null){ st.innerHTML = '&nbsp;'; st.className = 't-st'; $('#tNdl').style.left = '50%'; $('#tNdl').className = 't-ndl idle'; $('#tHz').innerHTML = '&nbsp;'; return; }
     const c = Math.max(-50, Math.min(50, cents));
     $('#tNdl').style.left = (50 + c) + '%';
-    $('#tNdl').className = 't-ndl' + (Math.abs(cents) <= 2 ? ' good' : '');
+    $('#tNdl').className = 't-ndl' + (Math.abs(cents) <= TOL ? ' good' : '');
     $('#tHz').textContent = hz.toFixed(1) + ' Hz';
     const cs = (cents > 0 ? '+' : '') + cents.toFixed(1) + ' cents';
     if (state === 'ok'){ st.textContent = 'Afinada ✓'; st.className = 't-st good'; }
-    else if (Math.abs(cents) <= 2){ st.textContent = cs + ' · casi…'; st.className = 't-st good'; }
+    else if (Math.abs(cents) <= TOL){ st.textContent = cs + ' · casi…'; st.className = 't-st good'; }
     else { st.textContent = cs + ' · ' + (cents < 0 ? 'apretá (está grave)' : 'aflojá (está aguda)'); st.className = 't-st'; }
   }
 
@@ -1453,7 +1463,7 @@ VIEWS.tuner = () => {
     if (now - lastGood > 1200 && smooth != null) $('#tNdl').classList.add('idle');   // hace rato que no se oye nada claro
     // Umbral de silencio bajo: las cuerdas graves llegan muy despacio al micrófono de una notebook.
     // Lo que decide si hay nota es qué tan clara es la lectura, no el volumen.
-    if (rms < Math.max(0.0025, MIC.gate * 0.3)){ hist = []; okSince = 0; env *= 0.7; if (smooth == null) show('—', targets() ? 'Tocá una cuerda' : 'Tocá una nota', null); return; }
+    if (rms < Math.max(0.0025, MIC.gate * 0.3)){ hist = []; win = []; env *= 0.7; if (smooth == null) show('—', targets() ? 'Tocá una cuerda' : 'Tocá una nota', null); return; }
     // Púa nueva: los primeros ~0,3 s la cuerda suena más aguda y a veces se lee la octava de arriba.
     // Durante ese instante se deja la aguja quieta y se espera a que la nota se asiente.
     let sh = 0; for (let i = 8192 - 1024; i < 8192; i++) sh += buf[i] * buf[i]; sh = Math.sqrt(sh / 1024);
@@ -1490,7 +1500,7 @@ VIEWS.tuner = () => {
       if (pend == null || Math.abs(mf - pend) > 0.3){ pend = mf; return; }
     }
     pend = null; fresh = false;
-    if (smooth != null && Math.abs(mf - smooth) > 0.6){ hist = []; smooth = null; okSince = 0; }
+    if (smooth != null && Math.abs(mf - smooth) > 0.6){ hist = []; smooth = null; win = []; }
     hist.push(mf); if (hist.length > 7) hist.shift();
     const med = median(hist);
     smooth = smooth == null ? med : smooth + 0.25 * (med - smooth);
@@ -1499,7 +1509,7 @@ VIEWS.tuner = () => {
     const t = targets();
     if (!t){
       const n = Math.round(smooth), cents = (smooth - n) * 100;
-      const st = Math.abs(cents) <= 2 ? (okSince ||= performance.now(), performance.now() - okSince > 600 ? 'ok' : '') : (okSince = 0, '');
+      const st = judge(cents);
       return show(name(n) + (Math.floor(n / 12) - 1), 'Cromático', cents, hz, st);
     }
     let i = lock;
@@ -1507,20 +1517,14 @@ VIEWS.tuner = () => {
       let best = 1e9; t.forEach((m, k) => { const d = Math.abs(smooth - m); if (d < best){ best = d; i = k; } });
       if (best > 3.5){   // no se parece a ninguna cuerda: muestro la nota más cercana
         const n = Math.round(smooth);
-        okSince = 0;
+        win = [];
         return show(name(n) + (Math.floor(n / 12) - 1), 'No es ninguna cuerda de esta afinación', (smooth - n) * 100, hz);
       }
     }
-    if (i !== lastTarget){ okSince = 0; lastTarget = i; }
+    if (i !== lastTarget){ win = []; lastTarget = i; }
     const cents = (smooth - t[i]) * 100;
-    let state = '';
-    if (Math.abs(cents) <= 2){
-      if (!okSince) okSince = performance.now();
-      if (performance.now() - okSince > 600){
-        state = 'ok';
-        if (!okStr.has(i)){ okStr.add(i); drawStrings(); sfx('ok'); if (okStr.size === 6) setTimeout(() => toast('¡Guitarra afinada! 🎸'), 300); }
-      }
-    } else okSince = 0;
+    const state = judge(cents);
+    if (state === 'ok' && !okStr.has(i)){ okStr.add(i); drawStrings(); sfx('ok'); if (okStr.size === 6) setTimeout(() => toast('¡Guitarra afinada! 🎸'), 300); }
     show(name(t[i]), `Cuerda ${6 - i}` + (lock != null ? ' (fijada)' : ''), cents, hz, state);
   }
 
