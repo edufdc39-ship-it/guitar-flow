@@ -339,13 +339,15 @@ h2.sec{margin:12px 0 8px}
 .cards .card .meta{font-size:12.5px}
 .soon-list .card{padding:8px 12px}
 .foot{margin-top:10px}
+.lvl-line{font-size:13px;color:var(--mute);margin:10px 0 12px}.lvl-line b{color:var(--amber2)}
+.lvl-up{color:var(--ok)!important}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.9</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.10</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -891,7 +893,7 @@ VIEWS.home = () => {
         <button class="card" data-go="ear2">
           ${earIcon(2)}
           <div class="num">JUEGO 2</div><h3>Intervalos y acordes</h3>
-          <p>Intervalos, mayor o menor, y sacar melodías cortas de oído con la guitarra.</p>
+          <p>Intervalos, tipos de acordes y sacar melodías cortas de oído con la guitarra.</p>
           <div class="meta"><span>3 modos</span><span>Intervalos <b>${store.get('intLevel', 3)}/12</b></span></div>
         </button>
       </section>
@@ -904,13 +906,17 @@ VIEWS.home = () => {
       </div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.9 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.10 · Tu progreso se guarda en este dispositivo.</p>`;
   return {};
 };
 
 /* ---------- Muestra 1: ¿Qué nota es? ---------- */
 VIEWS.g1 = () => {
   let zone = store.get('g1zone', '0-5'), set = store.get('g1set', 'nat');
+  // Niveles: sube solo con una ronda de 90% de aciertos (mínimo 15 respuestas). Con las opciones podés volver atrás.
+  const LV = [['0-5','nat','trastes 0 a 5, solo naturales'], ['0-5','all','trastes 0 a 5, con sostenidos y bemoles'],
+              ['0-12','nat','trastes 0 a 12, solo naturales'], ['0-12','all','todo el mástil, todas las notas']];
+  const lvlNow = () => LV.findIndex(l => l[0] === zone && l[1] === set);
   let st = null, timer = 0, board = null;
   const pcs = () => set === 'nat' ? NATURAL : [...Array(12).keys()];
   const g1Opts = () => (zone === '0-5' && innerWidth < 660) ? { frets:6, dimFrom:6 } : { frets:12, dimFrom: zone === '0-5' ? 6 : null };
@@ -943,14 +949,18 @@ VIEWS.g1 = () => {
         <div class="opt"><span>Notas</span>${chips('set', [['nat','Solo naturales'],['all','Con sostenidos y bemoles']], set)}</div>
       </div>
       <p class="hint">${MIC.on ? '🎤 Micrófono activo: también podés responder tocando la nota en ese lugar.' : 'Tip: si activás el 🎤 de arriba, podés responder tocando la nota en vez de hacer clic.'}</p>
+      <p class="lvl-line" id="lvl"></p>
       <button class="btn big" id="start">Empezar · 60 s</button>
     </div>
     <div id="board" class="boardwrap"></div>`;
+    const lvlTxt = () => $('#lvl').innerHTML = `<b>Nivel ${lvlNow() + 1} de 4</b> · ${lvlNow() === 3 ? 'nivel máximo: todo el mástil.' : 'sube solo cuando hacés una ronda con 90% de aciertos.'} Con las opciones de arriba podés volver a un nivel más fácil.`;
+    lvlTxt();
     const draw = () => { board = makeBoard($('#board'), g1Opts()); };
     draw();
     bindChips(view, (k, v) => {
       if (k === 'zone'){ zone = v; store.set('g1zone', v); draw(); }
       else { set = v; store.set('g1set', v); }
+      lvlTxt();
     });
     $('#start').onclick = start;
   }
@@ -1030,12 +1040,19 @@ VIEWS.g1 = () => {
     sfx('win'); if (rec && st.score > 0) confetti();
     const acc = st.total ? Math.round(st.ok / st.total * 100) : 0;
     const miss = Object.entries(st.miss).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    let up = '';
+    const L = lvlNow();
+    if (acc >= 90 && st.total >= 15 && L < LV.length - 1){
+      [zone, set] = LV[L + 1]; store.set('g1zone', zone); store.set('g1set', set);
+      up = `<p class="sub lvl-up">🎉 <b>¡Subiste al nivel ${L + 2}!</b> Ahora: ${LV[L + 1][2]}.</p>`;
+      setTimeout(() => toast('¡Nivel ' + (L + 2) + '!'), 500);
+    }
     view.innerHTML = gameHead(1, '¿Qué nota es?') + resultHTML({
       title: rec ? '¡NUEVO RÉCORD!' : 'TIEMPO',
       big: st.score, bigSub: 'puntos',
       rows: [['Aciertos', `${st.ok}/${st.total} · ${acc}%`], ['Récord', Math.max(best, st.score)], ['XP', '+' + xp]],
-      extra: miss.length ? `<p class="sub">Para repasar: ${miss.map(([pc, n]) => `<span class="chip bad">${NAMES[S.names][pc]} ×${n}</span>`).join(' ')}</p>`
-                         : (st.total ? '<p class="sub">Cero errores. 👌</p>' : '')
+      extra: up + (miss.length ? `<p class="sub">Para repasar: ${miss.map(([pc, n]) => `<span class="chip bad">${NAMES[S.names][pc]} ×${n}</span>`).join(' ')}</p>`
+                         : (st.total ? '<p class="sub">Cero errores. 👌</p>' : ''))
     });
     $('#again').onclick = start;
   }
@@ -1065,6 +1082,7 @@ VIEWS.g2 = () => {
         <div class="opt"><span>Notas</span>${chips('set', [['nat','Solo naturales'],['all','Todas']], set)}</div>
       </div>
       <p class="hint" id="modeHint"></p>
+      <p class="lvl-line"><b>Nivel ${set === 'nat' ? 1 : 2} de 2</b> · ${set === 'nat' ? 'pasás a todas las notas cuando terminás una partida con 2 errores o menos.' : 'nivel máximo: todas las notas. Con "Solo naturales" volvés al nivel 1.'}</p>
       <button class="btn big" id="start">Empezar · ${ROUNDS} rondas</button>
     </div>
     <div id="board" class="boardwrap"></div>`;
@@ -1179,11 +1197,17 @@ VIEWS.g2 = () => {
     if (rec) store.set('best2', st.score);
     const xp = Math.round(st.score / 10) + 5; addXP(xp); markPracticed();
     if (rec && st.score > 0) confetti();
+    let up = '';
+    if (set === 'nat' && st.wrong <= 2){
+      set = 'all'; store.set('g2set', 'all');
+      up = '<p class="sub lvl-up">🎉 <b>¡Subiste al nivel 2!</b> Ahora también aparecen sostenidos y bemoles.</p>';
+      setTimeout(() => toast('¡Nivel 2!'), 500);
+    }
     view.innerHTML = gameHead(2, 'Cazá las notas') + resultHTML({
       title: rec ? '¡NUEVO RÉCORD!' : 'TERMINASTE',
       big: st.score, bigSub: 'puntos',
       rows: [['Tiempo', secs + ' s'], ['Errores', st.wrong], ['XP', '+' + xp]],
-      extra: `<p class="sub">Notas de esta partida: ${st.targets.map(pc => `<span class="chip">${NAMES[S.names][pc]}</span>`).join(' ')}</p>`
+      extra: up + `<p class="sub">Notas de esta partida: ${st.targets.map(pc => `<span class="chip">${NAMES[S.names][pc]}</span>`).join(' ')}</p>`
     });
     $('#again').onclick = start;
   }
@@ -1201,6 +1225,10 @@ VIEWS.g3 = () => {
   let key = store.get('g3key', 9), box = store.get('g3box', 0), lab = store.get('g3lab', 'notes');
   let tab = 'study', full = false, st = null, board = null, timers = [], cdTimer = 0;
   const scale = () => [0,3,5,7,10].map(i => (key + i) % 12);
+  // Mejores estrellas por caja (★ en el selector cuando la sacaste con 3)
+  const boxStars = () => store.get('g3boxStars', {});
+  const saveBox = n => { const b = boxStars(); if ((b[box] || 0) < n){ b[box] = n; store.set('g3boxStars', b); } };
+  const nextTip = n => n === 3 ? `<p style="flex-basis:100%;color:var(--ok)">¡3 estrellas! Cuando quieras, pasá a la caja ${(box + 1) % 5 + 1}.</p>` : '';
   function boxNotes(){
     const o = open(), sc = scale();
     const sf = pcOf(sc[box] - o[5]);
@@ -1224,7 +1252,7 @@ VIEWS.g3 = () => {
     view.innerHTML = gameHead(3, 'Caja pentatónica') + `
     <div class="g3bar">
       <label>Tonalidad <select id="k">${[...Array(12).keys()].map(pc => `<option value="${pc}" ${pc === key ? 'selected' : ''}>${keyName(pc)}</option>`).join('')}</select></label>
-      <div class="opt"><span>Caja</span>${chips('box', [0,1,2,3,4].map(i => [String(i), String(i + 1)]), box)}</div>
+      <div class="opt"><span>Caja</span>${chips('box', [0,1,2,3,4].map(i => [String(i), String(i + 1) + (boxStars()[i] === 3 ? ' ★' : '')]), box)}</div>
       <div class="opt"><span>Mostrar</span>${chips('lab', [['notes','Notas'],['deg','Grados'],['none','Nada']], lab)}</div>
     </div>
     <div class="tabs">
@@ -1316,8 +1344,9 @@ VIEWS.g3 = () => {
     const score = Math.max(10, 120 - st.miss * 15 - Math.round(secs));
     const xp = 10 + stars * 5; addXP(xp); markPracticed();
     if (stars > store.get('best3stars', 0)) store.set('best3stars', stars);
+    saveBox(stars);
     sfx('win'); if (stars === 3) confetti();
-    $('#pane').innerHTML = `${starsHTML(stars)}<p><b style="color:var(--ink)">${score} puntos</b> · ${secs.toFixed(1)} s · ${st.miss} error${st.miss === 1 ? '' : 'es'} · +${xp} XP</p>
+    $('#pane').innerHTML = `${starsHTML(stars)}${nextTip(stars)}<p><b style="color:var(--ink)">${score} puntos</b> · ${secs.toFixed(1)} s · ${st.miss} error${st.miss === 1 ? '' : 'es'} · +${xp} XP</p>
       <button class="btn ghost" id="rep">Repetir</button><button class="btn" id="nx">Caja ${(box + 1) % 5 + 1} →</button>`;
     $('#rep').onclick = memStart;
     $('#nx').onclick = () => { box = (box + 1) % 5; store.set('g3box', box); tab = 'mem'; render(); memStart(); };
@@ -1378,8 +1407,9 @@ VIEWS.g3 = () => {
     const stars = st.err === 0 ? 3 : st.err <= 3 ? 2 : 1;
     const xp = 10 + stars * 5; addXP(xp); markPracticed();
     if (stars > store.get('best3stars', 0)) store.set('best3stars', stars);
+    saveBox(stars);
     sfx('win'); if (stars === 3) confetti();
-    $('#pane').innerHTML = `${starsHTML(stars)}<p><b style="color:var(--ink)">${secs.toFixed(1)} s</b> · ${st.err} nota${st.err === 1 ? '' : 's'} equivocada${st.err === 1 ? '' : 's'} · +${xp} XP</p>
+    $('#pane').innerHTML = `${starsHTML(stars)}${nextTip(stars)}<p><b style="color:var(--ink)">${secs.toFixed(1)} s</b> · ${st.err} nota${st.err === 1 ? '' : 's'} equivocada${st.err === 1 ? '' : 's'} · +${xp} XP</p>
       <button class="btn ghost" id="rep">Repetir</button><button class="btn" id="nx">Caja ${(box + 1) % 5 + 1} →</button>`;
     $('#rep').onclick = micStart2;
     $('#nx').onclick = () => { box = (box + 1) % 5; store.set('g3box', box); render(); };
@@ -1595,7 +1625,7 @@ VIEWS.ear2 = () => {
     view.innerHTML = earHead(2, 'Intervalos y acordes') + `
     <div class="tabs">
       <button data-t="int" class="${tab === 'int' ? 'on' : ''}">Intervalos</button>
-      <button data-t="mm" class="${tab === 'mm' ? 'on' : ''}">Mayor o menor</button>
+      <button data-t="mm" class="${tab === 'mm' ? 'on' : ''}">Acordes</button>
       <button data-t="mel" class="${tab === 'mel' ? 'on' : ''}">Sacala de oído</button>
     </div><div id="pane"></div>`;
     $$('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; store.set('ear2tab', tab); render(); });
@@ -1649,39 +1679,51 @@ VIEWS.ear2 = () => {
     later(intNext, good ? 900 : 2600);
   }
 
-  /* --- Mayor o menor --- */
+  /* --- Acordes (arranca con mayor o menor y se suman tipos) --- */
+  const CH = [
+    { n:'Mayor', h:'luminoso', iv:[0,4,7,12] }, { n:'Menor', h:'oscuro', iv:[0,3,7,12] },
+    { n:'Power chord', h:'sin tercera', iv:[0,7,12] }, { n:'Séptima', h:'tensión, blues', iv:[0,4,7,10] },
+    { n:'Menor 7', h:'suave y oscuro', iv:[0,3,7,10] }, { n:'Mayor 7', h:'soñador', iv:[0,4,7,11] },
+    { n:'Sus4', h:'suspendido', iv:[0,5,7,12] }
+  ];
+  let clvl = store.get('chLevel', 2), crecent = store.get('chRecent', []);
+  const cpool = () => CH.slice(0, clvl);
   function mmSetup(){
     $('#pane').innerHTML = `<div class="panel setup">
-      <p class="lead">Suena un acorde, primero nota por nota y después junto. ¿Es mayor o menor? El mayor suena más abierto y "luminoso"; el menor, más oscuro y melancólico, como muchos temas de grunge. Lo que cambia es una sola nota: la tercera.</p>
-      <div class="r-btns" style="justify-content:flex-start"><button class="btn big" id="start">Empezar · 15</button>
-      <button class="btn ghost" id="review">🔊 Escuchar uno de cada uno</button></div></div>`;
+      <p class="lead">Suena un acorde, primero nota por nota y después junto, y decís de qué tipo es. Arranca con mayor o menor: el mayor suena más abierto y "luminoso"; el menor, más oscuro, como muchos temas de grunge. Cuando acertás 9 de cada 10 se suman tipos nuevos: el power chord, los de séptima y más.</p>
+      <div class="ap-pool">${cpool().map(c => `<span class="chip">${c.n}</span>`).join('')}<span class="ap-lvl">${clvl} de ${CH.length}</span></div>
+      <div class="r-btns" style="justify-content:flex-start;margin-top:14px"><button class="btn big" id="start">Empezar · 15</button>
+      <button class="btn ghost" id="review">🔊 Escuchar cada tipo</button></div></div>`;
     $('#start').onclick = mmStart;
-    $('#review').onclick = () => { if (!S.sound) return noSound(); later(() => toast('Mayor'), 0); playChord(45, 4, 0); later(() => toast('Menor'), 2600); playChord(45, 3, 2.6); };
+    $('#review').onclick = () => { if (!S.sound) return noSound(); cpool().forEach((c, i) => { later(() => toast(c.n), i * 2700); playChord(45, c.iv, i * 2.7); }); };
   }
-  function playChord(r, third, d = 0){
-    [0, third, 7, 12].forEach((s, k) => earPlay(r + s, d + k * 0.28, 0.9, 0.42));
-    [0, third, 7, 12].forEach(s => earPlay(r + s, d + 1.3, 1.6, 0.32));
+  function playChord(r, iv, d = 0){
+    iv.forEach((s, k) => earPlay(r + s, d + k * 0.28, 0.9, 0.42));
+    iv.forEach(s => earPlay(r + s, d + iv.length * 0.28 + 0.2, 1.6, 0.32));
   }
   function mmStart(){
     if (!S.sound) return noSound();
     st = { kind:'mm', i:0, ok:0, cur:null, lock:true, R:15 };
-    $('#pane').innerHTML = gameStage(`<button class="ans wide" data-v="4">Mayor<small>luminoso</small><kbd>1</kbd></button><button class="ans wide" data-v="3">Menor<small>oscuro</small><kbd>2</kbd></button>`, 'Teclas 1 y 2');
+    $('#pane').innerHTML = gameStage(cpool().map((c, k) => `<button class="ans wide" data-v="${k}">${c.n}<small>${c.h}</small><kbd>${k + 1}</kbd></button>`).join(''), 'Teclas 1 a ' + clvl);
     $('#ans').onclick = e => { const b = e.target.closest('.ans'); if (b) mmAnswer(+b.dataset.v, b); };
-    $('#rep').onclick = () => st && st.cur && playChord(st.cur.r, st.cur.t);
+    $('#rep').onclick = () => st && st.cur && playChord(st.cur.r, CH[st.cur.t].iv);
     mmNext();
   }
   function mmNext(){
     if (!st) return; if (st.i >= st.R) return stageFinish();
-    st.i++; const r = 40 + rnd(13), t = Math.random() < 0.5 ? 4 : 3;
+    st.i++; const r = 40 + rnd(13), t = rnd(clvl);
     st.cur = { r, t }; st.lock = true; stageQ(`${st.i}/${st.R}`);
-    playChord(r, t);
-    later(() => { if (st){ st.lock = false; $('#em').textContent = '¿Mayor o menor?'; } }, 1000);
+    playChord(r, CH[t].iv);
+    later(() => { if (st){ st.lock = false; $('#em').textContent = '¿Qué acorde es?'; } }, 1000);
   }
   function mmAnswer(v, btn){
     if (!st || st.lock) return; st.lock = true;
     const good = v === st.cur.t;
-    stageA(good, btn, (st.cur.t === 4 ? 'Mayor' : 'Menor') + ` (${N(st.cur.r)}${st.cur.t === 3 ? 'm' : ''})`, $$('.ans').find(b => +b.dataset.v === st.cur.t));
-    if (!good) later(() => playChord(st.cur.r, st.cur.t), 400);
+    crecent.push(good ? 1 : 0); crecent = crecent.slice(-30); store.set('chRecent', crecent);
+    stageA(good, btn, CH[st.cur.t].n + ` (${N(st.cur.r)})`, $$('.ans').find(b => +b.dataset.v === st.cur.t));
+    if (!good) later(() => playChord(st.cur.r, CH[st.cur.t].iv), 400);
+    const last = crecent.slice(-20);
+    if (clvl < CH.length && last.length >= 20 && last.reduce((a, b) => a + b, 0) >= 18){ clvl++; crecent = []; store.set('chLevel', clvl); st.unlocked = CH[clvl - 1].n; }
     later(mmNext, good ? 900 : 3400);
   }
 
@@ -1782,8 +1824,8 @@ VIEWS.ear2 = () => {
     const xp = st.ok + 5; addXP(xp); markPracticed(); sfx('win'); if (st.ok === st.R) confetti();
     const un = st.unlocked;
     $('#pane').innerHTML = resultHTML({ title: st.ok >= st.R * 0.9 ? '¡MUY BIEN!' : 'TERMINASTE', big:`${st.ok}/${st.R}`, bigSub:'aciertos',
-      rows:[['Precisión', Math.round(100 * st.ok / st.R) + '%'], [st.kind === 'int' ? 'Intervalos en juego' : 'Modo', st.kind === 'int' ? `${ilvl} de 12` : 'Mayor / menor'], ['XP', '+' + xp]],
-      extra: un ? `<p class="sub">🎉 Nuevo intervalo: <b>${un}</b>.</p>` : '' });
+      rows:[['Precisión', Math.round(100 * st.ok / st.R) + '%'], [st.kind === 'int' ? 'Intervalos en juego' : 'Acordes en juego', st.kind === 'int' ? `${ilvl} de 12` : `${clvl} de ${CH.length}`], ['XP', '+' + xp]],
+      extra: un ? `<p class="sub">🎉 ${st.kind === 'int' ? 'Nuevo intervalo' : 'Nuevo acorde'}: <b>${un}</b>.</p>` : '' });
     const k = st.kind; $('#again').onclick = () => (k === 'int' ? intStart : mmStart)(); st = null;
   }
 
