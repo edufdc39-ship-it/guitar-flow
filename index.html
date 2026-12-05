@@ -41,7 +41,7 @@ button{cursor:pointer}
 .seg button{background:transparent;border:0;padding:6px 10px;font-size:13px;color:var(--mute);white-space:nowrap}
 .seg button.on{background:var(--panel2);color:var(--ink)}
 select{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:13px}
-.icon{background:var(--panel);border:1px solid var(--line);border-radius:9px;width:38px;height:34px;font-size:16px;position:relative}
+.icon{display:inline-flex;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:9px;width:38px;height:34px;font-size:16px;position:relative}
 .icon.on::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
 
 /* Mic panel */
@@ -300,7 +300,7 @@ h2.sec{font-family:var(--head);font-size:15px;letter-spacing:.14em;text-transfor
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
       <select id="selTuning" title="Afinación"></select>
-      <button class="icon" id="btnTuner" title="Afinador" data-go="tuner">🎵</button>
+      <button class="icon" id="btnTuner" title="Afinador" data-go="tuner"><svg width="22" height="20" viewBox="0 0 26 24" fill="none" stroke="#f0a83a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17a10 10 0 0 1 20 0"/><path d="M13 17l4-7"/><circle cx="13" cy="17" r="1.6" fill="#f0a83a"/><path d="M13 7v1.5M5.5 10l1 1M20.5 10l-1 1"/></svg></button>
       <button class="icon" id="btnSound" title="Sonido">🔊</button>
       <button class="icon" id="btnMic" title="Micrófono / guitarra conectada">🎤</button>
     </div>
