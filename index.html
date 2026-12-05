@@ -213,7 +213,10 @@ h2.sec{font-family:var(--head);font-size:15px;letter-spacing:.14em;text-transfor
 .cards.soon{grid-template-columns:repeat(2,1fr)}
 .card.off{opacity:.5;cursor:default}
 .card.off:hover{transform:none;border-color:var(--line)}
-.card.off p{min-height:0;margin:0}
+.card.off p{min-height:0;margin:0;font-size:13px}
+.cards.soon .card{padding:12px 16px}
+.cards.soon h3{font-size:18px;margin:4px 0 4px}
+h2.sec{margin:20px 0 8px}
 .ans{position:relative}
 .ans kbd{position:absolute;top:4px;right:6px;font:600 10px var(--body);color:var(--mute);opacity:.75}
 .ans.ok kbd,.ans.bad kbd{color:inherit}
@@ -295,7 +298,7 @@ h2.sec{font-family:var(--head);font-size:15px;letter-spacing:.14em;text-transfor
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.4</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.5</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -825,16 +828,12 @@ VIEWS.home = () => {
       <div class="meta"><span>3 modos</span><span>Mejor <b>${'★'.repeat(b3) || '—'}</b></span></div>
     </button>
   </section>
-  <h2 class="sec">Herramientas</h2>
-  <section class="cards soon">
-    <button class="card" data-go="tuner"><div class="num">AFINADOR</div><h3>Afiná en cualquier afinación</h3><p>Estándar, Drop D, ½ tono abajo, Open G y más, o cromático. Se pone verde cuando la cuerda queda justa.</p></button>
-  </section>
   <h2 class="sec">Próximamente</h2>
   <section class="cards soon">
     <div class="card off"><div class="num">VELOCIDAD</div><h3>Metrónomo con curva</h3><p>Arranca cómodo, sube hasta pasar tu límite y baja a un tempo de trabajo. Guarda tu récord en cada ejercicio.</p></div>
     <div class="card off"><div class="num">CURSO</div><h3>Teoría con tus temas</h3><p>Tonalidad, grados y en qué escala está cada solo, con Pearl Jam, Kings of Leon y grunge.</p></div>
   </section>
-  <p class="foot">Guitar Flow v0.4 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.5 · Tu progreso se guarda en este dispositivo.</p>`;
   return {};
 };
 
@@ -1345,7 +1344,7 @@ VIEWS.tuner = () => {
   let tk = TUNINGS[S.tuning].noTuner ? 'half' : S.tuning;   // "½ tono abajo (notas reales)" suena igual que "½ tono abajo"
   if (store.get('tunerCrom', false)) tk = 'crom';
   let a4 = store.get('a4', 440), lock = null, okStr = new Set(), okSince = 0;
-  let hist = [], smooth = null, an = null, anSrc = null, buf = null, timer = 0;
+  let hist = [], smooth = null, an = null, anSrc = null, buf = null, timer = 0, attackAt = 0, lastShort = 0, fresh = false;
 
   const flat = () => tk !== 'crom' && (TUNINGS[tk].shift || 0) < 0;
   const name = m => (flat() ? FLATS : NAMES)[S.names][pcOf(m)];
@@ -1450,15 +1449,25 @@ VIEWS.tuner = () => {
     }
     an.getFloatTimeDomainData(buf);
     let rms = 0; for (let i = 4096; i < 8192; i++) rms += buf[i] * buf[i]; rms = Math.sqrt(rms / 4096);
-    if (rms < MIC.gate * 0.7){ hist = []; okSince = 0; if (smooth == null) show('—', targets() ? 'Tocá una cuerda' : 'Tocá una nota', null); return; }
+    if (rms < MIC.gate * 0.7){ hist = []; okSince = 0; lastShort = 0; if (smooth == null) show('—', targets() ? 'Tocá una cuerda' : 'Tocá una nota', null); return; }
+    // Púa nueva: los primeros ~0,3 s la cuerda suena más aguda y a veces se lee la octava de arriba.
+    // Durante ese instante se deja la aguja quieta y se espera a que la nota se asiente.
+    let sh = 0; for (let i = 8192 - 1024; i < 8192; i++) sh += buf[i] * buf[i]; sh = Math.sqrt(sh / 1024);
+    const now = performance.now();
+    if (sh > lastShort * 1.5 + 0.002){ attackAt = now; fresh = true; }
+    lastShort = sh;
+    if (now - attackAt < 300) return;
     const p = yin(buf.subarray(8192 - (4096 + Math.ceil(ctx.sampleRate / 55) + 4)), ctx.sampleRate, 4096);
     if (!p || p.f < 55 || p.f > 1400) return;
     const mf = 69 + 12 * Math.log2(p.f / a4);
     // Suavizado: mediana de las últimas lecturas (saca saltos sueltos) + acercamiento suave
+    // Una lectura suelta justo una octava arriba o abajo de lo que viene sonando es un error de lectura: se descarta
+    if (!fresh && smooth != null && Math.abs(Math.abs(mf - smooth) - 12) < 0.6) return;
+    fresh = false;
     if (smooth != null && Math.abs(mf - smooth) > 0.6){ hist = []; smooth = null; okSince = 0; }
-    hist.push(mf); if (hist.length > 5) hist.shift();
+    hist.push(mf); if (hist.length > 7) hist.shift();
     const med = median(hist);
-    smooth = smooth == null ? med : smooth + 0.35 * (med - smooth);
+    smooth = smooth == null ? med : smooth + 0.25 * (med - smooth);
     lastMidi = smooth;
     const hz = a4 * Math.pow(2, (smooth - 69) / 12);
     const t = targets();
