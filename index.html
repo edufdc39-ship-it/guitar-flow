@@ -38,7 +38,7 @@ button{cursor:pointer}
 .xp .txt{font-size:12px;color:var(--mute);white-space:nowrap}
 .ctrls{display:flex;align-items:center;gap:8px}
 .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.seg button{background:transparent;border:0;padding:6px 10px;font-size:13px;color:var(--mute)}
+.seg button{background:transparent;border:0;padding:6px 10px;font-size:13px;color:var(--mute);white-space:nowrap}
 .seg button.on{background:var(--panel2);color:var(--ink)}
 select{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:13px}
 .icon{background:var(--panel);border:1px solid var(--line);border-radius:9px;width:38px;height:34px;font-size:16px;position:relative}
@@ -229,7 +229,8 @@ h2.sec{font-family:var(--head);font-size:15px;letter-spacing:.14em;text-transfor
   .brand{font-size:18px}.brand .tag{display:none}
   .ctrls{flex:1;justify-content:flex-end;gap:6px}
   .seg button{padding:5px 7px;font-size:12px}
-  select{max-width:122px;font-size:12px;padding:5px 6px}
+  select{max-width:104px;font-size:12px;padding:5px 6px}
+  .ctrls{gap:5px}.icon{width:32px}
   .icon{width:34px;height:32px}
   .dock-in{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}
   .d-help,.d-lvl{display:none}
@@ -254,22 +255,52 @@ h2.sec{font-family:var(--head);font-size:15px;letter-spacing:.14em;text-transfor
   .g3bar{gap:10px 16px}
   .tabs button{padding:8px 9px;font-size:13px}
 }
+
+/* Afinador */
+.tuner{max-width:760px;margin:0 auto;position:relative}
+.t-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.t-sel{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.t-sel select{font-size:14px;padding:7px 10px}
+.t-more{background:none;border:0;color:var(--mute);font-size:13px}
+.t-opts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;background:var(--panel2);border-radius:10px;font-size:14px}
+.t-opts[hidden]{display:none}
+.t-opts .btn{padding:4px 12px}
+.t-opts small{flex-basis:100%;color:var(--mute);font-size:12px}
+.t-main{text-align:center;margin:22px 0 10px}
+.t-lab{font-size:13px;color:var(--mute);letter-spacing:.06em}
+.t-note{font-family:var(--head);font-size:86px;line-height:1;margin:6px 0}
+.t-st{font-size:15px;color:var(--amber2);min-height:22px}
+.t-st.good{color:var(--ok);font-weight:700}
+.t-meter{position:relative;height:64px;margin:16px 6px 0}
+.t-scale{position:absolute;left:0;right:0;top:26px;height:8px;border-radius:8px;background:linear-gradient(90deg,rgba(239,106,94,.45),rgba(240,168,58,.35) 35%,rgba(240,168,58,.35) 65%,rgba(239,106,94,.45))}
+.t-zone{position:absolute;top:18px;height:24px;left:48%;width:4%;border-radius:5px;background:rgba(121,201,123,.45)}
+.t-ndl{position:absolute;top:6px;width:4px;height:48px;margin-left:-2px;border-radius:3px;background:var(--ink);left:50%;transition:left .1s linear,background .2s}
+.t-ndl.good{background:var(--ok);box-shadow:0 0 12px rgba(121,201,123,.7)}
+.t-ndl.idle{opacity:.25}
+.t-tk{position:absolute;top:48px;transform:translateX(-50%);font-size:11px;color:var(--mute)}
+.t-hz{font-size:12px;color:var(--mute);margin-top:4px}
+.t-strs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+.t-str{min-width:64px;padding:8px 6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-family:var(--head);font-size:22px;display:flex;flex-direction:column;align-items:center}
+.t-str small{font-family:var(--body);font-size:10px;color:var(--mute)}
+.t-str.sel{border:2px solid var(--amber)}
+.t-str.ok{background:rgba(121,201,123,.16);border-color:var(--ok);color:var(--ok)}
+.t-foot{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.t-off{position:absolute;inset:0;background:rgba(20,17,14,.9);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.t-off[hidden]{display:none}
+.t-off p{color:var(--mute);max-width:360px}
+@media (max-width:640px){ .t-note{font-size:68px} .t-strs{gap:5px} .t-str{min-width:0;flex:1;max-width:56px;padding:6px 2px 8px;font-size:18px} .tuner{padding:16px 12px} }
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.3</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.4</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
-      <select id="selTuning" title="Afinación">
-        <option value="std">Estándar</option>
-        <option value="dropd">Drop D</option>
-        <option value="half">½ tono abajo</option>
-        <option value="halfreal">½ tono abajo (notas reales)</option>
-      </select>
+      <select id="selTuning" title="Afinación"></select>
+      <button class="icon" id="btnTuner" title="Afinador" data-go="tuner">🎵</button>
       <button class="icon" id="btnSound" title="Sonido">🔊</button>
       <button class="icon" id="btnMic" title="Micrófono / guitarra conectada">🎤</button>
     </div>
@@ -302,13 +333,24 @@ const NAMES = {
   lat: ['Do','Do#','Re','Mib','Mi','Fa','Fa#','Sol','Sol#','La','Sib','Si']
 };
 const NATURAL = [0,2,4,5,7,9,11];
+const FLATS = {
+  en:  ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'],
+  lat: ['Do','Reb','Re','Mib','Mi','Fa','Solb','Sol','Lab','La','Sib','Si']
+};
+const STD = [64,59,55,50,45,40], DROPD = [64,59,55,50,45,38];
+// open: de la cuerda 1 (aguda) a la 6 (grave). shift: cuánto más grave suena respecto de lo que se ve
+// (las afinaciones "hacia abajo" se ven con las formas de siempre, como pediste)
 const TUNINGS = {
-  std:   { label:'Estándar',         open:[64,59,55,50,45,40] },
-  dropd: { label:'Drop D',           open:[64,59,55,50,45,38] },
-  // ½ tono abajo: se ven las formas de siempre (como estándar) y todo suena medio tono más grave
-  half:     { label:'½ tono abajo', open:[64,59,55,50,45,40], shift:-1 },
-  // ½ tono abajo con los nombres de las notas que suenan de verdad
-  halfreal: { label:'½ tono abajo (notas reales)', open:[63,58,54,49,44,39] }
+  std:      { label:'Estándar', open:STD },
+  dropd:    { label:'Drop D', open:DROPD },
+  half:     { label:'½ tono abajo', open:STD, shift:-1 },
+  halfreal: { label:'½ tono abajo (notas reales)', open:[63,58,54,49,44,39], noTuner:true },
+  dropcs:   { label:'Drop C#', open:DROPD, shift:-1 },
+  whole:    { label:'1 tono abajo', open:STD, shift:-2 },
+  dropc:    { label:'Drop C', open:DROPD, shift:-2 },
+  openg:    { label:'Open G', open:[62,59,55,50,43,38] },
+  opend:    { label:'Open D', open:[62,57,54,50,45,38] },
+  dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
@@ -436,8 +478,8 @@ const MIC = {
   gate: store.get('gate', 0.01), dev: store.get('micdev', ''),
   last:null, stable:0, released:true, lastFired:null, prevRms:0, ignoreUntil:0, onNote:null
 };
-function yin(x, sr){
-  const W = 2048, tMin = Math.floor(sr / 1400), tMax = Math.min(Math.floor(sr / 65), x.length - W - 1);
+function yin(x, sr, W = 2048){
+  const tMin = Math.floor(sr / 1400), tMax = Math.min(Math.floor(sr / 55), x.length - W - 1);
   const d = new Float32Array(tMax + 1);
   for (let t = 1; t <= tMax; t++){
     let s = 0;
@@ -508,7 +550,8 @@ function micTick(){
     MIC.onsetAt = now; MIC.released = true; MIC.stable = 0; MIC.last = null;   // nota nueva: se empieza a contar de cero
   }
   MIC.prevRms = rms;
-  const p = yin(B.subarray(n - 2900), AC.sampleRate);   // lo más reciente que entró
+  if (MIC.paused) return;   // el afinador usa su propia lectura, más larga
+  const p = yin(B.subarray(n - 3000), AC.sampleRate);   // lo más reciente que entró
   if (!p || p.f < 60 || p.f > 1400){ return; }
   // m queda en "lo que se ve": con ½ tono abajo, un Mib real se lee como la forma de Mi
   const mf = 69 + 12 * Math.log2(p.f / 440);
@@ -690,8 +733,11 @@ function bindChips(root, fn){
     fn(c.dataset.k, b.dataset.v);
   }));
 }
-const tuneNote = () => S.tuning === 'half'
-  ? `<div class="tnote">½ tono abajo: ves las formas de siempre; todo suena medio tono más grave (lo que ves como E suena Eb).</div>` : '';
+const tuneNote = () => {
+  const sh = tshift(); if (!sh) return '';
+  const cuanto = sh === -1 ? 'medio tono' : 'un tono';
+  return `<div class="tnote">${TUNINGS[S.tuning].label}: ves las formas de siempre; todo suena ${cuanto} más grave (lo que ves como E suena ${FLATS[S.names][pcOf(4 + sh)]}).</div>`;
+};
 const gameHead = (n, title) => `<div class="ghead"><button class="back" data-go="home">← Inicio</button>
   <h2><small>MÁSTIL · JUEGO ${n}</small>${title}</h2><span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>${tuneNote()}`;
 // El juego activo recibe las teclas (salvo que estés escribiendo en un campo o eligiendo en una lista)
@@ -779,12 +825,16 @@ VIEWS.home = () => {
       <div class="meta"><span>3 modos</span><span>Mejor <b>${'★'.repeat(b3) || '—'}</b></span></div>
     </button>
   </section>
+  <h2 class="sec">Herramientas</h2>
+  <section class="cards soon">
+    <button class="card" data-go="tuner"><div class="num">AFINADOR</div><h3>Afiná en cualquier afinación</h3><p>Estándar, Drop D, ½ tono abajo, Open G y más, o cromático. Se pone verde cuando la cuerda queda justa.</p></button>
+  </section>
   <h2 class="sec">Próximamente</h2>
   <section class="cards soon">
     <div class="card off"><div class="num">VELOCIDAD</div><h3>Metrónomo con curva</h3><p>Arranca cómodo, sube hasta pasar tu límite y baja a un tempo de trabajo. Guarda tu récord en cada ejercicio.</p></div>
     <div class="card off"><div class="num">CURSO</div><h3>Teoría con tus temas</h3><p>Tonalidad, grados y en qué escala está cada solo, con Pearl Jam, Kings of Leon y grunge.</p></div>
   </section>
-  <p class="foot">Guitar Flow v0.3 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.4 · Tu progreso se guarda en este dispositivo.</p>`;
   return {};
 };
 
@@ -1100,7 +1150,7 @@ VIEWS.g3 = () => {
     clearT(); st = null; MIC.onNote = null;
     const notes = boxNotes(), maxF = Math.max(...notes.map(n => n.f));
     const frets = Math.max(12, maxF + 1);
-    const keyName = pc => `${NAMES[S.names][pc]} menor` + (S.tuning === 'half' ? ` (suena ${NAMES[S.names][pcOf(pc - 1)]} menor)` : '');
+    const keyName = pc => `${NAMES[S.names][pc]} menor` + (tshift() ? ` (suena ${FLATS[S.names][pcOf(pc + tshift())]} menor)` : '');
     view.innerHTML = gameHead(3, 'Caja pentatónica') + `
     <div class="g3bar">
       <label>Tonalidad <select id="k">${[...Array(12).keys()].map(pc => `<option value="${pc}" ${pc === key ? 'selected' : ''}>${keyName(pc)}</option>`).join('')}</select></label>
@@ -1289,9 +1339,169 @@ VIEWS.g3 = () => {
   };
 };
 
+/* ---------- Afinador ---------- */
+VIEWS.tuner = () => {
+  const keys = Object.keys(TUNINGS).filter(k => !TUNINGS[k].noTuner);
+  let tk = TUNINGS[S.tuning].noTuner ? 'half' : S.tuning;   // "½ tono abajo (notas reales)" suena igual que "½ tono abajo"
+  if (store.get('tunerCrom', false)) tk = 'crom';
+  let a4 = store.get('a4', 440), lock = null, okStr = new Set(), okSince = 0;
+  let hist = [], smooth = null, an = null, anSrc = null, buf = null, timer = 0;
+
+  const flat = () => tk !== 'crom' && (TUNINGS[tk].shift || 0) < 0;
+  const name = m => (flat() ? FLATS : NAMES)[S.names][pcOf(m)];
+  // Lo que tiene que sonar cada cuerda (de la 6, grave, a la 1, aguda)
+  const targets = () => tk === 'crom' ? null : TUNINGS[tk].open.map(m => m + (TUNINGS[tk].shift || 0)).reverse();
+
+  view.innerHTML = `<div class="ghead"><button class="back" data-go="home">← Inicio</button>
+    <h2><small>HERRAMIENTA</small>Afinador</h2><span class="hear" id="hear"></span></div>
+  <div class="panel tuner">
+    <div class="t-top">
+      <label class="t-sel">Afinación <select id="tSel">${keys.map(k => `<option value="${k}">${TUNINGS[k].label}</option>`).join('')}<option value="crom">Cromático (cualquier nota)</option></select></label>
+      <button class="t-more" id="tMore">⚙ Más opciones</button>
+    </div>
+    <div class="t-opts" id="tOpts" hidden>
+      <span>Referencia: La =</span>
+      <button class="btn ghost" id="aDn">−</button><b id="aVal">${a4} Hz</b><button class="btn ghost" id="aUp">+</button>
+      <button class="btn ghost" id="aRst">Volver a 440</button>
+      <small>Solo para tocar encima de grabaciones que no están en 440. Si no sabés, dejalo en 440.</small>
+    </div>
+    <div class="t-main">
+      <div class="t-lab" id="tLab">Tocá una cuerda</div>
+      <div class="t-note" id="tNote">—</div>
+      <div class="t-st" id="tSt">&nbsp;</div>
+      <div class="t-meter">
+        <div class="t-scale"></div><div class="t-zone"></div><div class="t-ndl" id="tNdl"></div>
+        ${[-50,-25,-10,0,10,25,50].map(v => `<span class="t-tk" style="left:${50 + v}%">${v > 0 ? '+' + v : v}</span>`).join('')}
+      </div>
+      <div class="t-hz" id="tHz">&nbsp;</div>
+    </div>
+    <div class="t-strs" id="tStrs"></div>
+    <div class="t-foot">
+      <button class="btn ghost" id="tRef">🔊 Escuchar nota</button>
+      <span id="tHint"></span>
+    </div>
+    <div class="t-off" id="tOff" hidden>
+      <p>El afinador necesita el micrófono (o la interfaz si usás la eléctrica).</p>
+      <button class="btn big" id="tOn">🎤 Activar micrófono</button>
+    </div>
+  </div>`;
+
+  $('#tSel').value = tk;
+  $('#tSel').onchange = e => {
+    tk = e.target.value; lock = null; okStr = new Set(); hist = []; smooth = null;
+    store.set('tunerCrom', tk === 'crom');
+    if (tk !== 'crom' && !(S.tuning === 'halfreal' && tk === 'half')){
+      S.tuning = tk; store.set('tuning', tk); syncHeader();   // el mástil de los juegos pasa a esta afinación
+    }
+    drawStrings();
+  };
+  $('#tMore').onclick = () => { $('#tOpts').hidden = !$('#tOpts').hidden; };
+  const setA4 = v => { a4 = Math.max(430, Math.min(450, v)); store.set('a4', a4); $('#aVal').textContent = a4 + ' Hz'; hist = []; smooth = null; };
+  $('#aDn').onclick = () => setA4(a4 - 1); $('#aUp').onclick = () => setA4(a4 + 1); $('#aRst').onclick = () => setA4(440);
+  $('#tOn').onclick = async () => { if (await micEnable()) offCheck(); };
+
+  function drawStrings(){
+    const t = targets();
+    $('#tHint').textContent = t ? (lock == null ? 'Reconoce la cuerda sola. Tocá una cuerda de acá para fijarla.' : 'Cuerda fijada. Tocala de nuevo para volver a automático.')
+                                : 'Muestra cualquier nota que toques.';
+    $('#tStrs').innerHTML = !t ? '' : t.map((m, i) =>
+      `<button class="t-str ${lock === i ? 'sel' : ''} ${okStr.has(i) ? 'ok' : ''}" data-i="${i}"><small>${6 - i}</small>${name(m)}${okStr.has(i) ? ' ✓' : ''}</button>`).join('');
+  }
+  $('#tStrs').onclick = e => {
+    const b = e.target.closest('.t-str'); if (!b) return;
+    const i = +b.dataset.i; lock = lock === i ? null : i; hist = []; smooth = null; drawStrings();
+  };
+  $('#tRef').onclick = () => {
+    const t = targets(); let m;
+    if (t) m = t[lock != null ? lock : (lastTarget != null ? lastTarget : 0)];
+    else m = lastMidi != null ? Math.round(lastMidi) : 57;
+    // nota de referencia exacta (respeta la referencia del La)
+    if (!S.sound){ S.sound = true; syncHeader(); store.set('sound', true); }
+    const ctx = ac(), k = ksBuffer(m), src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = k.buf; src.playbackRate.value = k.rate * (a4 / 440); g.gain.value = 0.55;
+    src.connect(g).connect(ctx.destination); src.start();
+  };
+
+  function offCheck(){ $('#tOff').hidden = MIC.on; }
+  let lastTarget = null, lastMidi = null;
+  const median = a => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
+
+  function show(note, label, cents, hz, state){
+    $('#tNote').textContent = note; $('#tLab').textContent = label;
+    const st = $('#tSt');
+    if (cents == null){ st.innerHTML = '&nbsp;'; st.className = 't-st'; $('#tNdl').style.left = '50%'; $('#tNdl').className = 't-ndl idle'; $('#tHz').innerHTML = '&nbsp;'; return; }
+    const c = Math.max(-50, Math.min(50, cents));
+    $('#tNdl').style.left = (50 + c) + '%';
+    $('#tNdl').className = 't-ndl' + (Math.abs(cents) <= 2 ? ' good' : '');
+    $('#tHz').textContent = hz.toFixed(1) + ' Hz';
+    const cs = (cents > 0 ? '+' : '') + cents.toFixed(1) + ' cents';
+    if (state === 'ok'){ st.textContent = 'Afinada ✓'; st.className = 't-st good'; }
+    else if (Math.abs(cents) <= 2){ st.textContent = cs + ' · casi…'; st.className = 't-st good'; }
+    else { st.textContent = cs + ' · ' + (cents < 0 ? 'apretá (está grave)' : 'aflojá (está aguda)'); st.className = 't-st'; }
+  }
+
+  function tick(){
+    offCheck();
+    if (!MIC.on || !MIC.src){ show('—', 'Micrófono apagado', null); return; }
+    const ctx = ac();
+    if (anSrc !== MIC.src){   // micrófono nuevo o cambiado: conecto mi propia lectura larga
+      if (an && anSrc) try { anSrc.disconnect(an); } catch (e){}
+      an = ctx.createAnalyser(); an.fftSize = 8192; MIC.src.connect(an); anSrc = MIC.src; buf = new Float32Array(8192);
+    }
+    an.getFloatTimeDomainData(buf);
+    let rms = 0; for (let i = 4096; i < 8192; i++) rms += buf[i] * buf[i]; rms = Math.sqrt(rms / 4096);
+    if (rms < MIC.gate * 0.7){ hist = []; okSince = 0; if (smooth == null) show('—', targets() ? 'Tocá una cuerda' : 'Tocá una nota', null); return; }
+    const p = yin(buf.subarray(8192 - (4096 + Math.ceil(ctx.sampleRate / 55) + 4)), ctx.sampleRate, 4096);
+    if (!p || p.f < 55 || p.f > 1400) return;
+    const mf = 69 + 12 * Math.log2(p.f / a4);
+    // Suavizado: mediana de las últimas lecturas (saca saltos sueltos) + acercamiento suave
+    if (smooth != null && Math.abs(mf - smooth) > 0.6){ hist = []; smooth = null; okSince = 0; }
+    hist.push(mf); if (hist.length > 5) hist.shift();
+    const med = median(hist);
+    smooth = smooth == null ? med : smooth + 0.35 * (med - smooth);
+    lastMidi = smooth;
+    const hz = a4 * Math.pow(2, (smooth - 69) / 12);
+    const t = targets();
+    if (!t){
+      const n = Math.round(smooth), cents = (smooth - n) * 100;
+      const st = Math.abs(cents) <= 2 ? (okSince ||= performance.now(), performance.now() - okSince > 600 ? 'ok' : '') : (okSince = 0, '');
+      return show(name(n) + (Math.floor(n / 12) - 1), 'Cromático', cents, hz, st);
+    }
+    let i = lock;
+    if (i == null){
+      let best = 1e9; t.forEach((m, k) => { const d = Math.abs(smooth - m); if (d < best){ best = d; i = k; } });
+      if (best > 3.5){   // no se parece a ninguna cuerda: muestro la nota más cercana
+        const n = Math.round(smooth);
+        okSince = 0;
+        return show(name(n) + (Math.floor(n / 12) - 1), 'No es ninguna cuerda de esta afinación', (smooth - n) * 100, hz);
+      }
+    }
+    if (i !== lastTarget){ okSince = 0; lastTarget = i; }
+    const cents = (smooth - t[i]) * 100;
+    let state = '';
+    if (Math.abs(cents) <= 2){
+      if (!okSince) okSince = performance.now();
+      if (performance.now() - okSince > 600){
+        state = 'ok';
+        if (!okStr.has(i)){ okStr.add(i); drawStrings(); sfx('ok'); if (okStr.size === 6) setTimeout(() => toast('¡Guitarra afinada! 🎸'), 300); }
+      }
+    } else okSince = 0;
+    show(name(t[i]), `Cuerda ${6 - i}` + (lock != null ? ' (fijada)' : ''), cents, hz, state);
+  }
+
+  drawStrings(); offCheck(); show('—', 'Tocá una cuerda', null);
+  MIC.paused = true;
+  timer = setInterval(tick, 60);
+  return {
+    cleanup(){ clearInterval(timer); MIC.paused = false; if (an && anSrc) try { anSrc.disconnect(an); } catch (e){} },
+    onMic(){ offCheck(); }
+  };
+};
+
 /* ============ Controles del encabezado ============ */
 function syncHeader(){
   $$('#segNames button').forEach(b => b.classList.toggle('on', b.dataset.v === S.names));
+  $('#selTuning').innerHTML = Object.entries(TUNINGS).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('');
   $('#selTuning').value = S.tuning;
   $('#btnSound').textContent = S.sound ? '🔊' : '🔇';
 }
@@ -1305,19 +1515,21 @@ function showDock(v){ $('#micDock').hidden = !v; document.body.classList.toggle(
 $('#btnMic').onclick = () => showDock($('#micDock').hidden);
 $('#mpClose').onclick = () => showDock(false);
 showDock(store.get('dock', false));
-$('#mpToggle').onclick = async () => {
+async function micEnable(){
   const msg = $('#mpMsg'); msg.textContent = '';
-  if (MIC.on){ micStop(); return; }
-  try { await micStart(); await fillDevices(); }
+  try { await micStart(); await fillDevices(); return true; }
   catch (e){
+    showDock(true);
     const n = e && e.name;
     msg.textContent =
       n === 'NoMedia' ? 'Acá el navegador no deja usar el micrófono. Descargá el archivo y abrilo con Chrome o Edge.' :
       n === 'NotAllowedError' ? 'No hay permiso para el micrófono. Tocá el ícono de la barra de direcciones (al lado de la dirección) y permitilo.' :
       n === 'NotFoundError' ? 'No encontré ningún micrófono ni interfaz conectada.' :
       'No pude activar el micrófono (' + (n || 'error') + '). Probá abrir el archivo con Chrome o Edge.';
+    return false;
   }
-};
+}
+$('#mpToggle').onclick = () => { if (MIC.on) micStop(); else micEnable(); };
 $('#mpDev').onchange = async e => {
   MIC.dev = e.target.value; store.set('micdev', MIC.dev);
   if (MIC.on){ try { await micStart(); } catch (err){ $('#mpMsg').textContent = 'No pude usar esa entrada.'; } }
