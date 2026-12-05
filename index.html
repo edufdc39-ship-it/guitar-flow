@@ -224,7 +224,7 @@ h2.sec{margin:20px 0 8px}
 .boardwrap .kbd{margin:2px 6px 6px}
 .tnote{font-size:12.5px;color:var(--amber2);background:rgba(240,168,58,.08);border:1px solid rgba(240,168,58,.25);border-radius:10px;padding:6px 12px;margin:-4px 0 12px}
 .cur{fill:none;stroke:#7fd3ff;stroke-width:3;stroke-dasharray:5 3;pointer-events:none}
-@media (hover:none){ .kbd,.ans kbd{display:none} }
+@media (hover:none){ .kbd,.ans kbd,.btn kbd{display:none} }
 @media (max-width:640px){
   html,body{font-size:14px}
   .wrap{padding:0 12px}
@@ -292,13 +292,60 @@ h2.sec{margin:20px 0 8px}
 .t-off[hidden]{display:none}
 .t-off p{color:var(--mute);max-width:360px}
 @media (max-width:640px){ .t-note{font-size:68px} .t-strs{gap:5px} .t-str{min-width:0;flex:1;max-width:56px;padding:6px 2px 8px;font-size:18px} .tuner{padding:16px 12px} }
+
+/* Oído */
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.cards.c2{grid-template-columns:repeat(2,1fr)}
+.soon-list{display:flex;flex-direction:column;gap:10px}
+.soon-list .card{padding:10px 14px}.soon-list h3{font-size:16px;margin:2px 0}.soon-list p{font-size:12.5px;margin:0;min-height:0}
+.card p{min-height:0}
+.ap-pool{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ap-n{font-family:var(--head);font-size:16px;padding:4px 12px}
+.ap-n small{font-family:var(--body);font-size:11px;color:var(--mute);margin-left:6px}
+.ap-lvl{font-size:12px;color:var(--mute);margin-left:6px}
+.ear-stage{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px}
+.ear-q{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:44px;background:var(--panel2);border:2px solid var(--line)}
+.ear-q.ok{border-color:var(--ok);color:var(--ok);background:rgba(121,201,123,.12)}
+.ear-q.bad{border-color:var(--bad);color:var(--bad);background:rgba(239,106,94,.1)}
+.ear-msg{font-size:16px;color:var(--mute);min-height:22px}
+.ear-msg b{color:var(--ink)}
+.btn kbd,.ans kbd{font:600 10px var(--body);opacity:.7;margin-left:6px}
+.ans.wide{font-size:18px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ans.wide small{font-family:var(--body);font-size:11px;color:var(--mute)}
+.answers:has(.wide){grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.ap-bars{display:grid;gap:6px;margin:12px auto 0;max-width:360px}
+.ap-bars div{display:grid;grid-template-columns:40px 1fr 44px;align-items:center;gap:8px;font-size:13px}
+.ap-bars i{display:block;height:8px;border-radius:8px;background:var(--amber)}
+.ap-bars i.hi{background:var(--ok)}.ap-bars i.lo{background:var(--bad)}
+.mel-dots{display:flex;gap:8px;margin:4px 0 12px}
+.mel-dots span{min-width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:18px;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
+.mel-dots span.on{background:rgba(121,201,123,.14);border-color:var(--ok);color:var(--ok)}
+.mel-dots span.cur{border:2px solid var(--amber);color:var(--amber2)}
+@media (max-width:900px){ .row2{grid-template-columns:1fr} }
+@media (max-width:640px){ .cards.c2{grid-template-columns:1fr} .ear-q{width:80px;height:80px;font-size:36px} }
+
+/* Inicio compacto: que entre todo en una pantalla */
+main{padding-top:16px}
+.hero{margin-bottom:6px;gap:14px}
+.hero h1{font-size:34px;margin:0 0 4px}
+.week{padding:12px 16px}
+.dots{margin:8px 0 6px}
+.day i{width:18px;height:18px}
+h2.sec{margin:12px 0 8px}
+.cards .card{padding:12px 16px 12px}
+.cards .card svg{height:30px;margin-bottom:6px}
+.cards .card h3{font-size:20px;margin:2px 0 4px}
+.cards .card p{font-size:13px;line-height:1.4;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cards .card .meta{font-size:12.5px}
+.soon-list .card{padding:8px 12px}
+.foot{margin-top:10px}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.8</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.9</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -794,6 +841,9 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- Inicio ---------- */
+const earIcon = n => n === 1
+  ? `<svg viewBox="0 0 220 46"><path d="M10 23 C 30 3, 50 3, 70 23 S 110 43, 130 23 S 170 3, 190 23" fill="none" stroke="#5a4a3a" stroke-width="2"/><circle cx="200" cy="23" r="12" fill="#f0a83a"/><text x="200" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#17110b">?</text></svg>`
+  : `<svg viewBox="0 0 220 46"><line x1="20" x2="200" y1="36" y2="36" stroke="#4a3d31" stroke-width="2"/><circle cx="70" cy="36" r="7" fill="#f1e8da"/><circle cx="150" cy="12" r="7" fill="#79c97b"/><path d="M78 32 Q 110 4 142 12" fill="none" stroke="#f0a83a" stroke-width="2" stroke-dasharray="4 3"/></svg>`;
 const miniBoard = dots => `<svg viewBox="0 0 220 46">${[0,1,2,3,4,5].map(i => `<line x1="0" x2="220" y1="${4 + i * 7.6}" y2="${4 + i * 7.6}" stroke="#5a4a3a" stroke-width="${1 + i * .25}"/>`).join('')}
   ${[44,88,132,176].map(x => `<line x1="${x}" x2="${x}" y1="2" y2="44" stroke="#4a3d31" stroke-width="2"/>`).join('')}
   ${dots.map(([x, y, c]) => `<circle cx="${x}" cy="${4 + y * 7.6}" r="5.5" fill="${c}"/>`).join('')}</svg>`;
@@ -828,12 +878,33 @@ VIEWS.home = () => {
       <div class="meta"><span>3 modos</span><span>Mejor <b>${'★'.repeat(b3) || '—'}</b></span></div>
     </button>
   </section>
-  <h2 class="sec">Próximamente</h2>
-  <section class="cards soon">
-    <div class="card off"><div class="num">VELOCIDAD</div><h3>Metrónomo con curva</h3><p>Arranca cómodo, sube hasta pasar tu límite y baja a un tempo de trabajo. Guarda tu récord en cada ejercicio.</p></div>
-    <div class="card off"><div class="num">CURSO</div><h3>Teoría con tus temas</h3><p>Tonalidad, grados y en qué escala está cada solo, con Pearl Jam, Kings of Leon y grunge.</p></div>
-  </section>
-  <p class="foot">Guitar Flow v0.8 · Tu progreso se guarda en este dispositivo.</p>`;
+  <div class="row2">
+    <div>
+      <h2 class="sec">Oído</h2>
+      <section class="cards c2">
+        <button class="card" data-go="ear1">
+          ${earIcon(1)}
+          <div class="num">JUEGO 1</div><h3>Nota absoluta</h3>
+          <p>Suena una nota sola y decís cuál es. Arrancás con 2 notas y se suman de a una.</p>
+          <div class="meta"><span>20 notas</span><span>Notas <b>${store.get('apLevel', 2)}/12</b></span></div>
+        </button>
+        <button class="card" data-go="ear2">
+          ${earIcon(2)}
+          <div class="num">JUEGO 2</div><h3>Intervalos y acordes</h3>
+          <p>Intervalos, mayor o menor, y sacar melodías cortas de oído con la guitarra.</p>
+          <div class="meta"><span>3 modos</span><span>Intervalos <b>${store.get('intLevel', 3)}/12</b></span></div>
+        </button>
+      </section>
+    </div>
+    <div>
+      <h2 class="sec">Próximamente</h2>
+      <div class="soon-list">
+        <div class="card off"><div class="num">VELOCIDAD</div><h3>Metrónomo con curva</h3><p>Sube hasta pasar tu límite y baja a un tempo de trabajo.</p></div>
+        <div class="card off"><div class="num">CURSO</div><h3>Teoría con tus temas</h3><p>Tonalidad, grados y escalas con Pearl Jam y Kings of Leon.</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Guitar Flow v0.9 · Tu progreso se guarda en este dispositivo.</p>`;
   return {};
 };
 
@@ -1335,6 +1406,401 @@ VIEWS.g3 = () => {
     cleanup(){ clearT(); MIC.onNote = null; },
     onMic(){ if (tab === 'mic') render(); },
     key(e){ return !!(board && tab !== 'mic' && board.key(e)); }
+  };
+};
+
+/* ============ Oído ============ */
+// Sonido "real" (sin el corrimiento de la afinación ½ tono abajo): en Oído las notas son las que suenan.
+function earPlay(m, delay = 0, dur = 1.5, vol = 0.55){
+  if (!S.sound) return false;
+  const ctx = ac(), k = ksBuffer(m), src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = k.buf; src.playbackRate.value = k.rate;
+  const t0 = ctx.currentTime + delay;
+  g.gain.setValueAtTime(vol, t0); g.gain.setValueAtTime(vol, t0 + dur * 0.7); g.gain.linearRampToValueAtTime(0, t0 + dur);
+  src.connect(g).connect(ctx.destination); src.start(t0); src.stop(t0 + dur + 0.05);
+  // que el micrófono no "escuche" a la app y se responda solo
+  MIC.ignoreUntil = Math.max(MIC.ignoreUntil, performance.now() + (delay + dur) * 1000 + 250);
+  return true;
+}
+// "Borrador": un soplido corto que borra la nota anterior de la memoria (así no adivinás comparando)
+function earNoise(delay = 0, dur = 0.35){
+  if (!S.sound) return;
+  const ctx = ac(), n = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = b; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.4; g.gain.value = 0.12;
+  src.connect(f).connect(g).connect(ctx.destination); src.start(ctx.currentTime + delay);
+  MIC.ignoreUntil = Math.max(MIC.ignoreUntil, performance.now() + (delay + dur) * 1000 + 250);
+}
+const KEY_LET = { KeyC:0, KeyD:2, KeyE:4, KeyF:5, KeyG:7, KeyA:9, KeyB:11 };
+function pcFromKey(e){
+  let pc = null;
+  if (S.names === 'en' && e.code in KEY_LET) pc = KEY_LET[e.code];
+  const dm = /^(Digit|Numpad)([1-7])$/.exec(e.code);
+  if (S.names === 'lat' && dm) pc = NATURAL[+dm[2] - 1];
+  if (pc == null) return null;
+  return e.shiftKey ? (pc + 1) % 12 : pc;
+}
+function keyHintPc(pc){
+  const nat = NATURAL.includes(pc), base = nat ? pc : pc - 1;
+  return (nat ? '' : '⇧') + (S.names === 'en' ? 'CDEFGAB'[NATURAL.indexOf(base)] : String(NATURAL.indexOf(base) + 1));
+}
+const earHead = (n, title) => `<div class="ghead"><button class="back" data-go="home">← Inicio</button>
+  <h2><small>OÍDO · JUEGO ${n}</small>${title}</h2><span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>`;
+const noSound = () => toast('Activá el sonido 🔊 arriba');
+
+/* ---------- Oído 1: Nota absoluta ---------- */
+// Orden en que se suman las notas: primero muy distintas entre sí (C y F#), después las intermedias
+const AP_ORDER = [0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5, 11];
+VIEWS.ear1 = () => {
+  const ROUNDS = 20;
+  let lvl = store.get('apLevel', 2), stats = store.get('apStats', {}), recent = store.get('apRecent', []);
+  let wipe = store.get('apWipe', true), st = null, timers = [];
+  const pool = () => AP_ORDER.slice(0, lvl).slice().sort((a, b) => a - b);
+  const N = pc => NAMES[S.names][pc];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const acc = pc => { const s = stats[pc]; return s && s[1] ? Math.round(100 * s[0] / s[1]) : null; };
+
+  function setup(){
+    st = null;
+    view.innerHTML = earHead(1, 'Nota absoluta') + `
+    <div class="panel setup">
+      <p class="lead">Suena una nota sola, sin ninguna referencia, y tenés que decir cuál es. Arrancás con pocas notas y se suma una nueva cuando acertás 9 de cada 10. Es entrenamiento de a poquito: unos minutos por día rinden más que una hora de golpe.</p>
+      <div class="ap-pool">${pool().map(pc => `<span class="chip ap-n">${N(pc)}${acc(pc) != null ? `<small>${acc(pc)}%</small>` : ''}</span>`).join('')}
+        <span class="ap-lvl">${lvl} de 12 notas</span></div>
+      <div class="opts" style="margin-top:12px">
+        <div class="opt"><span>Borrador</span>${chips('wipe', [['1','Sí'],['0','No']], wipe ? '1' : '0')}</div>
+      </div>
+      <p class="hint">El borrador es un soplido corto antes de cada nota: borra la anterior de tu memoria para que reconozcas la nota y no la compares con la que sonó antes.${MIC.on ? ' 🎤 También podés responder tocando la nota en la guitarra, en cualquier octava.' : ''}</p>
+      <div class="r-btns" style="justify-content:flex-start">
+        <button class="btn big" id="start">Empezar · ${ROUNDS} notas</button>
+        <button class="btn ghost" id="review">🔊 Repasar las notas en juego</button>
+      </div>
+    </div>`;
+    bindChips(view, (k, v) => { wipe = v === '1'; store.set('apWipe', wipe); });
+    $('#start').onclick = start;
+    $('#review').onclick = () => {
+      if (!S.sound) return noSound();
+      pool().forEach((pc, i) => { earPlay(48 + pc + (pc < 4 ? 12 : 0), i * 1.1, 1.0); later(() => toast(N(pc)), i * 1100); });
+    };
+  }
+
+  function start(){
+    if (!S.sound) return noSound();
+    st = { i:0, ok:0, streak:0, cur:null, lock:true, done:false, prev:null };
+    view.innerHTML = earHead(1, 'Nota absoluta') + `
+    <div class="hud">
+      <div class="hud-i"><span>Nota</span><b id="qn">0/${ROUNDS}</b></div>
+      <div class="hud-i"><span>Aciertos</span><b id="ok">0</b></div>
+      <div class="hud-i"><span>Racha</span><b id="sk">0</b></div>
+    </div>
+    <div class="panel ear-stage">
+      <div class="ear-q" id="eq">?</div>
+      <div class="ear-msg" id="em">Escuchá…</div>
+      <button class="btn ghost" id="rep">🔊 Repetir <kbd>Espacio</kbd></button>
+    </div>
+    <div class="answers" id="ans">${pool().map(pc => `<button class="ans" data-pc="${pc}">${N(pc)}<kbd>${keyHintPc(pc)}</kbd></button>`).join('')}</div>
+    <div class="kbd">⌨ Respondé con la tecla de cada botón · Espacio repite la nota</div>`;
+    $('#ans').onclick = e => { const b = e.target.closest('.ans'); if (b) answer(+b.dataset.pc, b); };
+    $('#rep').onclick = () => { if (st && st.cur) earPlay(st.cur.m); };
+    MIC.onNote = (m, c, info) => { if (st && !st.lock && info.attack) answer(pcOf(m + tshift()), null, true); };
+    next();
+  }
+
+  function next(){
+    if (!st || st.done) return;
+    if (st.i >= ROUNDS) return finish();
+    st.i++;
+    const p = pool();
+    let pc; do { pc = p[rnd(p.length)]; } while (p.length > 1 && pc === st.prev && Math.random() < 0.7);
+    const opts = []; for (let m = 40; m <= 76; m++) if (pcOf(m) === pc) opts.push(m);
+    st.cur = { pc, m: opts[rnd(opts.length)] }; st.prev = pc; st.lock = true;
+    $('#qn').textContent = `${st.i}/${ROUNDS}`; $('#eq').textContent = '?'; $('#eq').className = 'ear-q';
+    $('#em').textContent = 'Escuchá…';
+    let d = 0; if (wipe){ earNoise(0); d = 0.5; }
+    earPlay(st.cur.m, d);
+    later(() => { if (st && !st.done){ st.lock = false; $('#em').textContent = '¿Qué nota es?'; } }, d * 1000 + 150);
+  }
+
+  function answer(pc, btn, byMic){
+    if (!st || st.lock || st.done) return;
+    st.lock = true;
+    const good = pc === st.cur.pc;
+    const s = stats[st.cur.pc] || [0, 0]; s[1]++; if (good) s[0]++; stats[st.cur.pc] = s; store.set('apStats', stats);
+    recent.push(good ? 1 : 0); if (recent.length > 30) recent = recent.slice(-30);
+    $('#eq').textContent = N(st.cur.pc);
+    if (good){
+      st.ok++; st.streak++; sfx('ok'); flashBtn(btn, 'ok');
+      $('#eq').className = 'ear-q ok'; $('#em').textContent = st.streak >= 5 ? `¡${st.streak} seguidas! 🔥` : '¡Bien!';
+      later(next, 900);
+    } else {
+      st.streak = 0; sfx('bad'); flashBtn(btn, 'bad');
+      flashBtn($$('.ans').find(b => +b.dataset.pc === st.cur.pc), 'reveal');
+      $('#eq').className = 'ear-q bad';
+      $('#em').innerHTML = `${byMic ? `Tocaste ${N(pc)}. ` : ''}Era <b>${N(st.cur.pc)}</b>: escuchala de nuevo`;
+      later(() => earPlay(st.cur.m), 450);
+      later(next, 2600);
+    }
+    $('#ok').textContent = st.ok; $('#sk').textContent = st.streak;
+    // ¿Suma una nota nueva? (9 de cada 10 en las últimas 20)
+    const last = recent.slice(-20);
+    if (lvl < 12 && last.length >= 20 && last.reduce((a, b) => a + b, 0) >= 18){
+      lvl++; recent = []; store.set('apLevel', lvl);
+      st.newNote = AP_ORDER[lvl - 1];
+    }
+    store.set('apRecent', recent);
+  }
+
+  function finish(){
+    st.done = true; MIC.onNote = null;
+    const xp = st.ok + 5; addXP(xp); markPracticed(); sfx('win');
+    if (st.ok === ROUNDS) confetti();
+    const nn = st.newNote != null ? `<p class="sub">🎉 <b>Nueva nota desbloqueada: ${N(st.newNote)}</b>. Repasala antes de la próxima.</p>` : '';
+    view.innerHTML = earHead(1, 'Nota absoluta') + resultHTML({
+      title: st.ok >= ROUNDS * 0.9 ? '¡MUY BIEN!' : 'TERMINASTE',
+      big: `${st.ok}/${ROUNDS}`, bigSub: 'aciertos',
+      rows: [['Notas en juego', `${lvl} de 12`], ['Para la próxima nota', '9 de cada 10'], ['XP', '+' + xp]],
+      extra: nn + `<div class="ap-bars">${pool().map(pc => { const a = acc(pc) || 0; return `<div><span>${N(pc)}</span><i style="width:${a}%" class="${a >= 90 ? 'hi' : a < 60 ? 'lo' : ''}"></i><b>${acc(pc) == null ? '—' : a + '%'}</b></div>`; }).join('')}</div>`
+    });
+    $('#again').onclick = start;
+  }
+
+  setup();
+  return {
+    cleanup(){ timers.forEach(clearTimeout); if (st) st.done = true; },
+    onMic(){ if (!st) setup(); },
+    key(e){
+      if (!st || st.done) return false;
+      if (e.code === 'Space'){ if (st.cur) earPlay(st.cur.m); return true; }
+      const pc = pcFromKey(e); if (pc == null) return false;
+      answer(pc, $$('.ans').find(b => +b.dataset.pc === pc)); return true;
+    }
+  };
+};
+
+/* ---------- Oído 2: Intervalos y acordes ---------- */
+const INTS = [
+  { s:12, n:'Octava' }, { s:7, n:'Quinta', h:'el power chord' }, { s:5, n:'Cuarta' },
+  { s:4, n:'3ª mayor' }, { s:3, n:'3ª menor' }, { s:2, n:'2ª mayor' }, { s:10, n:'7ª menor' },
+  { s:9, n:'6ª mayor' }, { s:1, n:'2ª menor' }, { s:8, n:'6ª menor' }, { s:11, n:'7ª mayor' }, { s:6, n:'Tritono' }
+];
+VIEWS.ear2 = () => {
+  let tab = store.get('ear2tab', 'int'), st = null, timers = [], board = null;
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const clearT = () => { timers.forEach(clearTimeout); timers = []; };
+  const N = m => NAMES[S.names][pcOf(m)];
+
+  function render(){
+    clearT(); st = null; MIC.onNote = null; MIC.expect = null;
+    view.innerHTML = earHead(2, 'Intervalos y acordes') + `
+    <div class="tabs">
+      <button data-t="int" class="${tab === 'int' ? 'on' : ''}">Intervalos</button>
+      <button data-t="mm" class="${tab === 'mm' ? 'on' : ''}">Mayor o menor</button>
+      <button data-t="mel" class="${tab === 'mel' ? 'on' : ''}">Sacala de oído</button>
+    </div><div id="pane"></div>`;
+    $$('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; store.set('ear2tab', tab); render(); });
+    ({ int:intSetup, mm:mmSetup, mel:melSetup })[tab]();
+  }
+
+  /* --- Intervalos --- */
+  let ilvl = store.get('intLevel', 3), imode = store.get('intMode', 'up'), irecent = store.get('intRecent', []);
+  const ipool = () => INTS.slice(0, ilvl);
+  function intSetup(){
+    $('#pane').innerHTML = `<div class="panel setup">
+      <p class="lead">Suenan dos notas y decís qué distancia hay entre ellas. Es la base para sacar temas de oído: con esto reconocés un power chord, un riff o el salto de una melodía. Arrancás con 3 intervalos y se suman más cuando acertás 9 de cada 10.</p>
+      <div class="ap-pool">${ipool().map(x => `<span class="chip">${x.n}</span>`).join('')}<span class="ap-lvl">${ilvl} de 12</span></div>
+      <div class="opts" style="margin-top:12px"><div class="opt"><span>Cómo suenan</span>${chips('imode', [['up','Una después de otra'],['tog','Juntas']], imode)}</div></div>
+      <div class="r-btns" style="justify-content:flex-start;margin-top:14px"><button class="btn big" id="start">Empezar · 15</button>
+      <button class="btn ghost" id="review">🔊 Escuchar cada intervalo</button></div></div>`;
+    bindChips(view, (k, v) => { imode = v; store.set('intMode', v); });
+    $('#start').onclick = intStart;
+    $('#review').onclick = () => {
+      if (!S.sound) return noSound();
+      ipool().forEach((x, i) => { const r = 48; later(() => toast(x.n), i * 1800); playInt(r, x.s, i * 1.8); });
+    };
+  }
+  function playInt(root, s, d = 0){
+    if (imode === 'tog'){ earPlay(root, d, 1.6, 0.45); earPlay(root + s, d, 1.6, 0.45); }
+    else { earPlay(root, d, 0.9); earPlay(root + s, d + 0.7, 1.2); }
+  }
+  function intStart(){
+    if (!S.sound) return noSound();
+    st = { kind:'int', i:0, ok:0, cur:null, lock:true, R:15 };
+    $('#pane').innerHTML = gameStage(ipool().map((x, k) => `<button class="ans wide" data-v="${x.s}">${x.n}${x.h ? `<small>${x.h}</small>` : ''}<kbd>${k + 1}</kbd></button>`).join(''), 'Teclas 1 a ' + ipool().length);
+    $('#ans').onclick = e => { const b = e.target.closest('.ans'); if (b) intAnswer(+b.dataset.v, b); };
+    $('#rep').onclick = () => st && st.cur && playInt(st.cur.r, st.cur.s);
+    intNext();
+  }
+  function intNext(){
+    if (!st) return; if (st.i >= st.R) return stageFinish();
+    st.i++; const x = ipool()[rnd(ipool().length)], r = 43 + rnd(16);
+    st.cur = { r, s:x.s }; st.lock = true; stageQ(`${st.i}/${st.R}`);
+    playInt(r, x.s);
+    later(() => { if (st){ st.lock = false; $('#em').textContent = '¿Qué intervalo es?'; } }, 900);
+  }
+  function intAnswer(v, btn){
+    if (!st || st.lock) return; st.lock = true;
+    const good = v === st.cur.s, name = INTS.find(x => x.s === st.cur.s).n;
+    irecent.push(good ? 1 : 0); irecent = irecent.slice(-30); store.set('intRecent', irecent);
+    stageA(good, btn, name, $$('.ans').find(b => +b.dataset.v === st.cur.s));
+    if (!good) later(() => playInt(st.cur.r, st.cur.s), 400);
+    const last = irecent.slice(-20);
+    if (ilvl < 12 && last.length >= 20 && last.reduce((a, b) => a + b, 0) >= 18){ ilvl++; irecent = []; store.set('intLevel', ilvl); st.unlocked = INTS[ilvl - 1].n; }
+    later(intNext, good ? 900 : 2600);
+  }
+
+  /* --- Mayor o menor --- */
+  function mmSetup(){
+    $('#pane').innerHTML = `<div class="panel setup">
+      <p class="lead">Suena un acorde, primero nota por nota y después junto. ¿Es mayor o menor? El mayor suena más abierto y "luminoso"; el menor, más oscuro y melancólico, como muchos temas de grunge. Lo que cambia es una sola nota: la tercera.</p>
+      <div class="r-btns" style="justify-content:flex-start"><button class="btn big" id="start">Empezar · 15</button>
+      <button class="btn ghost" id="review">🔊 Escuchar uno de cada uno</button></div></div>`;
+    $('#start').onclick = mmStart;
+    $('#review').onclick = () => { if (!S.sound) return noSound(); later(() => toast('Mayor'), 0); playChord(45, 4, 0); later(() => toast('Menor'), 2600); playChord(45, 3, 2.6); };
+  }
+  function playChord(r, third, d = 0){
+    [0, third, 7, 12].forEach((s, k) => earPlay(r + s, d + k * 0.28, 0.9, 0.42));
+    [0, third, 7, 12].forEach(s => earPlay(r + s, d + 1.3, 1.6, 0.32));
+  }
+  function mmStart(){
+    if (!S.sound) return noSound();
+    st = { kind:'mm', i:0, ok:0, cur:null, lock:true, R:15 };
+    $('#pane').innerHTML = gameStage(`<button class="ans wide" data-v="4">Mayor<small>luminoso</small><kbd>1</kbd></button><button class="ans wide" data-v="3">Menor<small>oscuro</small><kbd>2</kbd></button>`, 'Teclas 1 y 2');
+    $('#ans').onclick = e => { const b = e.target.closest('.ans'); if (b) mmAnswer(+b.dataset.v, b); };
+    $('#rep').onclick = () => st && st.cur && playChord(st.cur.r, st.cur.t);
+    mmNext();
+  }
+  function mmNext(){
+    if (!st) return; if (st.i >= st.R) return stageFinish();
+    st.i++; const r = 40 + rnd(13), t = Math.random() < 0.5 ? 4 : 3;
+    st.cur = { r, t }; st.lock = true; stageQ(`${st.i}/${st.R}`);
+    playChord(r, t);
+    later(() => { if (st){ st.lock = false; $('#em').textContent = '¿Mayor o menor?'; } }, 1000);
+  }
+  function mmAnswer(v, btn){
+    if (!st || st.lock) return; st.lock = true;
+    const good = v === st.cur.t;
+    stageA(good, btn, (st.cur.t === 4 ? 'Mayor' : 'Menor') + ` (${N(st.cur.r)}${st.cur.t === 3 ? 'm' : ''})`, $$('.ans').find(b => +b.dataset.v === st.cur.t));
+    if (!good) later(() => playChord(st.cur.r, st.cur.t), 400);
+    later(mmNext, good ? 900 : 3400);
+  }
+
+  /* --- Sacala de oído --- */
+  let mlen = store.get('melLen', 3);
+  function melSetup(){
+    $('#pane').innerHTML = `<div class="panel setup">
+      <p class="lead">Suena una melodía corta. Te digo cuál es la primera nota y vos buscás las demás ${MIC.on ? '<b>tocándolas en la guitarra</b> (o tocando el mástil de acá abajo)' : 'en el mástil de acá abajo (o tocándolas en la guitarra si activás el 🎤)'}. Es tocar de oído en chiquito. Las melodías salen de la pentatónica menor, la escala de casi todos los solos de grunge.</p>
+      <div class="ap-pool"><span class="chip">${mlen} notas por melodía</span><span class="ap-lvl">sube cuando sacás 4 de 5 casi sin errores</span></div>
+      <div class="r-btns" style="justify-content:flex-start;margin-top:14px"><button class="btn big" id="start">Empezar · 5 melodías</button></div></div>`;
+    $('#start').onclick = melStart;
+  }
+  function melStart(){
+    if (!S.sound) return noSound();
+    st = { kind:'mel', i:0, R:5, good:0, err:0, mel:null, k:1, melErr:0, lock:true };
+    $('#pane').innerHTML = `
+      <div class="hud"><div class="hud-i"><span>Melodía</span><b id="qn">0/5</b></div><div class="hud-i"><span>Sacadas</span><b id="ok">0</b></div>
+      <div class="banner" id="ban" style="flex:1;margin:0"></div></div>
+      <div class="mel-dots" id="dots"></div>
+      <div class="r-btns" style="justify-content:flex-start;margin:0 0 10px"><button class="btn ghost" id="rep">🔊 Repetir melodía <kbd>R</kbd></button><button class="btn ghost" id="skip">Mostrar la respuesta</button></div>
+      <div id="board" class="boardwrap"></div>`;
+    board = makeBoard($('#board'), { frets:12, onClick:(s, f) => melTry(midiAt(s, f) + tshift(), { s, f }), cursor:true });
+    $('#rep').onclick = () => st && st.mel && playMel();
+    $('#skip').onclick = () => { if (!st || !st.mel) return; st.melErr += 3; $('#ban').innerHTML = 'Era: ' + st.mel.map(N).join(' → '); playMel(); later(melNext, st.mel.length * 550 + 1500); st.lock = true; };
+    MIC.onNote = (m, c, info) => { if (st && !st.lock && info.attack) melTry(m + tshift()); };
+    melNext();
+  }
+  function playMel(){ st.mel.forEach((m, i) => earPlay(m, i * 0.55, 0.8)); }
+  function melNext(){
+    if (!st) return;
+    if (st.mel){ if (st.melErr <= 1) st.good++; }
+    if (st.i >= st.R) return melFinish();
+    st.i++;
+    const sc = [0, 3, 5, 7, 10, 12], root = 50 + rnd(10);
+    const mel = [root]; let idx = 0;
+    while (mel.length < mlen){ idx = Math.max(0, Math.min(sc.length - 1, idx + [-2, -1, 1, 1, 2][rnd(5)])); const m = root + sc[idx]; if (m !== mel[mel.length - 1]) mel.push(m); }
+    Object.assign(st, { mel, k:1, melErr:0, lock:true, marks:[] });
+    $('#qn').textContent = `${st.i}/${st.R}`; $('#ok').textContent = st.good;
+    $('#ban').innerHTML = `La primera nota es <b>${N(root)}</b> · buscá las otras ${mlen - 1}`;
+    drawDots(); board.set(rootMarks(root));
+    playMel();
+    later(() => { if (st){ st.lock = false; MIC.expect = [st.mel[1] - tshift()]; } }, mlen * 550 + 200);
+  }
+  function rootMarks(root){
+    const out = [];
+    for (let s = 0; s < 6; s++) for (let f = 0; f <= 12; f++) if (pcOf(midiAt(s, f) + tshift()) === pcOf(root)) out.push({ s, f, cls:'faint root', label:N(root) });
+    return out;
+  }
+  function drawDots(){
+    $('#dots').innerHTML = st.mel.map((m, i) => `<span class="${i < st.k ? 'on' : i === st.k ? 'cur' : ''}">${i < st.k ? N(m) : '?'}</span>`).join('');
+  }
+  function melTry(real, pos){
+    if (!st || st.lock || st.k >= st.mel.length) return;
+    const want = st.mel[st.k];
+    if (pcOf(real) === pcOf(want)){
+      if (pos){ st.marks.push({ s:pos.s, f:pos.f, cls:'ok', label:N(want) }); board.pop(pos.s, pos.f, '✓', 'ok'); }
+      earPlay(want, 0, 0.7, 0.4);
+      st.k++; drawDots(); board.set(rootMarks(st.mel[0]).concat(st.marks));
+      if (st.k >= st.mel.length){
+        st.lock = true; MIC.expect = null; sfx('win');
+        $('#ban').innerHTML = st.melErr <= 1 ? '¡Sacada! 🎸' : `Sacada, con ${st.melErr} errores`;
+        later(melNext, 1500);
+      } else MIC.expect = [st.mel[st.k] - tshift()];
+    } else {
+      st.melErr++; st.err++; sfx('bad');
+      if (pos){ board.pop(pos.s, pos.f, N(real), 'bad'); }
+      $('#ban').innerHTML = `${N(real)} no es · probá de nuevo <small>${st.k + 1}ª nota</small>`;
+    }
+  }
+  function melFinish(){
+    MIC.onNote = null; MIC.expect = null; st.lock = true;
+    const up = st.good >= 4 && mlen < 6;
+    if (up){ mlen++; store.set('melLen', mlen); }
+    const xp = st.good * 4 + 5; addXP(xp); markPracticed(); if (st.good === st.R) confetti();
+    $('#pane').innerHTML = resultHTML({
+      title: st.good >= 4 ? '¡MUY BIEN!' : 'TERMINASTE', big:`${st.good}/${st.R}`, bigSub:'melodías sacadas (con 1 error o menos)',
+      rows:[['Errores', st.err], ['Notas por melodía', mlen], ['XP', '+' + xp]],
+      extra: up ? `<p class="sub">🎉 Subiste: ahora las melodías tienen <b>${mlen} notas</b>.</p>` : ''
+    });
+    $('#again').onclick = melStart; st = null;
+  }
+
+  /* --- piezas comunes de Intervalos y Mayor/menor --- */
+  function gameStage(buttons, keysTxt){
+    return `<div class="hud"><div class="hud-i"><span>Pregunta</span><b id="qn">0</b></div><div class="hud-i"><span>Aciertos</span><b id="ok">0</b></div></div>
+    <div class="panel ear-stage"><div class="ear-q" id="eq">?</div><div class="ear-msg" id="em">Escuchá…</div>
+    <button class="btn ghost" id="rep">🔊 Repetir <kbd>Espacio</kbd></button></div>
+    <div class="answers" id="ans">${buttons}</div><div class="kbd">⌨ ${keysTxt} · Espacio repite</div>`;
+  }
+  function stageQ(txt){ $('#qn').textContent = txt; $('#eq').textContent = '?'; $('#eq').className = 'ear-q'; $('#em').textContent = 'Escuchá…'; }
+  function stageA(good, btn, name, rightBtn){
+    $('#eq').textContent = good ? '✓' : '✗'; $('#eq').className = 'ear-q ' + (good ? 'ok' : 'bad');
+    if (good){ st.ok++; sfx('ok'); flashBtn(btn, 'ok'); $('#em').textContent = name; }
+    else { sfx('bad'); flashBtn(btn, 'bad'); flashBtn(rightBtn, 'reveal'); $('#em').innerHTML = `Era <b>${name}</b>: escuchalo de nuevo`; }
+    $('#ok').textContent = st.ok;
+  }
+  function stageFinish(){
+    const xp = st.ok + 5; addXP(xp); markPracticed(); sfx('win'); if (st.ok === st.R) confetti();
+    const un = st.unlocked;
+    $('#pane').innerHTML = resultHTML({ title: st.ok >= st.R * 0.9 ? '¡MUY BIEN!' : 'TERMINASTE', big:`${st.ok}/${st.R}`, bigSub:'aciertos',
+      rows:[['Precisión', Math.round(100 * st.ok / st.R) + '%'], [st.kind === 'int' ? 'Intervalos en juego' : 'Modo', st.kind === 'int' ? `${ilvl} de 12` : 'Mayor / menor'], ['XP', '+' + xp]],
+      extra: un ? `<p class="sub">🎉 Nuevo intervalo: <b>${un}</b>.</p>` : '' });
+    const k = st.kind; $('#again').onclick = () => (k === 'int' ? intStart : mmStart)(); st = null;
+  }
+
+  render();
+  return {
+    cleanup(){ clearT(); MIC.onNote = null; MIC.expect = null; st = null; },
+    onMic(){ if (!st) render(); },
+    key(e){
+      if (!st) return false;
+      if (st.kind === 'mel'){
+        if (e.code === 'KeyR'){ if (st.mel) playMel(); return true; }
+        return board ? board.key(e) : false;
+      }
+      if (e.code === 'Space'){ $('#rep') && $('#rep').click(); return true; }
+      const dm = /^(Digit|Numpad)([1-9])$/.exec(e.code); if (!dm) return false;
+      const b = $$('.ans')[+dm[2] - 1]; if (b) b.click(); return true;
+    }
   };
 };
 
