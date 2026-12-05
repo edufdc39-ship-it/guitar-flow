@@ -45,24 +45,26 @@ select{background:var(--panel);border:1px solid var(--line);border-radius:9px;pa
 .icon.on::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
 
 /* Mic panel */
-.micpanel{position:fixed;top:68px;right:18px;z-index:30;width:360px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-.micpanel[hidden]{display:none}
-.mp-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--head);font-size:16px}
-.x{background:none;border:0;color:var(--mute);font-size:16px}
-.mp-hint{color:var(--mute);font-size:13px;line-height:1.4;margin:8px 0 10px}
-.mp-row{display:flex;gap:8px}
-.mp-row select{flex:1;min-width:0}
-.mp-live{display:flex;align-items:center;gap:12px;margin:14px 0 8px}
-.mp-note{font-family:var(--head);font-size:34px;min-width:76px;color:var(--amber2)}
-.mp-cents{flex:1;height:10px;border-radius:10px;background:linear-gradient(90deg,var(--bad),var(--ok) 45%,var(--ok) 55%,var(--bad));opacity:.55;position:relative}
-.needle{position:absolute;top:-5px;left:50%;width:3px;height:20px;background:var(--ink);border-radius:2px;transition:left .08s}
-.mp-centsTxt{width:44px;text-align:right;font-size:12px;color:var(--mute)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(30,26,22,.97);border-top:1px solid var(--line);backdrop-filter:blur(6px);box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.dock[hidden]{display:none}
+body.docked main{padding-bottom:110px}
+.dock-in{display:flex;align-items:center;gap:14px;min-height:62px}
+.d-title{font-family:var(--head);font-size:15px;white-space:nowrap}
+.d-help{font-style:normal;color:var(--mute);cursor:help;font-size:13px}
+.dock select{max-width:220px}
+.x{background:none;border:0;color:var(--mute);font-size:16px;margin-left:auto}
+.mp-note{font-family:var(--head);font-size:26px;min-width:58px;text-align:center;color:var(--amber2)}
+.d-tune{display:flex;align-items:center;gap:8px;flex:1;min-width:120px}
+.mp-cents{flex:1;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--bad),var(--ok) 45%,var(--ok) 55%,var(--bad));opacity:.55;position:relative}
+.needle{position:absolute;top:-5px;left:50%;width:3px;height:18px;background:var(--ink);border-radius:2px;transition:left .08s}
+.mp-centsTxt{width:40px;text-align:right;font-size:12px;color:var(--mute)}
+.d-lvl{width:110px}
 .mp-meter{height:8px;background:var(--panel2);border-radius:8px;position:relative;overflow:hidden}
 .mp-meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok);transition:width .05s}
 .mp-meter em{position:absolute;top:0;bottom:0;width:2px;background:var(--amber)}
-.mp-sens{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-top:10px}
-.mp-sens input{flex:1;accent-color:var(--amber)}
-.mp-msg{font-size:13px;color:var(--amber2);margin:8px 0 0;line-height:1.4}
+.mp-sens{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);white-space:nowrap}
+.mp-sens input{width:110px;accent-color:var(--amber)}
+.mp-msg{font-size:13px;color:var(--amber2);margin:0 auto 8px;line-height:1.4}
 .mp-msg:empty{display:none}
 
 /* Generic */
@@ -229,7 +231,12 @@ h2.sec{font-family:var(--head);font-size:15px;letter-spacing:.14em;text-transfor
   .seg button{padding:5px 7px;font-size:12px}
   select{max-width:122px;font-size:12px;padding:5px 6px}
   .icon{width:34px;height:32px}
-  .micpanel{top:auto;bottom:12px;right:12px;left:12px;width:auto}
+  .dock-in{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}
+  .d-help,.d-lvl{display:none}
+  .dock select{max-width:150px;flex:1}
+  .d-tune{flex-basis:45%}
+  .mp-sens input{width:90px}
+  body.docked main{padding-bottom:150px}
   main{padding-top:14px}
   .hero h1{font-size:32px}
   .cards.soon{grid-template-columns:1fr}
@@ -253,7 +260,7 @@ h2.sec{font-family:var(--head);font-size:15px;letter-spacing:.14em;text-transfor
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.2</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.3</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -269,21 +276,18 @@ h2.sec{font-family:var(--head);font-size:15px;letter-spacing:.14em;text-transfor
   </div>
 </header>
 
-<div id="micPanel" class="micpanel" hidden>
-  <div class="mp-head"><b>Micrófono o guitarra conectada</b><button class="x" id="mpClose" title="Cerrar">✕</button></div>
-  <p class="mp-hint">Con la acústica usá el micrófono de la PC. Con la eléctrica conectada a una interfaz de audio, elegí la interfaz en la lista. Tocá una nota suelta y fijate que aparezca acá abajo.</p>
-  <div class="mp-row">
+<div id="micDock" class="dock" hidden>
+  <div class="wrap dock-in">
+    <span class="d-title">🎤 <b>Micrófono</b> <i class="d-help" title="Con la acústica usá el micrófono de la PC. Con la eléctrica conectada a una interfaz de audio, elegí la interfaz en la lista.">ⓘ</i></span>
     <button class="btn" id="mpToggle">Activar</button>
     <select id="mpDev"><option value="">Entrada predeterminada</option></select>
-  </div>
-  <div class="mp-live">
     <div class="mp-note" id="mpNote">—</div>
-    <div class="mp-cents"><div class="needle" id="mpNeedle"></div></div>
-    <div class="mp-centsTxt" id="mpCents"></div>
+    <div class="d-tune"><div class="mp-cents"><div class="needle" id="mpNeedle"></div></div><div class="mp-centsTxt" id="mpCents"></div></div>
+    <div class="d-lvl"><div class="mp-meter"><i id="mpLvl"></i><em id="mpGate"></em></div></div>
+    <label class="mp-sens">Sensibilidad <input type="range" id="mpSens" min="0" max="100"></label>
+    <button class="x" id="mpClose" title="Ocultar la barra (el micrófono sigue activo)">✕</button>
   </div>
-  <div class="mp-meter"><i id="mpLvl"></i><em id="mpGate"></em></div>
-  <label class="mp-sens">Sensibilidad <input type="range" id="mpSens" min="0" max="100"></label>
-  <p class="mp-msg" id="mpMsg"></p>
+  <p class="wrap mp-msg" id="mpMsg"></p>
 </div>
 
 <main><div class="wrap" id="view"></div></main>
@@ -442,9 +446,14 @@ function yin(x, sr){
   }
   const c = new Float32Array(tMax + 1); c[0] = 1; let run = 0;
   for (let t = 1; t <= tMax; t++){ run += d[t]; c[t] = run > 0 ? d[t] * t / run : 1; }
+  // Primer valle "casi tan bueno como el mejor": evita confundir una nota aguda con una grave
+  // cuando debajo vibra otra cuerda (resonancia) o queda sonando la nota anterior.
+  let gmin = 1; for (let t = tMin; t <= tMax; t++) if (c[t] < gmin) gmin = c[t];
+  if (gmin > 0.35) return null;
+  const thr = Math.max(0.15, gmin + 0.12);
   let tau = -1;
   for (let t = tMin; t <= tMax; t++){
-    if (c[t] < 0.15){ while (t + 1 <= tMax && c[t + 1] < c[t]) t++; tau = t; break; }
+    if (c[t] < thr){ while (t + 1 <= tMax && c[t + 1] < c[t]) t++; tau = t; break; }
   }
   if (tau < 0) return null;
   let bt = tau;
@@ -452,7 +461,7 @@ function yin(x, sr){
     const a = c[tau - 1], b = c[tau], e = c[tau + 1], den = a + e - 2 * b;
     if (den !== 0) bt = tau + (a - e) / (2 * den);
   }
-  return { f: sr / bt, q: 1 - c[tau] };
+  return { f: sr / bt, q: 1 - c[tau], c, tMin, tMax };
 }
 async function micStart(){
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw { name:'NoMedia' };
@@ -488,18 +497,41 @@ function micTick(){
   rms = Math.sqrt(rms / MIC.buf.length);
   $('#mpLvl').style.width = Math.min(100, Math.sqrt(rms / 0.25) * 100) + '%';
   if (rms < MIC.gate){ MIC.last = null; MIC.stable = 0; MIC.released = true; MIC.prevRms = rms; showHeard(null); return; }
-  if (rms > MIC.prevRms * 1.8 + 0.003) MIC.released = true;   // ataque nuevo (púa)
+  // Ataque nuevo (púa): el sonido más reciente (~20 ms) sube claramente respecto del que había justo antes
+  const B = MIC.buf, n = B.length, W = 1024;
+  let eNew = 0, eOld = 0;
+  for (let i = n - W; i < n; i++) eNew += B[i] * B[i];
+  for (let i = n - 3 * W; i < n - 2 * W; i++) eOld += B[i] * B[i];
+  eNew = Math.sqrt(eNew / W); eOld = Math.sqrt(eOld / W);
+  const now = performance.now();
+  if ((eNew > eOld * 1.35 + 0.002 || rms > MIC.prevRms * 1.6 + 0.003) && now - (MIC.onsetAt || 0) > 120){
+    MIC.onsetAt = now; MIC.released = true; MIC.stable = 0; MIC.last = null;   // nota nueva: se empieza a contar de cero
+  }
   MIC.prevRms = rms;
-  const p = yin(MIC.buf, AC.sampleRate);
+  const p = yin(B.subarray(n - 2900), AC.sampleRate);   // lo más reciente que entró
   if (!p || p.f < 60 || p.f > 1400){ return; }
   // m queda en "lo que se ve": con ½ tono abajo, un Mib real se lee como la forma de Mi
-  const mf = 69 + 12 * Math.log2(p.f / 440), mr = Math.round(mf), cents = Math.round((mf - mr) * 100), m = mr - tshift();
+  const mf = 69 + 12 * Math.log2(p.f / 440);
+  let mr = Math.round(mf), cents = Math.round((mf - mr) * 100);
+  // Si el juego espera una nota y el sonido encaja bien con ella, es esa (aunque otra cuerda vibre debajo)
+  if (MIC.expect && MIC.expect.length && MIC.expect.every(e => pcOf(e + tshift()) !== pcOf(mr))){
+    for (const e of MIC.expect){
+      const er = e + tshift(), tau = Math.round(AC.sampleRate / (440 * Math.pow(2, (er - 69) / 12)));
+      if (tau - 1 < p.tMin || tau + 1 > p.tMax) continue;
+      if (Math.min(p.c[tau - 1], p.c[tau], p.c[tau + 1]) < 0.3){ mr = er; cents = 0; break; }
+    }
+  }
+  const m = mr - tshift();
   showHeard(m, cents);
   if (m === MIC.last) MIC.stable++; else { MIC.last = m; MIC.stable = 1; }
-  if (MIC.stable >= 3 && performance.now() > MIC.ignoreUntil && (MIC.released || m !== MIC.lastFired)){
-    MIC.lastFired = m; MIC.released = false;
-    if (MIC.onNote) MIC.onNote(m, cents);
-  }
+  if (performance.now() <= MIC.ignoreUntil) return;
+  const fire = attack => { MIC.lastFired = m; MIC.released = false; if (MIC.onNote) MIC.onNote(m, cents, { attack }); };
+  // 1) Nota con púa nueva: la misma nota firme durante ~120 ms después del ataque
+  if (MIC.released && MIC.stable >= 3) return fire(true);
+  // 2) Nota ligada (hammer-on, slide), sin púa: tiene que quedar firme ~240 ms y no ser
+  //    un armónico ni una octava de la que venía sonando (eso es lo que daba errores falsos)
+  const harm = MIC.lastFired != null && [12, 19, 24, -12].includes(m - MIC.lastFired);
+  if (!MIC.released && m !== MIC.lastFired && MIC.stable >= 6 && !harm) fire(false);
 }
 function showHeard(m, cents){
   const hear = $('#hear');
@@ -703,7 +735,7 @@ let VIEW = null, CUR = 'home';
 const VIEWS = {};
 function go(name){
   if (VIEW && VIEW.cleanup) VIEW.cleanup();
-  MIC.onNote = null; CUR = name;
+  MIC.onNote = null; MIC.expect = null; CUR = name;
   VIEW = VIEWS[name]() || {};
   window.scrollTo(0, 0);
 }
@@ -752,7 +784,7 @@ VIEWS.home = () => {
     <div class="card off"><div class="num">VELOCIDAD</div><h3>Metrónomo con curva</h3><p>Arranca cómodo, sube hasta pasar tu límite y baja a un tempo de trabajo. Guarda tu récord en cada ejercicio.</p></div>
     <div class="card off"><div class="num">CURSO</div><h3>Teoría con tus temas</h3><p>Tonalidad, grados y en qué escala está cada solo, con Pearl Jam, Kings of Leon y grunge.</p></div>
   </section>
-  <p class="foot">Guitar Flow v0.2 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.3 · Tu progreso se guarda en este dispositivo.</p>`;
   return {};
 };
 
@@ -817,7 +849,11 @@ VIEWS.g1 = () => {
     <div class="kbd">⌨ Respondé con la tecla que ves en cada botón${set === 'all' ? ' · ⇧ Shift = medio tono arriba (#)' : ''}</div>`;
     board = makeBoard($('#board'), g1Opts());
     $('#ans').onclick = e => { const b = e.target.closest('.ans'); if (b) answer(+b.dataset.pc, b); };
-    MIC.onNote = m => { if (st && st.cur && !st.lock) answer(pcOf(m), null, true); };
+    MIC.onNote = (m, c, info) => {
+      if (!st || !st.cur || st.lock) return;
+      if (pcOf(m) !== pcOf(st.cur.m) && !info.attack) return;   // lo que quedó sonando no cuenta como error
+      answer(pcOf(m), null, true);
+    };
     next();
     const t0 = performance.now();
     timer = setInterval(() => {
@@ -834,7 +870,7 @@ VIEWS.g1 = () => {
     let s, f, m, guard = 0;
     do { s = rnd(6); f = rnd(fmax + 1); m = midiAt(s, f); guard++; }
     while ((!ok.includes(pcOf(m)) || (st.cur && st.cur.s === s && st.cur.f === f)) && guard < 300);
-    st.cur = { s, f, m }; st.lock = false;
+    st.cur = { s, f, m }; st.lock = false; MIC.expect = [m];
     board.set([{ s, f, cls:'target', label:'?' }]);
     pluckAuto(m);
   }
@@ -952,10 +988,12 @@ VIEWS.g2 = () => {
     const pos = [];
     for (let s = 0; s < 6; s++) for (let f = 0; f <= 12; f++) if (pcOf(midiAt(s, f)) === pc) pos.push({ s, f });
     Object.assign(st, { pc, pos, got:new Set(), rt0:performance.now(), str:5, busy:false });
+    g2expect();
     $('#rd').textContent = `${st.round}/${ROUNDS}`;
     banner();
     draw();
   }
+  function g2expect(){ MIC.expect = st.pos.filter(p => p.s === st.str).map(p => midiAt(p.s, p.f)); }
   function banner(msg, cls){
     const name = NAMES[S.names][st.pc];
     const el = $('#ban'); el.className = 'banner ' + (cls || '');
@@ -985,17 +1023,18 @@ VIEWS.g2 = () => {
       setTimeout(() => { if (st && !st.done && !st.busy) draw(); }, 700);
     }
   }
-  function heard(m){
+  function heard(m, cents, info){
     if (mode !== 'mic' || !st || st.busy || st.done || st.str < 0) return;
     const name = NAMES[S.names][st.pc];
     if (pcOf(m) === st.pc){
       const cands = st.pos.filter(p => p.s === st.str);
       const exact = cands.find(p => midiAt(p.s, p.f) === m) || cands[0];
       if (exact){ st.got.add(exact.s + '-' + exact.f); board.pop(exact.s, exact.f, '+8', 'ok'); }
-      st.score += 8; sfx('ok'); st.str--;
+      st.score += 8; sfx('ok'); st.str--; if (st.str >= 0) g2expect();
       draw();
       if (st.str < 0) roundDone(); else banner();
     } else {
+      if (!info.attack) return;   // lo que quedó sonando no cuenta como error
       st.score = Math.max(0, st.score - 3); st.wrong++; sfx('bad');
       banner(`Tocaste <b>${nn(m)}</b> · buscá <b>${name}</b> en la ${strName(st.str)}`, 'err');
       $('#sc').textContent = st.score;
@@ -1169,7 +1208,7 @@ VIEWS.g3 = () => {
     if (!MIC.on){
       $('#pane').innerHTML = `<button class="btn" id="om">🎤 Activar micrófono</button>
         <p>En este modo tocás la caja subiendo y bajando, y la app escucha cada nota. Primero activá el micrófono (o tu interfaz si usás la eléctrica).</p>`;
-      $('#om').onclick = () => { $('#micPanel').hidden = false; };
+      $('#om').onclick = () => showDock(true);
       studyMarks(-1); return;
     }
     $('#pane').innerHTML = `<button class="btn" id="go">Empezar</button>
@@ -1194,19 +1233,20 @@ VIEWS.g3 = () => {
   }
   function micStart2(){
     clearT();
-    st = { seq:micSeq(), i:0, err:0, t0:0 };
+    st = { seq:micSeq(), i:0, err:0, t0:0 }; MIC.expect = [st.seq[0].m];
     $('#pane').innerHTML = `<span class="cd" id="prog">0/23</span><p id="mmsg">Cuando quieras: arrancá por la nota naranja.</p>`;
     micDraw(st);
-    MIC.onNote = m => {
+    MIC.onNote = (m, c, info) => {
       if (!st || st.i >= st.seq.length) return;
       const want = st.seq[st.i];
       if (pcOf(m) === pcOf(want.m)){
         if (!st.t0) st.t0 = performance.now();
-        st.i++; board.pop(want.s, want.f, '✓', 'ok');
+        st.i++; board.pop(want.s, want.f, '✓', 'ok'); MIC.expect = st.i < st.seq.length ? [st.seq[st.i].m] : null;
         $('#mmsg').textContent = st.i < 12 ? 'Subiendo…' : 'Bajando…';
         micDraw(st);
         if (st.i >= st.seq.length) micFinish();
       } else {
+        if (!info.attack) return;   // lo que quedó sonando no cuenta como error
         st.err++; sfx('bad');
         $('#mmsg').innerHTML = `Tocaste <b style="color:var(--bad)">${nn(m)}</b>, la que sigue es <b style="color:var(--amber2)">${nn(want.m)}</b>.`;
       }
@@ -1261,9 +1301,10 @@ $('#segNames').onclick = e => {
 };
 $('#selTuning').onchange = e => { S.tuning = e.target.value; store.set('tuning', S.tuning); go(CUR); };
 $('#btnSound').onclick = () => { S.sound = !S.sound; store.set('sound', S.sound); syncHeader(); };
-$('#btnMic').onclick = () => { const p = $('#micPanel'); p.hidden = !p.hidden; };
-$('#mpClose').onclick = () => { $('#micPanel').hidden = true; };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#micPanel').hidden = true; });
+function showDock(v){ $('#micDock').hidden = !v; document.body.classList.toggle('docked', v); store.set('dock', v); }
+$('#btnMic').onclick = () => showDock($('#micDock').hidden);
+$('#mpClose').onclick = () => showDock(false);
+showDock(store.get('dock', false));
 $('#mpToggle').onclick = async () => {
   const msg = $('#mpMsg'); msg.textContent = '';
   if (MIC.on){ micStop(); return; }
