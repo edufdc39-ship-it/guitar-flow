@@ -298,7 +298,7 @@ h2.sec{margin:20px 0 8px}
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.6</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.7</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -833,7 +833,7 @@ VIEWS.home = () => {
     <div class="card off"><div class="num">VELOCIDAD</div><h3>Metrónomo con curva</h3><p>Arranca cómodo, sube hasta pasar tu límite y baja a un tempo de trabajo. Guarda tu récord en cada ejercicio.</p></div>
     <div class="card off"><div class="num">CURSO</div><h3>Teoría con tus temas</h3><p>Tonalidad, grados y en qué escala está cada solo, con Pearl Jam, Kings of Leon y grunge.</p></div>
   </section>
-  <p class="foot">Guitar Flow v0.6 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.7 · Tu progreso se guarda en este dispositivo.</p>`;
   return {};
 };
 
@@ -1458,7 +1458,7 @@ VIEWS.tuner = () => {
     // Durante ese instante se deja la aguja quieta y se espera a que la nota se asiente.
     let sh = 0; for (let i = 8192 - 1024; i < 8192; i++) sh += buf[i] * buf[i]; sh = Math.sqrt(sh / 1024);
     // Púa = el volumen salta claramente por encima de lo que venía sonando (no un vaivén chico)
-    if (sh > env * 1.8 + 0.004){ attackAt = now; fresh = true; }
+    if (sh > env * 1.8 + 0.004){ attackAt = now; fresh = true; $('#tNdl').classList.add('idle'); }   // púa nueva: la aguja se apaga hasta la lectura nueva
     env = Math.max(sh, env * 0.9);
     if (now - attackAt < 300) return;
     const p = yin(buf.subarray(8192 - (4096 + Math.ceil(ctx.sampleRate / 55) + 4)), ctx.sampleRate, 4096);
@@ -1469,6 +1469,11 @@ VIEWS.tuner = () => {
     const c3 = t => Math.min(p.c[t - 1], p.c[t], p.c[t + 1]);
     const t1 = Math.round(ctx.sampleRate / f), t2 = Math.round(2 * ctx.sampleRate / f);
     if (t2 + 1 <= p.tMax && c3(t2) < 0.03 && c3(t2) <= 0.5 * c3(t1)) f /= 2;
+    else {
+      // Lo mismo con el triple (3er armónico): el La a veces se lee como la nota de la 1ª cuerda
+      const t3 = Math.round(3 * ctx.sampleRate / f);
+      if (t3 + 1 <= p.tMax && c3(t3) < 0.03 && c3(t3) <= 0.3 * c3(t1)) f /= 3;
+    }
     const mf = 69 + 12 * Math.log2(f / a4);
     // Afinando cuerdas: lo que está muy por encima de la cuerda más aguda es ruido del ambiente (un pitido, un aparato)
     const tg = targets();
@@ -1477,8 +1482,8 @@ VIEWS.tuner = () => {
     // Una lectura suelta justo una octava arriba o abajo de lo que viene sonando es un error de lectura: se descarta
     if (!fresh && smooth != null){
       const dd = mf - smooth;
-      if (Math.abs(dd - 12) < 0.6) return;                    // una octava arriba, suelta: error de lectura
-      if (Math.abs(dd + 12) < 0.6){ hist = []; smooth = null; } // apareció la nota de abajo: esa es la real
+      if (Math.abs(dd - 12) < 0.6 || Math.abs(dd - 19) < 0.6) return;   // octava o "triple" arriba, suelta: error de lectura
+      if (Math.abs(dd + 12) < 0.6 || Math.abs(dd + 19) < 0.6){ hist = []; smooth = null; pend = null; } // apareció la nota de abajo: esa es la real
     }
     // Cambio de nota sin púa nueva: tiene que repetirse dos veces seguidas para contar (evita lecturas sueltas)
     if (!fresh && smooth != null && Math.abs(mf - smooth) > 0.6){
