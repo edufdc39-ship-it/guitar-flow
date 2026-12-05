@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guitar Flow</title>
+<meta name="theme-color" content="#14110e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#14110e; --panel:#1e1a16; --panel2:#272019; --line:#3a3128;
+  --ink:#f1e8da; --mute:#a89b88; --amber:#f0a83a; --amber2:#ffcf7a;
+  --ok:#79c97b; --bad:#ef6a5e;
+  --head:"Bahnschrift","DIN Alternate","Arial Narrow",system-ui,sans-serif;
+  --body:"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px}
+body{min-height:100vh;background:
+  radial-gradient(1200px 500px at 15% -10%, rgba(240,168,58,.10), transparent 60%),
+  radial-gradient(900px 400px at 110% 10%, rgba(121,201,123,.05), transparent 60%), var(--bg)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+/* Header */
+.top{position:sticky;top:0;z-index:20;background:rgba(20,17,14,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.brand{font-family:var(--head);font-size:22px;letter-spacing:.06em;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand b{color:var(--amber)}
+.brand .tag{font-size:11px;letter-spacing:.08em;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:2px 8px;font-family:var(--body)}
+.xp{display:flex;align-items:center;gap:8px;flex:1;min-width:160px}
+.xp .lvl{font-family:var(--head);font-size:15px;color:var(--amber2);white-space:nowrap}
+.xpbar{flex:1;max-width:220px;height:8px;border-radius:8px;background:var(--panel2);overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--amber2));transition:width .5s}
+.xp .txt{font-size:12px;color:var(--mute);white-space:nowrap}
+.ctrls{display:flex;align-items:center;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:6px 10px;font-size:13px;color:var(--mute)}
+.seg button.on{background:var(--panel2);color:var(--ink)}
+select{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:13px}
+.icon{background:var(--panel);border:1px solid var(--line);border-radius:9px;width:38px;height:34px;font-size:16px;position:relative}
+.icon.on::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
+
+/* Mic panel */
+.micpanel{position:fixed;top:68px;right:18px;z-index:30;width:360px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.micpanel[hidden]{display:none}
+.mp-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--head);font-size:16px}
+.x{background:none;border:0;color:var(--mute);font-size:16px}
+.mp-hint{color:var(--mute);font-size:13px;line-height:1.4;margin:8px 0 10px}
+.mp-row{display:flex;gap:8px}
+.mp-row select{flex:1;min-width:0}
+.mp-live{display:flex;align-items:center;gap:12px;margin:14px 0 8px}
+.mp-note{font-family:var(--head);font-size:34px;min-width:76px;color:var(--amber2)}
+.mp-cents{flex:1;height:10px;border-radius:10px;background:linear-gradient(90deg,var(--bad),var(--ok) 45%,var(--ok) 55%,var(--bad));opacity:.55;position:relative}
+.needle{position:absolute;top:-5px;left:50%;width:3px;height:20px;background:var(--ink);border-radius:2px;transition:left .08s}
+.mp-centsTxt{width:44px;text-align:right;font-size:12px;color:var(--mute)}
+.mp-meter{height:8px;background:var(--panel2);border-radius:8px;position:relative;overflow:hidden}
+.mp-meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok);transition:width .05s}
+.mp-meter em{position:absolute;top:0;bottom:0;width:2px;background:var(--amber)}
+.mp-sens{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-top:10px}
+.mp-sens input{flex:1;accent-color:var(--amber)}
+.mp-msg{font-size:13px;color:var(--amber2);margin:8px 0 0;line-height:1.4}
+.mp-msg:empty{display:none}
+
+/* Generic */
+.btn{background:var(--amber);color:#1b130a;border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:14px}
+.btn:hover{filter:brightness(1.08)}
+.btn.big{padding:12px 22px;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13px;color:var(--mute)}
+.chips button.on{border-color:var(--amber);color:var(--ink);background:rgba(240,168,58,.14)}
+.chips button:disabled{opacity:.35;cursor:not-allowed}
+.chip{display:inline-block;border-radius:20px;padding:3px 10px;font-size:13px;background:var(--panel2);border:1px solid var(--line)}
+.chip.bad{border-color:rgba(239,106,94,.6);color:#ffb4ac}
+.hint{color:var(--mute);font-size:13px;margin:12px 0}
+.lead{font-size:15px;line-height:1.5;margin:0 0 14px;max-width:760px}
+main{padding:22px 0 60px}
+
+/* Home */
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:stretch;margin-bottom:18px}
+.hero h1{font-family:var(--head);font-size:40px;letter-spacing:.02em;margin:4px 0 8px;line-height:1}
+.hero h1 span{color:var(--amber)}
+.hero p{color:var(--mute);line-height:1.5;margin:0;max-width:560px}
+.week .wk-top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--head);font-size:16px}
+.week .wk-top strong{color:var(--amber2);font-size:20px}
+.dots{display:flex;justify-content:space-between;margin:14px 0 10px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.day i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.day.on i{background:var(--amber);border-color:var(--amber);box-shadow:0 0 10px rgba(240,168,58,.5)}
+.day.today b{color:var(--amber2)}
+.week p{font-size:12.5px;color:var(--mute);margin:0;line-height:1.4}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;transition:transform .15s,border-color .15s;overflow:hidden}
+.card:hover{transform:translateY(-3px);border-color:var(--amber)}
+.card .num{font-family:var(--head);font-size:13px;letter-spacing:.12em;color:var(--amber)}
+.card h3{font-family:var(--head);font-size:24px;margin:6px 0 8px;font-weight:600}
+.card p{color:var(--mute);font-size:14px;line-height:1.45;margin:0 0 14px;min-height:62px}
+.card .meta{display:flex;justify-content:space-between;font-size:13px}
+.card .meta b{color:var(--amber2)}
+.card svg{display:block;width:100%;height:46px;margin-bottom:12px;opacity:.9}
+.foot{color:var(--mute);font-size:12.5px;margin-top:18px}
+
+/* Game */
+.ghead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.back{background:none;border:1px solid var(--line);border-radius:9px;padding:6px 10px;color:var(--mute);font-size:13px}
+.back:hover{color:var(--ink)}
+.ghead h2{font-family:var(--head);font-size:26px;margin:0;font-weight:600;flex:1}
+.ghead h2 small{display:block;font-size:11px;letter-spacing:.14em;color:var(--amber);font-family:var(--body);font-weight:600}
+.hear{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:4px 10px;min-width:96px;text-align:center}
+.hear:empty{display:none}
+.hear b{color:var(--ok)}
+.opts{display:flex;flex-wrap:wrap;gap:18px 28px;margin-bottom:6px}
+.opt{display:flex;align-items:center;gap:10px}
+.opt>span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.setup{margin-bottom:16px}
+.hud{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.hud-i{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px;min-width:96px}
+.hud-i span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.hud-i b{font-family:var(--head);font-size:24px}
+.hud-i b.hot{color:var(--amber2)}
+.timer{flex:1;height:44px;border-radius:12px;background:var(--panel);border:1px solid var(--line);position:relative;overflow:hidden}
+.timer i{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(90deg,rgba(240,168,58,.35),rgba(240,168,58,.15));transition:width .1s linear}
+.timer span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-family:var(--head);font-size:22px}
+.banner{font-family:var(--head);font-size:22px;padding:12px 18px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:12px;margin-bottom:12px;min-height:54px;display:flex;align-items:center;gap:10px}
+.banner b{color:var(--amber2)}
+.banner.err{border-left-color:var(--bad)}
+.banner.win{border-left-color:var(--ok)}
+.banner small{font-family:var(--body);font-size:13px;color:var(--mute);margin-left:auto}
+
+.boardwrap{background:linear-gradient(180deg,#1a1511,#120f0c);border:1px solid var(--line);border-radius:16px;padding:10px 8px 2px}
+svg.board{display:block;width:100%;height:auto;user-select:none}
+.hit{fill:transparent;cursor:pointer}
+@media (hover:hover){ .hit:hover{fill:rgba(255,236,200,.07)} }
+.slabel{font:600 13px var(--body);fill:var(--mute);text-anchor:middle}
+.slabel.hl{fill:var(--amber2)}
+.fnum{font:12px var(--body);fill:#6f6456;text-anchor:middle}
+.fnum.big{fill:var(--mute);font-weight:700}
+.mk circle{fill:var(--ink);stroke:#120f0c;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:mkin .18s ease-out}
+.mk text{font:700 12px var(--body);fill:#17110b;text-anchor:middle;pointer-events:none}
+.mk{pointer-events:none}
+.mk.target circle{fill:var(--amber);animation:pulse 1s ease-in-out infinite}
+.mk.ok circle{fill:var(--ok)}
+.mk.bad circle{fill:var(--bad)}
+.mk.root circle{fill:var(--amber)}
+.mk.faint circle{fill:rgba(241,232,218,.16);stroke:rgba(241,232,218,.25);stroke-width:1;animation:none}
+.mk.faint text{fill:rgba(241,232,218,.55)}
+.mk.faint.root circle{fill:rgba(240,168,58,.28);stroke:rgba(240,168,58,.5)}
+.mk.faint.root text{fill:var(--amber2)}
+@keyframes mkin{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.pop{font:800 16px var(--head);text-anchor:middle;transform-box:fill-box;animation:rise .9s ease-out forwards;pointer-events:none}
+.pop.ok{fill:var(--ok)} .pop.bad{fill:var(--bad)}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-28px);opacity:0}}
+.band{fill:rgba(240,168,58,.13);stroke:rgba(240,168,58,.45);stroke-width:1}
+
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-top:14px}
+.ans{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 0;font-family:var(--head);font-size:22px;transition:transform .08s}
+.ans:hover{border-color:var(--amber)}
+.ans:active{transform:scale(.96)}
+.ans.ok{background:var(--ok);color:#10200f;border-color:var(--ok)}
+.ans.bad{background:var(--bad);color:#2a0d0a;border-color:var(--bad)}
+.ans.reveal{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}
+.kbd{font-size:12px;color:var(--mute);margin-top:8px}
+
+.result{max-width:560px;margin:10px auto;text-align:center}
+.r-title{font-family:var(--head);font-size:20px;color:var(--amber2);letter-spacing:.04em}
+.r-big{font-family:var(--head);font-size:64px;line-height:1.1;margin:6px 0}
+.r-big small{display:block;font-size:14px;color:var(--mute);font-family:var(--body)}
+.r-rows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.r-rows div{background:var(--panel2);border-radius:10px;padding:8px}
+.r-rows span{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.r-rows b{font-size:17px}
+.r-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.sub{color:var(--mute);font-size:14px}
+.stars{font-size:38px;letter-spacing:6px;color:var(--line)}
+.stars .on{color:var(--amber);text-shadow:0 0 14px rgba(240,168,58,.6)}
+
+.g3bar{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-bottom:12px}
+.g3bar label{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;color:var(--mute);font-weight:600}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--amber)}
+.pane{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;min-height:48px}
+.pane p{margin:0;color:var(--mute);font-size:14px;line-height:1.45;flex:1;min-width:260px}
+.pane .cd{font-family:var(--head);font-size:30px;color:var(--amber2);min-width:40px}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.check input{accent-color:var(--amber);width:16px;height:16px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-family:var(--head);font-size:44px;color:var(--amber2);text-shadow:0 4px 30px rgba(240,168,58,.6);pointer-events:none;z-index:40;animation:toast 1.1s ease-out forwards}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;animation:fall 1.9s ease-in forwards}
+@keyframes fall{to{top:105%;transform:rotate(600deg) translateX(50px)}}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.xp{display:none}
+}
+
+/* v0.2 */
+.brand{cursor:pointer}
+.brand b{color:var(--amber)}
+h2.sec{font-family:var(--head);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:26px 0 10px;font-weight:600}
+.cards.soon{grid-template-columns:repeat(2,1fr)}
+.card.off{opacity:.5;cursor:default}
+.card.off:hover{transform:none;border-color:var(--line)}
+.card.off p{min-height:0;margin:0}
+.ans{position:relative}
+.ans kbd{position:absolute;top:4px;right:6px;font:600 10px var(--body);color:var(--mute);opacity:.75}
+.ans.ok kbd,.ans.bad kbd{color:inherit}
+.kbd{font-size:11.5px;color:var(--mute);opacity:.8;margin:6px 2px 2px}
+.boardwrap .kbd{margin:2px 6px 6px}
+.tnote{font-size:12.5px;color:var(--amber2);background:rgba(240,168,58,.08);border:1px solid rgba(240,168,58,.25);border-radius:10px;padding:6px 12px;margin:-4px 0 12px}
+.cur{fill:none;stroke:#7fd3ff;stroke-width:3;stroke-dasharray:5 3;pointer-events:none}
+@media (hover:none){ .kbd,.ans kbd{display:none} }
+@media (max-width:640px){
+  html,body{font-size:14px}
+  .wrap{padding:0 12px}
+  .top .wrap{height:auto;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;gap:8px}
+  .brand{font-size:18px}.brand .tag{display:none}
+  .ctrls{flex:1;justify-content:flex-end;gap:6px}
+  .seg button{padding:5px 7px;font-size:12px}
+  select{max-width:122px;font-size:12px;padding:5px 6px}
+  .icon{width:34px;height:32px}
+  .micpanel{top:auto;bottom:12px;right:12px;left:12px;width:auto}
+  main{padding-top:14px}
+  .hero h1{font-size:32px}
+  .cards.soon{grid-template-columns:1fr}
+  .ghead{gap:10px}.ghead h2{font-size:20px}
+  .hud{flex-wrap:wrap;gap:8px}
+  .hud-i{flex:1;min-width:0;padding:5px 10px}.hud-i b{font-size:20px}
+  .timer{flex-basis:100%;height:30px}
+  .banner{font-size:18px;padding:10px 12px}
+  .answers{grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:6px}
+  .ans{font-size:19px;padding:12px 0}
+  .answers{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:8px 0 10px;margin-top:8px}
+  .boardwrap{padding:6px 4px 0;max-width:420px;margin:0 auto}
+  .r-big{font-size:48px}
+  .r-rows{grid-template-columns:1fr}
+  .g3bar{gap:10px 16px}
+  .tabs button{padding:8px 9px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.2</span></div>
+    <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
+    <div class="ctrls">
+      <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
+      <select id="selTuning" title="Afinación">
+        <option value="std">Estándar</option>
+        <option value="dropd">Drop D</option>
+        <option value="half">½ tono abajo</option>
+        <option value="halfreal">½ tono abajo (notas reales)</option>
+      </select>
+      <button class="icon" id="btnSound" title="Sonido">🔊</button>
+      <button class="icon" id="btnMic" title="Micrófono / guitarra conectada">🎤</button>
+    </div>
+  </div>
+</header>
+
+<div id="micPanel" class="micpanel" hidden>
+  <div class="mp-head"><b>Micrófono o guitarra conectada</b><button class="x" id="mpClose" title="Cerrar">✕</button></div>
+  <p class="mp-hint">Con la acústica usá el micrófono de la PC. Con la eléctrica conectada a una interfaz de audio, elegí la interfaz en la lista. Tocá una nota suelta y fijate que aparezca acá abajo.</p>
+  <div class="mp-row">
+    <button class="btn" id="mpToggle">Activar</button>
+    <select id="mpDev"><option value="">Entrada predeterminada</option></select>
+  </div>
+  <div class="mp-live">
+    <div class="mp-note" id="mpNote">—</div>
+    <div class="mp-cents"><div class="needle" id="mpNeedle"></div></div>
+    <div class="mp-centsTxt" id="mpCents"></div>
+  </div>
+  <div class="mp-meter"><i id="mpLvl"></i><em id="mpGate"></em></div>
+  <label class="mp-sens">Sensibilidad <input type="range" id="mpSens" min="0" max="100"></label>
+  <p class="mp-msg" id="mpMsg"></p>
+</div>
+
+<main><div class="wrap" id="view"></div></main>
+
+<script>
+'use strict';
+/* ============ Datos base ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NAMES = {
+  en:  ['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'],
+  lat: ['Do','Do#','Re','Mib','Mi','Fa','Fa#','Sol','Sol#','La','Sib','Si']
+};
+const NATURAL = [0,2,4,5,7,9,11];
+const TUNINGS = {
+  std:   { label:'Estándar',         open:[64,59,55,50,45,40] },
+  dropd: { label:'Drop D',           open:[64,59,55,50,45,38] },
+  // ½ tono abajo: se ven las formas de siempre (como estándar) y todo suena medio tono más grave
+  half:     { label:'½ tono abajo', open:[64,59,55,50,45,40], shift:-1 },
+  // ½ tono abajo con los nombres de las notas que suenan de verdad
+  halfreal: { label:'½ tono abajo (notas reales)', open:[63,58,54,49,44,39] }
+};
+const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
+const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
+const pcOf = m => ((m % 12) + 12) % 12;
+const rnd = n => Math.floor(Math.random() * n);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('gtr.' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('gtr.' + k, JSON.stringify(v)); } catch(e){} }
+};
+const S = {
+  names: store.get('names', 'en'),
+  tuning: store.get('tuning', 'std'),
+  sound: store.get('sound', true)
+};
+if (!TUNINGS[S.tuning]) S.tuning = 'std';
+const open = () => TUNINGS[S.tuning].open;
+const midiAt = (s, f) => open()[s] + f;
+const nn = m => NAMES[S.names][pcOf(m)];
+const nnOct = m => nn(m) + (Math.floor(m / 12) - 1);
+const strName = s => `cuerda ${s + 1} (${nn(open()[s])})`;
+
+/* ============ Progreso: XP y semana ============ */
+function lvlInfo(xp){
+  let L = 1, base = 0, need = 100;
+  while (xp >= base + need){ base += need; L++; need = 100 + (L - 1) * 50; }
+  return { L, into: xp - base, need };
+}
+function renderXP(){
+  const xp = store.get('xp', 0), i = lvlInfo(xp);
+  $('#xpLvl').textContent = 'Nivel ' + i.L;
+  $('#xpFill').style.width = (i.into / i.need * 100) + '%';
+  $('#xpTxt').textContent = `${i.into}/${i.need} XP`;
+}
+function addXP(n){
+  const before = lvlInfo(store.get('xp', 0)).L;
+  store.set('xp', store.get('xp', 0) + n);
+  renderXP();
+  if (lvlInfo(store.get('xp', 0)).L > before) setTimeout(() => toast('¡Subiste de nivel!'), 700);
+}
+const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function markPracticed(){
+  const days = store.get('days', []), t = dkey(new Date());
+  if (!days.includes(t)){ days.push(t); store.set('days', days.slice(-400)); }
+}
+function weekHTML(){
+  const days = new Set(store.get('days', []));
+  const d = new Date(), dow = (d.getDay() + 6) % 7;
+  const mon = new Date(d); mon.setDate(d.getDate() - dow);
+  const lab = ['L','M','X','J','V','S','D'];
+  let n = 0, dots = '';
+  for (let i = 0; i < 7; i++){
+    const x = new Date(mon); x.setDate(mon.getDate() + i);
+    const on = days.has(dkey(x)); if (on) n++;
+    dots += `<span class="day ${on ? 'on' : ''} ${i === dow ? 'today' : ''}"><i></i><b>${lab[i]}</b></span>`;
+  }
+  const goal = 3;
+  return `<div class="panel week">
+    <div class="wk-top"><span>Esta semana</span><strong>${Math.min(n, goal)}/${goal} días</strong></div>
+    <div class="dots">${dots}</div>
+    <p>${n >= goal ? '¡Meta de la semana cumplida! Lo que sumes ahora es extra.' :
+      'Meta suave: 3 días por semana. Con un solo juego ya cuenta el día. Si no llegás, el lunes arranca de cero y no perdés nada.'}</p>
+  </div>`;
+}
+
+/* ============ Sonido ============ */
+let AC = null;
+function ac(){
+  if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+const KS = {};
+function ksBuffer(midi){
+  if (KS[midi]) return KS[midi];
+  const ctx = ac(), sr = ctx.sampleRate, f = 440 * Math.pow(2, (midi - 69) / 12);
+  const P = sr / f - 0.5, N = Math.max(2, Math.floor(P));
+  const len = Math.floor(sr * 2.2);
+  const buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+  let prev = 0;
+  for (let i = 0; i < N; i++){ const w = Math.random() * 2 - 1; prev = prev * 0.45 + w * 0.55; d[i] = prev; }
+  for (let i = N; i < len; i++){
+    const a = d[i - N], b = i - N - 1 >= 0 ? d[i - N - 1] : 0;
+    d[i] = 0.996 * 0.5 * (a + b);
+  }
+  let mx = 0; for (let i = 0; i < Math.min(len, N * 6); i++) mx = Math.max(mx, Math.abs(d[i]));
+  const g = mx > 0 ? 0.9 / mx : 1;
+  const fl = Math.floor(sr * 0.35);
+  for (let i = 0; i < len; i++){ d[i] *= g; if (i > len - fl) d[i] *= (len - i) / fl; }
+  return (KS[midi] = { buf, rate: f * (N + 0.5) / sr });
+}
+function pluck(midi, delay = 0, vol = 0.5){
+  if (!S.sound) return;
+  midi += tshift();
+  const ctx = ac(), k = ksBuffer(midi);
+  const src = ctx.createBufferSource(); src.buffer = k.buf; src.playbackRate.value = k.rate;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200;
+  const gn = ctx.createGain(); gn.gain.value = vol;
+  src.connect(lp).connect(gn).connect(ctx.destination);
+  src.start(ctx.currentTime + delay);
+  MIC.ignoreUntil = Math.max(MIC.ignoreUntil, performance.now() + delay * 1000 + 1300);
+}
+const pluckAuto = (m, delay) => { if (!MIC.on) pluck(m, delay); };
+function sfx(type){
+  if (!S.sound) return;
+  const ctx = ac(), t = ctx.currentTime;
+  const tone = (fr, st, du, typ, vol) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = typ; o.frequency.value = fr;
+    g.gain.setValueAtTime(0.0001, t + st);
+    g.gain.exponentialRampToValueAtTime(vol, t + st + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + st + du);
+    o.connect(g).connect(ctx.destination); o.start(t + st); o.stop(t + st + du + 0.02);
+  };
+  if (type === 'ok'){ tone(1046, 0, 0.08, 'triangle', 0.06); tone(1568, 0.06, 0.1, 'triangle', 0.05); }
+  else if (type === 'bad'){ tone(150, 0, 0.18, 'sawtooth', 0.03); }
+  else if (type === 'win'){ [784, 988, 1175, 1568].forEach((fr, i) => tone(fr, i * 0.09, 0.16, 'triangle', 0.06)); }
+  MIC.ignoreUntil = Math.max(MIC.ignoreUntil, performance.now() + (type === 'win' ? 650 : 260));
+}
+
+/* ============ Micrófono: detección de notas (YIN) ============ */
+const MIC = {
+  on:false, stream:null, src:null, an:null, buf:null, timer:0,
+  gate: store.get('gate', 0.01), dev: store.get('micdev', ''),
+  last:null, stable:0, released:true, lastFired:null, prevRms:0, ignoreUntil:0, onNote:null
+};
+function yin(x, sr){
+  const W = 2048, tMin = Math.floor(sr / 1400), tMax = Math.min(Math.floor(sr / 65), x.length - W - 1);
+  const d = new Float32Array(tMax + 1);
+  for (let t = 1; t <= tMax; t++){
+    let s = 0;
+    for (let j = 0; j < W; j++){ const v = x[j] - x[j + t]; s += v * v; }
+    d[t] = s;
+  }
+  const c = new Float32Array(tMax + 1); c[0] = 1; let run = 0;
+  for (let t = 1; t <= tMax; t++){ run += d[t]; c[t] = run > 0 ? d[t] * t / run : 1; }
+  let tau = -1;
+  for (let t = tMin; t <= tMax; t++){
+    if (c[t] < 0.15){ while (t + 1 <= tMax && c[t + 1] < c[t]) t++; tau = t; break; }
+  }
+  if (tau < 0) return null;
+  let bt = tau;
+  if (tau > 1 && tau < tMax){
+    const a = c[tau - 1], b = c[tau], e = c[tau + 1], den = a + e - 2 * b;
+    if (den !== 0) bt = tau + (a - e) / (2 * den);
+  }
+  return { f: sr / bt, q: 1 - c[tau] };
+}
+async function micStart(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw { name:'NoMedia' };
+  const ctx = ac(); micStop();
+  const c = { echoCancellation:false, noiseSuppression:false, autoGainControl:false };
+  if (MIC.dev) c.deviceId = { exact: MIC.dev };
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio:c }); }
+  catch (e){
+    if (MIC.dev && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')){
+      MIC.dev = ''; delete c.deviceId; stream = await navigator.mediaDevices.getUserMedia({ audio:c });
+    } else throw e;
+  }
+  MIC.stream = stream;
+  MIC.src = ctx.createMediaStreamSource(stream);
+  MIC.an = ctx.createAnalyser(); MIC.an.fftSize = 4096;
+  MIC.src.connect(MIC.an);
+  MIC.buf = new Float32Array(4096);
+  MIC.on = true; MIC.released = true; MIC.lastFired = null;
+  MIC.timer = setInterval(micTick, 40);
+  micUI();
+}
+function micStop(){
+  clearInterval(MIC.timer); MIC.timer = 0;
+  if (MIC.stream) MIC.stream.getTracks().forEach(t => t.stop());
+  MIC.stream = null; MIC.an = null; MIC.on = false;
+  showHeard(null); micUI();
+}
+function micTick(){
+  if (!MIC.an) return;
+  MIC.an.getFloatTimeDomainData(MIC.buf);
+  let rms = 0; for (let i = 0; i < MIC.buf.length; i++) rms += MIC.buf[i] * MIC.buf[i];
+  rms = Math.sqrt(rms / MIC.buf.length);
+  $('#mpLvl').style.width = Math.min(100, Math.sqrt(rms / 0.25) * 100) + '%';
+  if (rms < MIC.gate){ MIC.last = null; MIC.stable = 0; MIC.released = true; MIC.prevRms = rms; showHeard(null); return; }
+  if (rms > MIC.prevRms * 1.8 + 0.003) MIC.released = true;   // ataque nuevo (púa)
+  MIC.prevRms = rms;
+  const p = yin(MIC.buf, AC.sampleRate);
+  if (!p || p.f < 60 || p.f > 1400){ return; }
+  // m queda en "lo que se ve": con ½ tono abajo, un Mib real se lee como la forma de Mi
+  const mf = 69 + 12 * Math.log2(p.f / 440), mr = Math.round(mf), cents = Math.round((mf - mr) * 100), m = mr - tshift();
+  showHeard(m, cents);
+  if (m === MIC.last) MIC.stable++; else { MIC.last = m; MIC.stable = 1; }
+  if (MIC.stable >= 3 && performance.now() > MIC.ignoreUntil && (MIC.released || m !== MIC.lastFired)){
+    MIC.lastFired = m; MIC.released = false;
+    if (MIC.onNote) MIC.onNote(m, cents);
+  }
+}
+function showHeard(m, cents){
+  const hear = $('#hear');
+  if (m == null){
+    $('#mpNote').textContent = '—'; $('#mpCents').textContent = ''; $('#mpNeedle').style.left = '50%';
+    if (hear) hear.innerHTML = MIC.on ? '🎤 escuchando…' : '';
+    return;
+  }
+  $('#mpNote').textContent = nnOct(m);
+  $('#mpCents').textContent = (cents > 0 ? '+' : '') + cents + '¢';
+  $('#mpNeedle').style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%';
+  if (hear) hear.innerHTML = `🎤 <b>${nn(m)}</b>`;
+}
+const gateToSens = g => Math.round(100 - 100 * Math.log(g / 0.002) / Math.log(30));
+const sensToGate = v => 0.002 * Math.pow(30, (100 - v) / 100);
+function micUI(){
+  $('#btnMic').classList.toggle('on', MIC.on);
+  $('#mpToggle').textContent = MIC.on ? 'Desactivar' : 'Activar';
+  $('#mpGate').style.left = Math.min(100, Math.sqrt(MIC.gate / 0.25) * 100) + '%';
+  const hear = $('#hear'); if (hear) hear.innerHTML = MIC.on ? '🎤 escuchando…' : '';
+  if (VIEW && VIEW.onMic) VIEW.onMic();
+}
+async function fillDevices(){
+  try {
+    const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+    const sel = $('#mpDev');
+    sel.innerHTML = '<option value="">Entrada predeterminada</option>' +
+      ds.filter(d => d.deviceId && d.deviceId !== 'default')
+        .map(d => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Entrada de audio')}</option>`).join('');
+    sel.value = MIC.dev || '';
+  } catch (e){}
+}
+
+/* ============ Mástil (SVG) ============ */
+// Horizontal en la PC (cuerda aguda arriba, cejuela a la izquierda).
+// Vertical en el celular parado (cejuela arriba, cuerda grave a la izquierda, como en los diagramas de acordes).
+function makeBoard(host, opt = {}){
+  const frets = opt.frets || 12;
+  const V = host.clientWidth > 0 && host.clientWidth < 640;
+  const gap = V ? 44 : 34;
+  const A0 = V ? 30 : 40, openW = V ? 44 : 52, nutA = A0 + openW;
+  const L = V ? 96 + frets * 40 : 1120, endA = L - 12;
+  const C0 = V ? 32 : 14;
+  const cS = s => C0 + 18 + (V ? (5 - s) : s) * gap;
+  const bC0 = C0, bC1 = C0 + 36 + 5 * gap;
+  const crossLen = bC1 + (V ? 10 : 30);
+  const W = V ? crossLen : L, H = V ? L : crossLen;
+  const P = (a, c) => V ? [c, a] : [a, c];
+  const r = Math.pow(2, -1 / 12), ws = [];
+  for (let n = 1; n <= frets; n++) ws.push(0.45 + 0.55 * Math.pow(r, n - 1));
+  const tot = ws.reduce((a, b) => a + b, 0);
+  const xs = [nutA]; let acc = nutA;
+  ws.forEach(w => { acc += w / tot * (endA - nutA); xs.push(acc); });
+  const ax = f => f === 0 ? A0 + openW * 0.5 : (xs[f - 1] + xs[f]) / 2;
+  const R = (a0, c0, a1, c1, at) => {
+    const [x0, y0] = P(a0, c0), [x1, y1] = P(a1, c1);
+    return `<rect x="${Math.min(x0, x1)}" y="${Math.min(y0, y1)}" width="${Math.abs(x1 - x0)}" height="${Math.abs(y1 - y0)}" ${at}/>`;
+  };
+  const Ln = (a0, c0, a1, c1, at) => { const [x0, y0] = P(a0, c0), [x1, y1] = P(a1, c1); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" ${at}/>`; };
+  const Ci = (a, c, at) => { const [x, y] = P(a, c); return `<circle cx="${x}" cy="${y}" ${at}/>`; };
+  const Tx = (a, c, txt, at) => { const [x, y] = P(a, c); return `<text x="${x}" y="${y + 4.5}" ${at}>${txt}</text>`; };
+
+  let g = `<svg class="board ${V ? 'vert' : ''}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="${V ? 1 : 0}" y2="${V ? 0 : 1}">
+      <stop offset="0" stop-color="#4a2c1a"/><stop offset=".5" stop-color="#3a2214"/><stop offset="1" stop-color="#2a180e"/>
+    </linearGradient>
+  </defs>`;
+  g += R(nutA, bC0, endA, bC1, 'rx="3" fill="url(#wood)"');
+  const mid = (cS(2) + cS(3)) / 2;
+  [3,5,7,9,15,17,19,21].filter(f => f <= frets).forEach(f => g += Ci(ax(f), mid, 'r="6.5" fill="#e3d8c6" opacity=".5"'));
+  if (frets >= 12) [(cS(1) + cS(2)) / 2, (cS(3) + cS(4)) / 2].forEach(c => g += Ci(ax(12), c, 'r="6.5" fill="#e3d8c6" opacity=".5"'));
+  for (let n = 1; n <= frets; n++) g += Ln(xs[n], bC0, xs[n], bC1, 'stroke="#b3ab9e" stroke-width="3"');
+  g += R(nutA - 6, bC0 - 2, nutA + 2, bC1 + 2, 'rx="2" fill="#ece3d0"');
+  if (opt.dimFrom != null && opt.dimFrom <= frets) g += R(xs[opt.dimFrom - 1], bC0, endA, bC1, 'fill="rgba(10,8,6,.62)"');
+  g += `<g class="bandL"></g>`;
+  for (let s = 0; s < 6; s++){
+    g += Ln(A0 + 8, cS(s), endA, cS(s), `stroke="${s >= 3 ? '#bfa98a' : '#dcd6cc'}" stroke-width="${(1 + s * 0.45).toFixed(2)}"`);
+    g += Tx(V ? 12 : 20, cS(s), nn(open()[s]), `class="slabel" data-s="${s}"`);
+  }
+  for (let n = 1; n <= frets; n++){
+    const big = [3,5,7,9,12,15,17].includes(n);
+    g += Tx(ax(n), V ? 14 : H - 13, n, `class="fnum ${big ? 'big' : ''}"`);
+  }
+  g += `<g class="marks"></g><g class="curL"></g>`;
+  for (let s = 0; s < 6; s++) for (let f = 0; f <= frets; f++){
+    const a0 = f === 0 ? A0 + 4 : xs[f - 1], a1 = f === 0 ? A0 + openW - 6 : xs[f];
+    g += R(a0, cS(s) - gap / 2, a1, cS(s) + gap / 2, `class="hit" data-s="${s}" data-f="${f}"`);
+  }
+  g += `<g class="fx"></g></svg>`;
+  host.innerHTML = g;
+  if (opt.cursor) host.insertAdjacentHTML('beforeend',
+    `<div class="kbd">⌨ ${V ? '↑ ↓ trastes · ← → cuerdas' : '← → trastes · ↑ ↓ cuerdas'} · 1–6 saltar a una cuerda · Espacio marcar</div>`);
+  const el = host.querySelector('svg'), marksG = el.querySelector('.marks'), fxG = el.querySelector('.fx'),
+        bandG = el.querySelector('.bandL'), curG = el.querySelector('.curL');
+  el.addEventListener('click', e => {
+    const t = e.target.closest('.hit');
+    if (t && opt.onClick) opt.onClick(+t.dataset.s, +t.dataset.f);
+  });
+  const cur = { s:2, f:opt.cursorFret != null ? opt.cursorFret : 5, shown:false };
+  const drawCur = () => {
+    if (!cur.shown){ curG.innerHTML = ''; return; }
+    const [x, y] = P(ax(cur.f), cS(cur.s));
+    curG.innerHTML = `<circle class="cur" cx="${x}" cy="${y}" r="18"/>`;
+  };
+  return {
+    frets, vertical:V,
+    set(marks){
+      marksG.innerHTML = marks.map(m => {
+        const [x, y] = P(ax(m.f), cS(m.s));
+        return `<g class="mk ${m.cls || ''}" transform="translate(${x},${y})"><circle r="14"/>${m.label != null && m.label !== '' ? `<text y="4.5">${m.label}</text>` : ''}</g>`;
+      }).join('');
+    },
+    pop(s, f, text, cls){
+      const [x, y] = P(ax(f), cS(s));
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('x', x); t.setAttribute('y', y - 20); t.setAttribute('class', 'pop ' + (cls || 'ok'));
+      t.textContent = text; fxG.appendChild(t); setTimeout(() => t.remove(), 950);
+    },
+    band(s){
+      bandG.innerHTML = s == null ? '' : R(A0 + 2, cS(s) - gap / 2 + 2, endA, cS(s) + gap / 2 - 2, 'class="band" rx="8"');
+      $$('.slabel', el).forEach(t => t.classList.toggle('hl', s != null && +t.dataset.s === s));
+    },
+    // Teclado: devuelve true si usó la tecla
+    key(e){
+      if (!opt.cursor) return false;
+      const c = e.code;
+      let ds = 0, df = 0;
+      if (c === 'ArrowLeft')  V ? ds = 1 : df = -1;
+      else if (c === 'ArrowRight') V ? ds = -1 : df = 1;
+      else if (c === 'ArrowUp')    V ? df = -1 : ds = -1;
+      else if (c === 'ArrowDown')  V ? df = 1 : ds = 1;
+      else if (/^(Digit|Numpad)[1-6]$/.test(c)){ cur.s = +c.slice(-1) - 1; cur.shown = true; drawCur(); return true; }
+      else if (c === 'Space' || c === 'Enter' || c === 'NumpadEnter'){
+        if (!cur.shown){ cur.shown = true; drawCur(); return true; }
+        if (opt.onClick) opt.onClick(cur.s, cur.f);
+        return true;
+      } else return false;
+      if (!cur.shown){ cur.shown = true; drawCur(); return true; }
+      cur.s = Math.max(0, Math.min(5, cur.s + ds));
+      cur.f = Math.max(0, Math.min(frets, cur.f + df));
+      drawCur(); return true;
+    }
+  };
+}
+
+/* ============ Utilidades de UI ============ */
+function chips(key, items, cur, disabled = []){
+  return `<div class="chips" data-k="${key}">${items.map(([v, l]) =>
+    `<button data-v="${v}" class="${v === String(cur) ? 'on' : ''}" ${disabled.includes(v) ? 'disabled' : ''}>${l}</button>`).join('')}</div>`;
+}
+function bindChips(root, fn){
+  $$('.chips', root).forEach(c => c.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    $$('button', c).forEach(x => x.classList.toggle('on', x === b));
+    fn(c.dataset.k, b.dataset.v);
+  }));
+}
+const tuneNote = () => S.tuning === 'half'
+  ? `<div class="tnote">½ tono abajo: ves las formas de siempre; todo suena medio tono más grave (lo que ves como E suena Eb).</div>` : '';
+const gameHead = (n, title) => `<div class="ghead"><button class="back" data-go="home">← Inicio</button>
+  <h2><small>MÁSTIL · JUEGO ${n}</small>${title}</h2><span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>${tuneNote()}`;
+// El juego activo recibe las teclas (salvo que estés escribiendo en un campo o eligiendo en una lista)
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.target.closest && e.target.closest('input,select,textarea')) return;
+  if (VIEW && VIEW.key && VIEW.key(e)) e.preventDefault();
+});
+const starsHTML = n => `<div class="stars">${[1,2,3].map(i => `<span class="${i <= n ? 'on' : ''}">★</span>`).join('')}</div>`;
+function resultHTML(o){
+  return `<div class="panel result">
+    <div class="r-title">${o.title}</div>
+    ${o.stars != null ? starsHTML(o.stars) : ''}
+    <div class="r-big">${o.big}${o.bigSub ? `<small>${o.bigSub}</small>` : ''}</div>
+    <div class="r-rows">${o.rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+    ${o.extra || ''}
+    <div class="r-btns"><button class="btn big" id="again">Otra vez</button>
+    ${o.next ? `<button class="btn ghost" id="nextb">${o.next}</button>` : ''}
+    <button class="btn ghost" data-go="home">Volver al inicio</button></div></div>`;
+}
+function toast(text){
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = text;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 1200);
+}
+function confetti(){
+  const c = document.createElement('div'); c.className = 'confetti';
+  const cols = ['#f0a83a','#79c97b','#f1e8da','#ef6a5e','#ffcf7a'];
+  for (let i = 0; i < 46; i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random() * 100 + '%'; p.style.background = cols[i % cols.length];
+    p.style.animationDelay = (Math.random() * 0.35) + 's';
+    c.appendChild(p);
+  }
+  document.body.appendChild(c); setTimeout(() => c.remove(), 2400);
+}
+function flashBtn(b, cls){ if (!b) return; b.classList.add(cls); setTimeout(() => b.classList.remove(cls), 500); }
+
+/* ============ Vistas ============ */
+const view = $('#view');
+let VIEW = null, CUR = 'home';
+const VIEWS = {};
+function go(name){
+  if (VIEW && VIEW.cleanup) VIEW.cleanup();
+  MIC.onNote = null; CUR = name;
+  VIEW = VIEWS[name]() || {};
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g){ e.preventDefault(); go(g.dataset.go); }
+});
+
+/* ---------- Inicio ---------- */
+const miniBoard = dots => `<svg viewBox="0 0 220 46">${[0,1,2,3,4,5].map(i => `<line x1="0" x2="220" y1="${4 + i * 7.6}" y2="${4 + i * 7.6}" stroke="#5a4a3a" stroke-width="${1 + i * .25}"/>`).join('')}
+  ${[44,88,132,176].map(x => `<line x1="${x}" x2="${x}" y1="2" y2="44" stroke="#4a3d31" stroke-width="2"/>`).join('')}
+  ${dots.map(([x, y, c]) => `<circle cx="${x}" cy="${4 + y * 7.6}" r="5.5" fill="${c}"/>`).join('')}</svg>`;
+VIEWS.home = () => {
+  const b1 = store.get('best1', 0), b2 = store.get('best2', 0), b3 = store.get('best3stars', 0);
+  view.innerHTML = `
+  <section class="hero">
+    <div>
+      <h1>Guitar <span>Flow</span></h1>
+      <p>Un ratito por día alcanza. Elegí un juego, sumá XP y fijate cómo vas en la semana.</p>
+    </div>
+    ${weekHTML()}
+  </section>
+  <h2 class="sec">Mástil</h2>
+  <section class="cards">
+    <button class="card" data-go="g1">
+      ${miniBoard([[66,2,'#f0a83a']])}
+      <div class="num">JUEGO 1</div><h3>¿Qué nota es?</h3>
+      <p>Se ilumina un punto del mástil y respondés qué nota es, contra reloj. Cada 5 aciertos seguidos se multiplican los puntos.</p>
+      <div class="meta"><span>60 segundos</span><span>Récord <b>${b1}</b></span></div>
+    </button>
+    <button class="card" data-go="g2">
+      ${miniBoard([[22,0,'#79c97b'],[110,3,'#79c97b'],[154,1,'#79c97b'],[66,5,'#f1e8da']])}
+      <div class="num">JUEGO 2</div><h3>Cazá las notas</h3>
+      <p>Te pido una nota y la buscás en todo el mástil. Con el micrófono, la tocás cuerda por cuerda y la app escucha si le pegaste.</p>
+      <div class="meta"><span>4 rondas</span><span>Récord <b>${b2}</b></span></div>
+    </button>
+    <button class="card" data-go="g3">
+      ${miniBoard([[66,0,'#f0a83a'],[154,0,'#f1e8da'],[66,1,'#f1e8da'],[154,1,'#f1e8da'],[66,2,'#f1e8da'],[132,2,'#f1e8da'],[66,3,'#f1e8da'],[132,3,'#f1e8da'],[66,4,'#f1e8da'],[132,4,'#f0a83a'],[66,5,'#f0a83a'],[154,5,'#f1e8da']])}
+      <div class="num">JUEGO 3</div><h3>Caja pentatónica</h3>
+      <p>Estudiá las 5 cajas, memorizalas y reconstruilas de memoria, o tocalas subiendo y bajando mientras la app te escucha.</p>
+      <div class="meta"><span>3 modos</span><span>Mejor <b>${'★'.repeat(b3) || '—'}</b></span></div>
+    </button>
+  </section>
+  <h2 class="sec">Próximamente</h2>
+  <section class="cards soon">
+    <div class="card off"><div class="num">VELOCIDAD</div><h3>Metrónomo con curva</h3><p>Arranca cómodo, sube hasta pasar tu límite y baja a un tempo de trabajo. Guarda tu récord en cada ejercicio.</p></div>
+    <div class="card off"><div class="num">CURSO</div><h3>Teoría con tus temas</h3><p>Tonalidad, grados y en qué escala está cada solo, con Pearl Jam, Kings of Leon y grunge.</p></div>
+  </section>
+  <p class="foot">Guitar Flow v0.2 · Tu progreso se guarda en este dispositivo.</p>`;
+  return {};
+};
+
+/* ---------- Muestra 1: ¿Qué nota es? ---------- */
+VIEWS.g1 = () => {
+  let zone = store.get('g1zone', '0-5'), set = store.get('g1set', 'nat');
+  let st = null, timer = 0, board = null;
+  const pcs = () => set === 'nat' ? NATURAL : [...Array(12).keys()];
+  const g1Opts = () => (zone === '0-5' && innerWidth < 660) ? { frets:6, dimFrom:6 } : { frets:12, dimFrom: zone === '0-5' ? 6 : null };
+  // Teclado: C-D-E → letras A a G; Do-Re-Mi → números 1 a 7. Con Shift, medio tono arriba (#).
+  const LET = { KeyC:0, KeyD:2, KeyE:4, KeyF:5, KeyG:7, KeyA:9, KeyB:11 };
+  const keyHint = pc => {
+    const nat = NATURAL.includes(pc), base = nat ? pc : pc - 1;
+    const k = S.names === 'en' ? 'CDEFGAB'[NATURAL.indexOf(base)] : String(NATURAL.indexOf(base) + 1);
+    return (nat ? '' : '⇧') + k;
+  };
+  const kd = e => {
+    if (!st || st.done) return false;
+    let pc = null;
+    if (S.names === 'en' && e.code in LET) pc = LET[e.code];
+    const dm = /^(Digit|Numpad)([1-7])$/.exec(e.code);
+    if (S.names === 'lat' && dm) pc = NATURAL[+dm[2] - 1];
+    if (pc == null) return false;
+    if (e.shiftKey) pc = (pc + 1) % 12;
+    answer(pc, $$('.ans').find(x => +x.dataset.pc === pc));
+    return true;
+  };
+
+  function setup(){
+    st = null;
+    view.innerHTML = gameHead(1, '¿Qué nota es?') + `
+    <div class="panel setup">
+      <p class="lead">Se ilumina un punto del mástil: respondé qué nota es antes de que se acabe el tiempo. Cada 5 aciertos seguidos sube el combo y multiplica tus puntos. Si errás, te muestro cuál era.</p>
+      <div class="opts">
+        <div class="opt"><span>Zona</span>${chips('zone', [['0-5','Trastes 0 a 5'],['0-12','Trastes 0 a 12']], zone)}</div>
+        <div class="opt"><span>Notas</span>${chips('set', [['nat','Solo naturales'],['all','Con sostenidos y bemoles']], set)}</div>
+      </div>
+      <p class="hint">${MIC.on ? '🎤 Micrófono activo: también podés responder tocando la nota en ese lugar.' : 'Tip: si activás el 🎤 de arriba, podés responder tocando la nota en vez de hacer clic.'}</p>
+      <button class="btn big" id="start">Empezar · 60 s</button>
+    </div>
+    <div id="board" class="boardwrap"></div>`;
+    const draw = () => { board = makeBoard($('#board'), g1Opts()); };
+    draw();
+    bindChips(view, (k, v) => {
+      if (k === 'zone'){ zone = v; store.set('g1zone', v); draw(); }
+      else { set = v; store.set('g1set', v); }
+    });
+    $('#start').onclick = start;
+  }
+
+  function start(){
+    st = { score:0, combo:0, ok:0, total:0, miss:{}, cur:null, lock:false, done:false };
+    view.innerHTML = gameHead(1, '¿Qué nota es?') + `
+    <div class="hud">
+      <div class="hud-i"><span>Puntos</span><b id="sc">0</b></div>
+      <div class="hud-i"><span>Combo</span><b id="cb">x1</b></div>
+      <div class="hud-i"><span>Aciertos</span><b id="ac">0/0</b></div>
+      <div class="timer"><i id="tb"></i><span id="tt">60</span></div>
+    </div>
+    <div id="board" class="boardwrap"></div>
+    <div class="answers" id="ans">${pcs().map(pc => `<button class="ans" data-pc="${pc}">${NAMES[S.names][pc]}<kbd>${keyHint(pc)}</kbd></button>`).join('')}</div>
+    <div class="kbd">⌨ Respondé con la tecla que ves en cada botón${set === 'all' ? ' · ⇧ Shift = medio tono arriba (#)' : ''}</div>`;
+    board = makeBoard($('#board'), g1Opts());
+    $('#ans').onclick = e => { const b = e.target.closest('.ans'); if (b) answer(+b.dataset.pc, b); };
+    MIC.onNote = m => { if (st && st.cur && !st.lock) answer(pcOf(m), null, true); };
+    next();
+    const t0 = performance.now();
+    timer = setInterval(() => {
+      const left = Math.max(0, 60 - (performance.now() - t0) / 1000);
+      $('#tt').textContent = Math.ceil(left);
+      $('#tb').style.width = (left / 60 * 100) + '%';
+      if (left <= 0) finish();
+    }, 100);
+  }
+
+  function next(){
+    if (!st || st.done) return;
+    const fmax = zone === '0-5' ? 5 : 12, ok = pcs();
+    let s, f, m, guard = 0;
+    do { s = rnd(6); f = rnd(fmax + 1); m = midiAt(s, f); guard++; }
+    while ((!ok.includes(pcOf(m)) || (st.cur && st.cur.s === s && st.cur.f === f)) && guard < 300);
+    st.cur = { s, f, m }; st.lock = false;
+    board.set([{ s, f, cls:'target', label:'?' }]);
+    pluckAuto(m);
+  }
+
+  function answer(pc, btn, byMic){
+    if (!st || !st.cur || st.lock || st.done) return;
+    st.lock = true; st.total++;
+    const { s, f, m } = st.cur;
+    if (pc === pcOf(m)){
+      st.ok++; st.combo++;
+      const mult = Math.min(4, 1 + Math.floor(st.combo / 5)), pts = 10 * mult;
+      st.score += pts;
+      board.set([{ s, f, cls:'ok', label:nn(m) }]); board.pop(s, f, '+' + pts, 'ok');
+      sfx('ok'); flashBtn(btn, 'ok');
+      if (st.combo % 5 === 0) toast('COMBO x' + mult + ' 🔥');
+      setTimeout(next, 420);
+    } else {
+      st.combo = 0; st.miss[pcOf(m)] = (st.miss[pcOf(m)] || 0) + 1;
+      board.set([{ s, f, cls:'bad', label:nn(m) }]);
+      if (byMic) board.pop(s, f, 'Tocaste ' + NAMES[S.names][pc], 'bad');
+      sfx('bad'); flashBtn(btn, 'bad');
+      flashBtn($$('.ans').find(b => +b.dataset.pc === pcOf(m)), 'reveal');
+      pluckAuto(m, 0.15);
+      setTimeout(next, 1100);
+    }
+    const mult = Math.min(4, 1 + Math.floor(st.combo / 5));
+    $('#sc').textContent = st.score;
+    $('#cb').textContent = 'x' + mult; $('#cb').classList.toggle('hot', mult > 1);
+    $('#ac').textContent = `${st.ok}/${st.total}`;
+  }
+
+  function finish(){
+    clearInterval(timer); timer = 0; st.done = true; MIC.onNote = null;
+    const best = store.get('best1', 0), rec = st.score > best;
+    if (rec) store.set('best1', st.score);
+    const xp = Math.round(st.score / 10) + 5; addXP(xp); markPracticed();
+    sfx('win'); if (rec && st.score > 0) confetti();
+    const acc = st.total ? Math.round(st.ok / st.total * 100) : 0;
+    const miss = Object.entries(st.miss).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    view.innerHTML = gameHead(1, '¿Qué nota es?') + resultHTML({
+      title: rec ? '¡NUEVO RÉCORD!' : 'TIEMPO',
+      big: st.score, bigSub: 'puntos',
+      rows: [['Aciertos', `${st.ok}/${st.total} · ${acc}%`], ['Récord', Math.max(best, st.score)], ['XP', '+' + xp]],
+      extra: miss.length ? `<p class="sub">Para repasar: ${miss.map(([pc, n]) => `<span class="chip bad">${NAMES[S.names][pc]} ×${n}</span>`).join(' ')}</p>`
+                         : (st.total ? '<p class="sub">Cero errores. 👌</p>' : '')
+    });
+    $('#again').onclick = start;
+  }
+
+  setup();
+  return {
+    cleanup(){ clearInterval(timer); if (st) st.done = true; },
+    key: kd,
+    onMic(){ if (!st) setup(); }
+  };
+};
+
+/* ---------- Muestra 2: Cazá las notas ---------- */
+VIEWS.g2 = () => {
+  let mode = MIC.on ? store.get('g2mode', 'click') : 'click', set = store.get('g2set', 'nat');
+  const ROUNDS = 4;
+  let st = null, board = null, timer = 0;
+
+  function setup(){
+    st = null;
+    if (!MIC.on) mode = 'click';
+    view.innerHTML = gameHead(2, 'Cazá las notas') + `
+    <div class="panel setup">
+      <p class="lead">Te digo una nota y la cazás en todo el mástil (trastes 0 a 12). Sumás por cada una que encontrás y por terminar rápido, y restás por cada clic errado.</p>
+      <div class="opts">
+        <div class="opt"><span>Modo</span>${chips('mode', [['click','Con clics'],['mic','Tocando (🎤)']], mode, MIC.on ? [] : ['mic'])}</div>
+        <div class="opt"><span>Notas</span>${chips('set', [['nat','Solo naturales'],['all','Todas']], set)}</div>
+      </div>
+      <p class="hint" id="modeHint"></p>
+      <button class="btn big" id="start">Empezar · ${ROUNDS} rondas</button>
+    </div>
+    <div id="board" class="boardwrap"></div>`;
+    const hint = () => $('#modeHint').textContent = mode === 'mic'
+      ? 'Modo micrófono: te marco una cuerda y tocás la nota en esa cuerda, de la 6 (grave) a la 1 (aguda). Si tocás otra nota, te digo cuál tocaste.'
+      : (MIC.on ? 'Hacé clic en cada lugar donde esté la nota.' : 'Hacé clic en cada lugar donde esté la nota. Para jugar tocando, activá el 🎤 de arriba.');
+    hint();
+    makeBoard($('#board'), { frets:12 });
+    bindChips(view, (k, v) => {
+      if (k === 'mode'){ mode = v; store.set('g2mode', v); hint(); }
+      else { set = v; store.set('g2set', v); }
+    });
+    $('#start').onclick = start;
+  }
+
+  function start(){
+    const pool = (set === 'nat' ? NATURAL : [...Array(12).keys()]).slice();
+    const targets = [];
+    while (targets.length < ROUNDS){ const i = rnd(pool.length); targets.push(pool.splice(i, 1)[0]); }
+    st = { round:0, score:0, wrong:0, targets, t0:performance.now(), busy:false, done:false };
+    view.innerHTML = gameHead(2, 'Cazá las notas') + `
+    <div class="hud">
+      <div class="hud-i"><span>Ronda</span><b id="rd">1/${ROUNDS}</b></div>
+      <div class="hud-i"><span>Puntos</span><b id="sc">0</b></div>
+      <div class="hud-i"><span>Encontradas</span><b id="fd">0</b></div>
+      <div class="hud-i"><span>Tiempo</span><b id="tm">0 s</b></div>
+    </div>
+    <div class="banner" id="ban"></div>
+    <div id="board" class="boardwrap"></div>`;
+    board = makeBoard($('#board'), { frets:12, onClick: click, cursor: mode === 'click' });
+    MIC.onNote = heard;
+    timer = setInterval(() => { $('#tm').textContent = Math.floor((performance.now() - st.t0) / 1000) + ' s'; }, 250);
+    nextRound();
+  }
+
+  function nextRound(){
+    if (st.done) return;
+    st.round++;
+    if (st.round > ROUNDS) return finish();
+    const pc = st.targets[st.round - 1];
+    const pos = [];
+    for (let s = 0; s < 6; s++) for (let f = 0; f <= 12; f++) if (pcOf(midiAt(s, f)) === pc) pos.push({ s, f });
+    Object.assign(st, { pc, pos, got:new Set(), rt0:performance.now(), str:5, busy:false });
+    $('#rd').textContent = `${st.round}/${ROUNDS}`;
+    banner();
+    draw();
+  }
+  function banner(msg, cls){
+    const name = NAMES[S.names][st.pc];
+    const el = $('#ban'); el.className = 'banner ' + (cls || '');
+    if (msg){ el.innerHTML = msg; return; }
+    el.innerHTML = mode === 'mic'
+      ? `Tocá <b>${name}</b> en la ${strName(st.str)}<small>${5 - st.str}/6 cuerdas</small>`
+      : `Encontrá todas las <b>${name}</b><small>${st.got.size}/${st.pos.length}</small>`;
+  }
+  function draw(extra = []){
+    const marks = st.pos.filter(p => st.got.has(p.s + '-' + p.f)).map(p => ({ s:p.s, f:p.f, cls:'ok', label:nn(midiAt(p.s, p.f)) }));
+    board.set(marks.concat(extra));
+    board.band(mode === 'mic' && st.str >= 0 ? st.str : null);
+    $('#sc').textContent = st.score;
+    $('#fd').textContent = st.got.size;
+  }
+  function click(s, f){
+    if (mode !== 'click' || !st || st.busy || st.done) return;
+    const key = s + '-' + f; if (st.got.has(key)) return;
+    const m = midiAt(s, f);
+    if (pcOf(m) === st.pc){
+      st.got.add(key); st.score += 5; pluckAuto(m); board.pop(s, f, '+5', 'ok');
+      draw(); banner();
+      if (st.got.size === st.pos.length) roundDone();
+    } else {
+      st.score = Math.max(0, st.score - 3); st.wrong++; sfx('bad');
+      draw([{ s, f, cls:'bad', label:nn(m) }]); board.pop(s, f, '−3', 'bad');
+      setTimeout(() => { if (st && !st.done && !st.busy) draw(); }, 700);
+    }
+  }
+  function heard(m){
+    if (mode !== 'mic' || !st || st.busy || st.done || st.str < 0) return;
+    const name = NAMES[S.names][st.pc];
+    if (pcOf(m) === st.pc){
+      const cands = st.pos.filter(p => p.s === st.str);
+      const exact = cands.find(p => midiAt(p.s, p.f) === m) || cands[0];
+      if (exact){ st.got.add(exact.s + '-' + exact.f); board.pop(exact.s, exact.f, '+8', 'ok'); }
+      st.score += 8; sfx('ok'); st.str--;
+      draw();
+      if (st.str < 0) roundDone(); else banner();
+    } else {
+      st.score = Math.max(0, st.score - 3); st.wrong++; sfx('bad');
+      banner(`Tocaste <b>${nn(m)}</b> · buscá <b>${name}</b> en la ${strName(st.str)}`, 'err');
+      $('#sc').textContent = st.score;
+      setTimeout(() => { if (st && !st.done && !st.busy) banner(); }, 1600);
+    }
+  }
+  function roundDone(){
+    st.busy = true;
+    const secs = (performance.now() - st.rt0) / 1000;
+    const bonus = Math.max(0, Math.round((30 - secs) * 2));
+    st.score += bonus; sfx('win');
+    // Muestra todas las posiciones para que se vea el patrón
+    st.pos.forEach(p => st.got.add(p.s + '-' + p.f));
+    board.band(null); draw();
+    banner(`¡Ronda completa! <b>+${bonus}</b> por velocidad<small>${secs.toFixed(1)} s</small>`, 'win');
+    setTimeout(nextRound, 1800);
+  }
+  function finish(){
+    clearInterval(timer); st.done = true; MIC.onNote = null;
+    const secs = Math.round((performance.now() - st.t0) / 1000);
+    const best = store.get('best2', 0), rec = st.score > best;
+    if (rec) store.set('best2', st.score);
+    const xp = Math.round(st.score / 10) + 5; addXP(xp); markPracticed();
+    if (rec && st.score > 0) confetti();
+    view.innerHTML = gameHead(2, 'Cazá las notas') + resultHTML({
+      title: rec ? '¡NUEVO RÉCORD!' : 'TERMINASTE',
+      big: st.score, bigSub: 'puntos',
+      rows: [['Tiempo', secs + ' s'], ['Errores', st.wrong], ['XP', '+' + xp]],
+      extra: `<p class="sub">Notas de esta partida: ${st.targets.map(pc => `<span class="chip">${NAMES[S.names][pc]}</span>`).join(' ')}</p>`
+    });
+    $('#again').onclick = start;
+  }
+
+  setup();
+  return {
+    cleanup(){ clearInterval(timer); if (st) st.done = true; },
+    onMic(){ if (!st) setup(); },
+    key(e){ return !!(st && !st.done && mode === 'click' && board && board.key(e)); }
+  };
+};
+
+/* ---------- Muestra 3: Caja pentatónica ---------- */
+VIEWS.g3 = () => {
+  let key = store.get('g3key', 9), box = store.get('g3box', 0), lab = store.get('g3lab', 'notes');
+  let tab = 'study', full = false, st = null, board = null, timers = [], cdTimer = 0;
+  const scale = () => [0,3,5,7,10].map(i => (key + i) % 12);
+  function boxNotes(){
+    const o = open(), sc = scale();
+    const sf = pcOf(sc[box] - o[5]);
+    const out = []; let m = o[5] + sf;
+    while (out.length < 12){ if (sc.includes(pcOf(m))) out.push(m); m++; }
+    return out.map((mm, i) => {
+      const s = 5 - Math.floor(i / 2); let f = mm - o[s], mmm = mm;
+      if (f < 0){ f += 12; mmm += 12; }
+      return { s, f, m:mmm };
+    });
+  }
+  const label = m => lab === 'notes' ? nn(m) : lab === 'deg' ? DEG[pcOf(m - key)] : '';
+  const isRoot = m => pcOf(m) === key;
+  const clearT = () => { timers.forEach(clearTimeout); timers = []; clearInterval(cdTimer); cdTimer = 0; };
+
+  function render(){
+    clearT(); st = null; MIC.onNote = null;
+    const notes = boxNotes(), maxF = Math.max(...notes.map(n => n.f));
+    const frets = Math.max(12, maxF + 1);
+    const keyName = pc => `${NAMES[S.names][pc]} menor` + (S.tuning === 'half' ? ` (suena ${NAMES[S.names][pcOf(pc - 1)]} menor)` : '');
+    view.innerHTML = gameHead(3, 'Caja pentatónica') + `
+    <div class="g3bar">
+      <label>Tonalidad <select id="k">${[...Array(12).keys()].map(pc => `<option value="${pc}" ${pc === key ? 'selected' : ''}>${keyName(pc)}</option>`).join('')}</select></label>
+      <div class="opt"><span>Caja</span>${chips('box', [0,1,2,3,4].map(i => [String(i), String(i + 1)]), box)}</div>
+      <div class="opt"><span>Mostrar</span>${chips('lab', [['notes','Notas'],['deg','Grados'],['none','Nada']], lab)}</div>
+    </div>
+    <div class="tabs">
+      <button data-t="study" class="${tab === 'study' ? 'on' : ''}">Estudiar</button>
+      <button data-t="mem" class="${tab === 'mem' ? 'on' : ''}">Desafío de memoria</button>
+      <button data-t="mic" class="${tab === 'mic' ? 'on' : ''}">Tocar con 🎤</button>
+    </div>
+    <div class="pane" id="pane"></div>
+    <div id="board" class="boardwrap"></div>
+    <div class="legend">
+      <span><i style="background:var(--amber)"></i>Tónica (${NAMES[S.names][key]})</span>
+      <span><i style="background:var(--ink)"></i>Resto de la escala</span>
+      <span>Grados: 1 = tónica · b3 = tercera menor · 4 · 5 · b7 = séptima menor</span>
+    </div>`;
+    board = makeBoard($('#board'), { frets, onClick: click, cursor: tab !== 'mic', cursorFret: notes[0].f });
+    $('#k').onchange = e => { key = +e.target.value; store.set('g3key', key); render(); };
+    bindChips(view, (k, v) => {
+      if (k === 'box'){ box = +v; store.set('g3box', box); render(); }
+      else { lab = v; store.set('g3lab', v); render(); }
+    });
+    $$('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+    ({ study:studyPane, mem:memPane, mic:micPane })[tab]();
+  }
+
+  /* Estudiar */
+  function studyMarks(hiIdx){
+    const notes = boxNotes(), marks = [];
+    if (full){
+      const sc = scale(), inBox = new Set(notes.map(n => n.s + '-' + n.f));
+      for (let s = 0; s < 6; s++) for (let f = 0; f <= board.frets; f++){
+        const m = midiAt(s, f);
+        if (sc.includes(pcOf(m)) && !inBox.has(s + '-' + f)) marks.push({ s, f, cls:'faint' + (isRoot(m) ? ' root' : ''), label:label(m) });
+      }
+    }
+    notes.forEach((n, i) => marks.push({ s:n.s, f:n.f, cls: i === hiIdx ? 'target' : (isRoot(n.m) ? 'root' : ''), label:label(n.m) }));
+    board.set(marks);
+  }
+  function studyPane(){
+    $('#pane').innerHTML = `
+      <button class="btn" id="play">▶ Escuchar subiendo y bajando</button>
+      <label class="check"><input type="checkbox" id="full" ${full ? 'checked' : ''}> Ver todo el mástil (cómo se conectan las 5 cajas)</label>
+      <p>Hacé clic en cualquier punto para escucharlo. Los naranjas son la tónica: la nota "casa" de la escala.</p>`;
+    studyMarks(-1);
+    $('#full').onchange = e => { full = e.target.checked; studyMarks(-1); };
+    $('#play').onclick = () => {
+      clearT();
+      const n = boxNotes(), seq = n.map((x, i) => i).concat(n.map((x, i) => i).slice(0, -1).reverse());
+      seq.forEach((idx, k) => {
+        pluck(n[idx].m, k * 0.27);
+        timers.push(setTimeout(() => studyMarks(idx), k * 270));
+      });
+      timers.push(setTimeout(() => studyMarks(-1), seq.length * 270 + 200));
+    };
+  }
+
+  /* Memoria */
+  function memPane(){
+    $('#pane').innerHTML = `<button class="btn" id="go">Empezar desafío</button>
+      <p>Te muestro la caja 5 segundos. Después desaparece y la reconstruís haciendo clic en cada punto. Cuantos menos errores, más estrellas.</p>`;
+    studyMarks(-1);
+    $('#go').onclick = memStart;
+  }
+  function memStart(){
+    clearT();
+    const notes = boxNotes();
+    st = { phase:'show', got:new Set(), miss:0, notes, t0:0 };
+    let left = 5;
+    $('#pane').innerHTML = `<span class="cd" id="cd">5</span><p>Memorizá la caja…</p>`;
+    board.set(notes.map(n => ({ s:n.s, f:n.f, cls:isRoot(n.m) ? 'root' : '', label:label(n.m) })));
+    cdTimer = setInterval(() => {
+      left--; if ($('#cd')) $('#cd').textContent = left;
+      if (left <= 0){
+        clearInterval(cdTimer); cdTimer = 0;
+        st.phase = 'play'; st.t0 = performance.now();
+        $('#pane').innerHTML = `<span class="cd" id="cnt">0/12</span><p>¡Ahora vos! Hacé clic en los 12 puntos de la caja ${box + 1}.</p>`;
+        board.set([]);
+      }
+    }, 1000);
+  }
+  function memDraw(extra = []){
+    board.set(st.notes.filter(n => st.got.has(n.s + '-' + n.f))
+      .map(n => ({ s:n.s, f:n.f, cls:'ok', label:label(n.m) })).concat(extra));
+    if ($('#cnt')) $('#cnt').textContent = `${st.got.size}/12`;
+  }
+  function memFinish(){
+    st.phase = 'done';
+    const secs = (performance.now() - st.t0) / 1000;
+    const stars = st.miss === 0 ? 3 : st.miss <= 2 ? 2 : 1;
+    const score = Math.max(10, 120 - st.miss * 15 - Math.round(secs));
+    const xp = 10 + stars * 5; addXP(xp); markPracticed();
+    if (stars > store.get('best3stars', 0)) store.set('best3stars', stars);
+    sfx('win'); if (stars === 3) confetti();
+    $('#pane').innerHTML = `${starsHTML(stars)}<p><b style="color:var(--ink)">${score} puntos</b> · ${secs.toFixed(1)} s · ${st.miss} error${st.miss === 1 ? '' : 'es'} · +${xp} XP</p>
+      <button class="btn ghost" id="rep">Repetir</button><button class="btn" id="nx">Caja ${(box + 1) % 5 + 1} →</button>`;
+    $('#rep').onclick = memStart;
+    $('#nx').onclick = () => { box = (box + 1) % 5; store.set('g3box', box); tab = 'mem'; render(); memStart(); };
+  }
+
+  /* Micrófono */
+  function micPane(){
+    if (!MIC.on){
+      $('#pane').innerHTML = `<button class="btn" id="om">🎤 Activar micrófono</button>
+        <p>En este modo tocás la caja subiendo y bajando, y la app escucha cada nota. Primero activá el micrófono (o tu interfaz si usás la eléctrica).</p>`;
+      $('#om').onclick = () => { $('#micPanel').hidden = false; };
+      studyMarks(-1); return;
+    }
+    $('#pane').innerHTML = `<button class="btn" id="go">Empezar</button>
+      <p>Tocá la caja nota por nota, subiendo y después bajando. La que sigue se ilumina en naranja. El tiempo arranca con tu primera nota.</p>`;
+    micDraw(null);
+    $('#go').onclick = micStart2;
+  }
+  function micSeq(){ const n = boxNotes(); return n.concat(n.slice(0, -1).reverse()); }
+  function micDraw(st2){
+    const n = boxNotes();
+    if (!st2){ board.set(n.map(x => ({ s:x.s, f:x.f, cls:'faint' + (isRoot(x.m) ? ' root' : ''), label:label(x.m) }))); return; }
+    const want = st2.seq[st2.i];
+    const doneUp = Math.min(st2.i, 12);
+    board.set(n.map((x, idx) => {
+      let cls = 'faint' + (isRoot(x.m) ? ' root' : '');
+      const going = st2.i < 12;
+      if (going ? idx < st2.i : idx > (22 - st2.i)) cls = 'ok';
+      if (want && x.s === want.s && x.f === want.f) cls = 'target';
+      return { s:x.s, f:x.f, cls, label:label(x.m) };
+    }));
+    if ($('#prog')) $('#prog').textContent = `${st2.i}/${st2.seq.length}`;
+  }
+  function micStart2(){
+    clearT();
+    st = { seq:micSeq(), i:0, err:0, t0:0 };
+    $('#pane').innerHTML = `<span class="cd" id="prog">0/23</span><p id="mmsg">Cuando quieras: arrancá por la nota naranja.</p>`;
+    micDraw(st);
+    MIC.onNote = m => {
+      if (!st || st.i >= st.seq.length) return;
+      const want = st.seq[st.i];
+      if (pcOf(m) === pcOf(want.m)){
+        if (!st.t0) st.t0 = performance.now();
+        st.i++; board.pop(want.s, want.f, '✓', 'ok');
+        $('#mmsg').textContent = st.i < 12 ? 'Subiendo…' : 'Bajando…';
+        micDraw(st);
+        if (st.i >= st.seq.length) micFinish();
+      } else {
+        st.err++; sfx('bad');
+        $('#mmsg').innerHTML = `Tocaste <b style="color:var(--bad)">${nn(m)}</b>, la que sigue es <b style="color:var(--amber2)">${nn(want.m)}</b>.`;
+      }
+    };
+  }
+  function micFinish(){
+    MIC.onNote = null;
+    const secs = (performance.now() - st.t0) / 1000;
+    const stars = st.err === 0 ? 3 : st.err <= 3 ? 2 : 1;
+    const xp = 10 + stars * 5; addXP(xp); markPracticed();
+    if (stars > store.get('best3stars', 0)) store.set('best3stars', stars);
+    sfx('win'); if (stars === 3) confetti();
+    $('#pane').innerHTML = `${starsHTML(stars)}<p><b style="color:var(--ink)">${secs.toFixed(1)} s</b> · ${st.err} nota${st.err === 1 ? '' : 's'} equivocada${st.err === 1 ? '' : 's'} · +${xp} XP</p>
+      <button class="btn ghost" id="rep">Repetir</button><button class="btn" id="nx">Caja ${(box + 1) % 5 + 1} →</button>`;
+    $('#rep').onclick = micStart2;
+    $('#nx').onclick = () => { box = (box + 1) % 5; store.set('g3box', box); render(); };
+  }
+
+  function click(s, f){
+    const m = midiAt(s, f);
+    if (tab === 'mem' && st && st.phase === 'play'){
+      const hit = st.notes.find(n => n.s === s && n.f === f);
+      if (hit && !st.got.has(s + '-' + f)){
+        st.got.add(s + '-' + f); pluckAuto(m); memDraw();
+        if (st.got.size === 12) memFinish();
+      } else if (!hit){
+        st.miss++; sfx('bad'); memDraw([{ s, f, cls:'bad', label:'✕' }]); board.pop(s, f, 'no', 'bad');
+        timers.push(setTimeout(() => { if (st && st.phase === 'play') memDraw(); }, 600));
+      }
+      return;
+    }
+    if (tab === 'study') pluck(m);
+  }
+
+  render();
+  return {
+    cleanup(){ clearT(); MIC.onNote = null; },
+    onMic(){ if (tab === 'mic') render(); },
+    key(e){ return !!(board && tab !== 'mic' && board.key(e)); }
+  };
+};
+
+/* ============ Controles del encabezado ============ */
+function syncHeader(){
+  $$('#segNames button').forEach(b => b.classList.toggle('on', b.dataset.v === S.names));
+  $('#selTuning').value = S.tuning;
+  $('#btnSound').textContent = S.sound ? '🔊' : '🔇';
+}
+$('#segNames').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.names = b.dataset.v; store.set('names', S.names); syncHeader(); go(CUR);
+};
+$('#selTuning').onchange = e => { S.tuning = e.target.value; store.set('tuning', S.tuning); go(CUR); };
+$('#btnSound').onclick = () => { S.sound = !S.sound; store.set('sound', S.sound); syncHeader(); };
+$('#btnMic').onclick = () => { const p = $('#micPanel'); p.hidden = !p.hidden; };
+$('#mpClose').onclick = () => { $('#micPanel').hidden = true; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#micPanel').hidden = true; });
+$('#mpToggle').onclick = async () => {
+  const msg = $('#mpMsg'); msg.textContent = '';
+  if (MIC.on){ micStop(); return; }
+  try { await micStart(); await fillDevices(); }
+  catch (e){
+    const n = e && e.name;
+    msg.textContent =
+      n === 'NoMedia' ? 'Acá el navegador no deja usar el micrófono. Descargá el archivo y abrilo con Chrome o Edge.' :
+      n === 'NotAllowedError' ? 'No hay permiso para el micrófono. Tocá el ícono de la barra de direcciones (al lado de la dirección) y permitilo.' :
+      n === 'NotFoundError' ? 'No encontré ningún micrófono ni interfaz conectada.' :
+      'No pude activar el micrófono (' + (n || 'error') + '). Probá abrir el archivo con Chrome o Edge.';
+  }
+};
+$('#mpDev').onchange = async e => {
+  MIC.dev = e.target.value; store.set('micdev', MIC.dev);
+  if (MIC.on){ try { await micStart(); } catch (err){ $('#mpMsg').textContent = 'No pude usar esa entrada.'; } }
+};
+$('#mpSens').value = gateToSens(MIC.gate);
+$('#mpSens').oninput = e => { MIC.gate = sensToGate(+e.target.value); store.set('gate', MIC.gate); micUI(); };
+
+let lastVert = innerWidth < 660;
+addEventListener('resize', () => {
+  const v = innerWidth < 660;
+  if (v !== lastVert){ lastVert = v; if (CUR !== 'home') go(CUR); }
+});
+// Funciona sin internet y se puede instalar como app (cuando se abre desde el link)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+syncHeader(); renderXP(); micUI(); go('home');
+</script>
+</body>
+</html>
