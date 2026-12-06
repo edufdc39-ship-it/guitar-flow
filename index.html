@@ -651,7 +651,7 @@ body.docked .dbg{bottom:80px}
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.25</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.26</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -708,7 +708,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.25';
+const APP_V = 'v0.26';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -892,7 +892,7 @@ function micStop(){
   showHeard(null); micUI();
 }
 // Nota nueva aunque las otras cuerdas sigan sonando: mira solo lo que se agregó al sonido desde justo antes del ataque
-const FX = { grow:0.25, sfThr:0.25, sfGap:200, W:2048, win:null, re:null, im:null, prev:null, cur:null, before:null, pend:0 };
+const FX = { grow:0.25, sfThr:0.25, sfGap:100, W:2048, win:null, re:null, im:null, prev:null, cur:null, before:null, pend:0 };
 function fft(re, im){
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++){
@@ -1411,7 +1411,7 @@ VIEWS.home = () => {
       <div class="hm-chs">${soonChip('🎼 Leer partitura')}${soonChip('🚀 Avanzado')}</div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.25 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.26 · Tu progreso se guarda en este dispositivo.</p>`;
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
@@ -4224,7 +4224,7 @@ VIEWS.chords = () => {
     chk.st[i] = 'now';
     const exp = STD6[i] + chk.v.fr[i];
     dbg('pide', { acorde:chSym(chk.pc, chk.id), forma:chk.v.fr.map(f => f == null ? 'x' : f).join(' '), cuerda:6 - i, m:exp, n:nnOct(exp) });
-    MIC.expect = [exp];
+    MIC.expect = null;   // acá no conviene "ayudar" al oído con la nota esperada: escondía los errores de traste
     // Dos oídos: el de siempre (bueno para notas solas y graves) y el de "nota nueva" (bueno con las otras cuerdas sonando).
     // Con que uno de los dos escuche la nota correcta, está bien. Error solo si el de "nota nueva" escucha otra y el otro no la confirma.
     let wrongT = 0;
@@ -4247,17 +4247,24 @@ VIEWS.chords = () => {
       chkDraw(`Sonó ${nn(m)}, tiene que sonar ${nn(exp)}`, hint, true);
     };
     // El de siempre: la nota exacta, una octava corrida, o más grave con el mismo nombre (lo que lee cuando suenan varias cuerdas)
-    MIC.onNote = (m, c, info) => { if (info && info.attack && (m === exp || Math.abs(m - exp) === 12)) good(); };
+    // Notas de las cuerdas que ya pasaste (siguen sonando): una octava de la esperada vale, salvo que sea justo una de esas
+    const done = chk.v.fr.map((f, k) => f != null && k < i ? STD6[k] + f : null).filter(x => x != null);
+    const octOk = m => !done.includes(m);
+    MIC.onNote = (m, c, info) => { if (info && info.attack && (m === exp || (Math.abs(m - exp) === 12 && octOk(m)))) good(); };
     // Otra nota del mismo acorde = casi siempre una cuerda que se volvió a tocar o que sigue sonando: no se cuenta como error
     // y una nota pegada (a un traste) de una cuerda que ya tocaste es esa misma cuerda vuelta a tocar
-    const tones = new Set(chMidis(chk.v).map(pcOf)), near = new Set();
-    chk.v.fr.forEach((f, k) => { if (f != null && k < i){ const p = pcOf(STD6[k] + f); near.add(pcOf(p + 1)); near.add(pcOf(p + 11)); } });
+    const tones = new Set(chMidis(chk.v).map(pcOf)), near = m => done.some(d => Math.abs(m - d) === 1);
+    // Varios ataques sin una nota clara = la cuerda suena apagada (un dedo la toca)
+    let dead = 0;
+    const deadOne = () => {
+      if (++dead === 4 && chk && chk.i === i){ dbg('apagada', { cuerda:6 - i }); chkDraw('¿Suena apagada?', 'La cuerda casi no suena: puede que otro dedo la esté tocando. Arqueá los dedos y apretá con la punta, bien pegado al traste.', true); }
+    };
     MIC.onFlux = (m, src) => {
       if (!chk || chk.i !== i) return;
-      if (m === exp || (exp < 57 && m === exp + 12)) return good();
-      if (src === 'cambio') return;   // los ataques suaves solo sirven para confirmar, no para marcar errores
+      if (m === exp || (exp < 57 && m === exp + 12 && octOk(m))) return good();
+      if (src === 'cambio'){ deadOne(); return; }   // los ataques suaves solo sirven para confirmar, no para marcar errores
       const airOpen = chk.v.fr[i] > 0 && m === STD6[i];   // la cuerda suena al aire: eso sí es un error
-      if (!airOpen && (pcOf(m) === pcOf(exp) || tones.has(pcOf(m)) || near.has(pcOf(m)))){ dbg('ignora', { cuerda:6 - i, m, n:nnOct(m) }); return; }
+      if (!airOpen && (pcOf(m) === pcOf(exp) || tones.has(pcOf(m)) || near(m))){ dbg('ignora', { cuerda:6 - i, m, n:nnOct(m) }); deadOne(); return; }
       clearTimeout(wrongT); wrongT = setTimeout(() => wrong(m), 600);
     };
     chkDraw('', '');
