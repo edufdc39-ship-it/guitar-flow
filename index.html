@@ -645,13 +645,45 @@ svg.ch-strip{display:block;width:100%;height:auto;max-height:80px}
 .dbg b{color:var(--amber2);font-size:12px;letter-spacing:.06em}.dbg span{color:var(--mute)}
 .dbg .btn{padding:5px 10px;font-size:12.5px}
 body.docked .dbg{bottom:80px}
+/* Ritmo */
+.ghead:has(.rt-in){flex-wrap:wrap}.rt-in{margin-left:auto}.rt-in button{padding:7px 12px;font-size:13px}
+.rt-lv{margin-bottom:8px}.rt-lv button{font-size:12.5px}
+.rt-d{color:var(--mute);font-size:13.5px;margin:4px 0 10px;line-height:1.45}
+.rt-card{padding:14px 16px}
+.rt-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.rt-st{font-family:var(--head);font-size:18px;color:var(--amber2);flex:1;min-width:200px}
+.rt-reps{display:flex;gap:5px}.rt-reps i{width:22px;height:7px;border-radius:4px;background:var(--panel2)}.rt-reps i.d{background:var(--ok)}.rt-reps i.c{background:var(--amber)}
+.rt-bpm{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.rt-bpm b{font-family:var(--head);font-size:22px;color:var(--ink)}
+.rt-bpm .btn{padding:3px 10px;font-size:15px}
+svg.rt-svg{display:block;width:100%;height:auto;max-height:170px;background:#1a1511;border-radius:12px;border:1px solid var(--line)}
+svg.rt-svg.sm{max-height:90px;background:none;border:0}
+.rt-beats{display:flex;justify-content:center;gap:14px;margin:10px 0 4px}
+.rt-beats i{width:34px;height:34px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--head);font-size:16px;color:var(--mute)}
+.rt-beats i.on{background:var(--amber);border-color:var(--amber);color:#17110b}
+.rt-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rt-pad{display:block;width:100%;margin-top:10px;padding:26px 10px;border-radius:14px;border:2px dashed var(--line);background:var(--panel2);color:var(--mute);font-family:var(--head);font-size:18px;touch-action:manipulation;user-select:none}
+.rt-pad.on{background:rgba(240,168,58,.25);border-color:var(--amber);color:var(--ink)}
+.rt-tip{font-size:12.5px;color:var(--mute);line-height:1.45;margin:10px 0 0}.rt-tip b{color:var(--ink)}
+.rt-cal{font-size:12px;color:var(--mute);margin:6px 0 0}
+.rt-up{color:var(--ok);font-family:var(--head);font-size:18px}
+.rt-result{margin-top:14px}
+.rt-opts{display:grid;gap:8px}
+.rt-opt{position:relative;background:#1a1511;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px 6px 36px;color:var(--ink)}
+.rt-opt:hover{border-color:var(--amber)}
+.rt-opt kbd{position:absolute;left:12px;top:50%;transform:translateY(-50%);font:700 14px var(--head);color:var(--mute)}
+.rt-opt.ok{border-color:var(--ok);background:rgba(121,201,123,.1)}.rt-opt.bad{border-color:var(--bad);background:rgba(239,106,94,.08)}.rt-opt.dim{opacity:.45}
+@media (max-width:640px){
+  .rt-in{margin-left:0;order:5;flex-basis:100%}.rt-in button{flex:1}
+  .rt-beats{gap:8px}
+  .rt-st{font-size:16px}
+}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.26</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.27</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -708,7 +740,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.26';
+const APP_V = 'v0.27';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1399,7 +1431,7 @@ VIEWS.home = () => {
     </div>
     <div class="hm-blk"><div class="hm-k">PRACTICAR · JUEGOS</div><h3>Para todos los días</h3>
       <p>Suben de nivel solos. Usalos cuando quieras, estés en la etapa que estés.</p>
-      <div class="hm-chs">${goChip('🎯 Mástil', 'mastil')}${goChip('👂 Oído', 'oido')}${goChip('⚡ Velocidad', 'speed')}${soonChip('🥁 Ritmo')}${soonChip('🎸 Improvisar')}</div>
+      <div class="hm-chs">${goChip('🎯 Mástil', 'mastil')}${goChip('👂 Oído', 'oido')}${goChip('⚡ Velocidad', 'speed')}${goChip('🥁 Ritmo', 'ritmo')}${soonChip('🎸 Improvisar')}</div>
       <p class="hm-sp">${spHomeLine()}</p>
     </div>
     <div class="hm-blk"><div class="hm-k">HERRAMIENTAS</div><h3>Para usar cuando quieras</h3>
@@ -1411,7 +1443,7 @@ VIEWS.home = () => {
       <div class="hm-chs">${soonChip('🎼 Leer partitura')}${soonChip('🚀 Avanzado')}</div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.26 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.27 · Tu progreso se guarda en este dispositivo.</p>`;
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
@@ -3835,6 +3867,389 @@ VIEWS.spx = () => {
       if (c === 'KeyF'){ toggleFocus(); return true; }
       if (c === 'KeyT' && !ex.song){ mode = mode === 'board' ? 'tab' : 'board'; store.set('spView', mode); drawBoard(); return true; }
       if (c === 'Escape'){ if (st.running) finish(); else if (document.body.classList.contains('sp-focus')) toggleFocus(); return true; }
+      return false;
+    }
+  };
+};
+
+/* ============ Ritmo: leer y tocar, dictado ============ */
+// Cada tiempo es una "celda": dónde cae cada golpe dentro del tiempo (0 = en el tiempo, .5 = en el "y")
+const RT_CELLS = { n:[0], r:[], cc:[0, .5], cr:[0], rc:[.5], ssss:[0, .25, .5, .75], css:[0, .5, .75], ssc:[0, .25, .5] };
+const RT_LV = [
+  { n:'Negras y silencios', cells:['n','n','n','r'], nw:[], d:'Un golpe por tiempo, o nada.', bpm:70, sub:1 },
+  { n:'Corcheas', cells:['n','cc','cc','r'], nw:['cc'], d:'Dos golpes por tiempo: "1 y, 2 y".', bpm:70, sub:2 },
+  { n:'Contratiempos', cells:['n','cc','cr','rc','r'], nw:['cr','rc'], d:'Golpes en el "y", entre los tiempos.', bpm:65, sub:2 },
+  { n:'Semicorcheas', cells:['n','cc','ssss','css','ssc','rc'], nw:['ssss','css','ssc'], d:'Cuatro golpes por tiempo: "1 i y a".', bpm:60, sub:4 }
+];
+function rtPattern(lv, prev){
+  const L = RT_LV[lv];
+  for (let k = 0; k < 80; k++){
+    const p = [0, 1, 2, 3].map(() => L.cells[rnd(L.cells.length)]);
+    const hits = p.reduce((a, c) => a + RT_CELLS[c].length, 0);
+    if (hits < 2 || p[0] === 'r' || p[0] === 'rc') continue;
+    if (L.nw.length && !p.some(c => L.nw.includes(c))) continue;
+    if (prev && p.join() === prev.join()) continue;
+    return p;
+  }
+  return ['n', 'n', 'n', 'n'];
+}
+const rtHits = p => p.flatMap((c, j) => RT_CELLS[c].map(h => j + h));   // en tiempos, desde el comienzo del compás
+
+// Partitura de un compás (una sola línea, como la de batería) y cómo se cuenta abajo
+function rtSVG(p, o = {}){
+  const BW = 112, X0 = 18, W = X0 * 2 + 4 * BW, Y = 58, st = o.st || {}, sub = o.sub || 4, small = o.small;
+  const X = (j, h) => X0 + j * BW + 22 + h * (BW - 44);
+  const col = s => s === 'ok' ? '#79c97b' : s === 'early' || s === 'late' ? '#f0a83a' : s === 'miss' ? '#ef6a5e' : '#f1e8da';
+  let g = `<svg class="rt-svg ${small ? 'sm' : ''}" viewBox="0 0 ${W} ${small ? 74 : 104}" xmlns="http://www.w3.org/2000/svg">`;
+  g += `<line x1="${X0 - 8}" x2="${W - X0 + 8}" y1="${Y}" y2="${Y}" stroke="#5a4c3e" stroke-width="1.5"/>`;
+  g += `<line x1="${X0 - 8}" x2="${X0 - 8}" y1="${Y - 22}" y2="${Y + 22}" stroke="#5a4c3e" stroke-width="2"/><line x1="${W - X0 + 8}" x2="${W - X0 + 8}" y1="${Y - 22}" y2="${Y + 22}" stroke="#5a4c3e" stroke-width="2"/>`;
+  let hi = 0;
+  const head = (x, k) => `<ellipse cx="${x}" cy="${Y}" rx="7.5" ry="5.6" transform="rotate(-20 ${x} ${Y})" fill="${col(st[k])}"/><line x1="${x + 6.6}" x2="${x + 6.6}" y1="${Y - 2}" y2="${Y - 40}" stroke="${col(st[k])}" stroke-width="2"/>`;
+  const flag = x => `<path d="M${x + 6.6} ${Y - 40} q 12 10 5 24" fill="none" stroke="#f1e8da" stroke-width="2"/>`;
+  const beam = (x1, x2, y) => `<rect x="${x1 + 5.6}" y="${y}" width="${x2 - x1 + 2}" height="5" fill="#f1e8da"/>`;
+  const qrest = x => `<path d="M${x - 3} ${Y - 18} l 7 9 l -6 7 l 7 9 q -9 -4 -4 9" fill="none" stroke="#a89b88" stroke-width="2.6" stroke-linejoin="round"/>`;
+  const erest = x => `<circle cx="${x - 2}" cy="${Y - 8}" r="3" fill="#a89b88"/><path d="M${x - 2} ${Y - 6} q 4 1 7 -3 l -6 18" fill="none" stroke="#a89b88" stroke-width="2"/>`;
+  p.forEach((c, j) => {
+    const hs = RT_CELLS[c], xs = hs.map(h => X(j, h));
+    if (c === 'r') g += qrest(X(j, .35));
+    else if (c === 'n') g += head(xs[0], hi);
+    else if (c === 'cr'){ g += head(xs[0], hi) + flag(xs[0]) + erest(X(j, .5)); }
+    else if (c === 'rc'){ g += erest(X(j, 0)) + head(xs[0], hi) + flag(xs[0]); }
+    else {
+      xs.forEach((x, k) => g += head(x, hi + k));
+      g += beam(xs[0], xs[xs.length - 1], Y - 42);
+      if (c === 'ssss') g += beam(xs[0], xs[3], Y - 33);
+      if (c === 'css') g += beam(xs[1], xs[2], Y - 33);
+      if (c === 'ssc') g += beam(xs[0], xs[1], Y - 33);
+    }
+    hi += hs.length;
+    if (!small){
+      const subs = sub === 4 ? [0, .25, .5, .75] : sub === 2 ? [0, .5] : [0];
+      subs.forEach(h => {
+        const lab = h === 0 ? j + 1 : h === .5 ? 'y' : h === .25 ? 'i' : 'a', on = hs.includes(h);
+        g += `<text x="${X(j, h)}" y="${Y + 40}" text-anchor="middle" font-size="${h === 0 ? 17 : 14}" font-weight="${on ? 700 : 400}" fill="${on ? '#ffcf7a' : '#6f6456'}">${lab}</text>`;
+      });
+    }
+  });
+  if (o.cursor) g += `<line id="rtCur" x1="-10" x2="-10" y1="${Y - 48}" y2="${Y + 26}" stroke="#7fd3ff" stroke-width="3" opacity="0"/>`;
+  return g + '</svg>';
+}
+const rtCurX = b => { const BW = 112, X0 = 18, j = Math.floor(b), h = b - j; return X0 + j * BW + 22 + h * (BW - 44); };
+
+// Sonidos: el golpe es un rasgueo apagado (ruido corto)
+function rtHitSound(t, v = 1){ dNoise(t, 'bandpass', 1600, 0.5 * v, 0.07); dNoise(t, 'highpass', 4500, 0.14 * v, 0.03); }
+
+// Micrófono: detector de golpes propio, preciso (bloques de 5 ms) para medir si vas adelantado o atrasado
+const RTM = { proc:null };
+function rtMicStart(onHit){
+  rtMicStop();
+  if (!MIC.src) return false;
+  const ctx = ac(), p = ctx.createScriptProcessor(256, 1, 1), g = ctx.createGain(); g.gain.value = 0;
+  // energía en ventanas de ~5 ms (promedio de las últimas 4 de 64 muestras); golpe = sube claramente sobre el fondo
+  let slow = 0, last = -1, prevS = 0; const sh = [0, 0, 0, 0];
+  p.onaudioprocess = e => {
+    const d = e.inputBuffer.getChannelData(0), sr = ctx.sampleRate, t0 = e.playbackTime || ctx.currentTime;
+    for (let o = 0; o < d.length; o += 64){
+      let en = 0; for (let i = o; i < o + 64; i++) en += d[i] * d[i]; en /= 64;
+      sh.shift(); sh.push(en); const sm = (sh[0] + sh[1] + sh[2] + sh[3]) / 4, t = t0 + o / sr;
+      if (sm > RTM.thr && sm > slow * 3 && sm > prevS * 1.3 && t - last > 0.075){ last = t; onHit(t, sm); }
+      slow = slow * 0.99 + en * 0.01; prevS = sm;
+    }
+  };
+  RTM.thr = MIC.gate * MIC.gate * 2;
+  MIC.src.connect(p); p.connect(g).connect(ctx.destination); RTM.proc = p;
+  return true;
+}
+function rtMicStop(){ if (RTM.proc){ try { RTM.proc.disconnect(); } catch (e){} RTM.proc.onaudioprocess = null; RTM.proc = null; } }
+
+VIEWS.ritmo = () => {
+  let inp = store.get('rtIn', 'gtr'), tab = store.get('rtTab', 'leer');
+  let lv = store.get('rtLv', 0), maxLv = store.get('rtMax', 0), pat = rtPattern(lv);
+  let run = null, timer = 0, raf = 0;
+  const lat = () => store.get('rtLat_' + inp, null);
+  const outLat = () => (AC && (AC.outputLatency || AC.baseLatency)) || 0;
+  const bpmGet = () => store.get('rtBpm' + lv, RT_LV[lv].bpm);
+  function stop(){
+    clearInterval(timer); cancelAnimationFrame(raf); timer = 0; raf = 0; rtMicStop();
+    if (run && run.onStop) run.onStop(); run = null;
+  }
+  // Agenda los sonidos de a poco (así "Parar" corta enseguida)
+  function schedule(evs, onEnd){
+    const ctx = ac(); let k = 0;
+    timer = setInterval(() => {
+      while (k < evs.length && evs[k].t < ctx.currentTime + 0.15){
+        const e = evs[k++];
+        if (e.c != null) dClick(e.t, e.c); if (e.h) rtHitSound(e.t, e.v);
+      }
+      if (k >= evs.length && ctx.currentTime > evs[evs.length - 1].t + 0.6){ clearInterval(timer); timer = 0; if (onEnd) onEnd(); }
+    }, 25);
+  }
+  const head = () => `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>PRACTICAR</small>Ritmo</h2>
+    <div class="seg rt-in"><button data-in="gtr" class="${inp === 'gtr' ? 'on' : ''}">🎸 Con la guitarra</button><button data-in="kbd" class="${inp === 'kbd' ? 'on' : ''}">⌨ Con el teclado</button></div></div>
+    <div class="tabs"><button data-t="leer" class="${tab === 'leer' ? 'on' : ''}">Leer y tocar</button><button data-t="dict" class="${tab === 'dict' ? 'on' : ''}">Dictado</button></div><div id="rtPane"></div>`;
+  function render(){
+    stop();
+    view.innerHTML = head();
+    $$('[data-in]').forEach(b => b.onclick = () => { inp = b.dataset.in; store.set('rtIn', inp); render(); });
+    $$('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; store.set('rtTab', tab); render(); });
+    (tab === 'leer' ? leerR : dictR)();
+  }
+  const lvChips = () => `<div class="chips rt-lv">${RT_LV.map((L, i) => `<button data-lv="${i}" class="${i === lv ? 'on' : ''}">${i + 1} · ${L.n}${i > maxLv ? ' 🔒' : ''}</button>`).join('')}</div>`;
+  const bindLv = again => $$('.rt-lv [data-lv]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.lv;
+    if (i > maxLv + 1){ toast('Primero el nivel ' + (maxLv + 1)); return; }
+    lv = i; store.set('rtLv', lv); pat = rtPattern(lv); again();
+  });
+  const tipHTML = () => inp === 'gtr'
+    ? `💡 Para aprender un ritmo nuevo, apoyá la mano izquierda sobre las cuerdas sin apretar: suena un "chk" y casi no hace ruido. Cuando te salga, hacelo con un acorde. Mejor con auriculares, así el micrófono no escucha el click.`
+    : `💡 Tocá <b>Espacio</b> (o el botón grande) en cada golpe. No hace nada de ruido: ideal para practicar de noche.`;
+
+  /* --- Leer y tocar --- */
+  function leerR(){
+    const L = RT_LV[lv], bpm = bpmGet();
+    $('#rtPane').innerHTML = `${lvChips()}
+      <p class="rt-d">${L.d} Leé el compás, escuchá el ejemplo y tocalo <b>4 veces seguidas</b> junto con el click.</p>
+      <div class="panel rt-card">
+        <div class="rt-top"><span class="rt-st" id="rtSt">Listo cuando quieras</span><span class="rt-reps" id="rtReps"></span>
+          <span class="rt-bpm"><button class="btn ghost" id="rtSlow">−</button><b id="rtBpm">${bpm}</b> BPM<button class="btn ghost" id="rtFast">+</button></span></div>
+        <div id="rtSheet">${rtSVG(pat, { sub:L.sub, cursor:true })}</div>
+        <div class="rt-beats" id="rtBeats">${[1, 2, 3, 4].map(n => `<i>${n}</i>`).join('')}</div>
+        <div class="rt-btns"><button class="btn big" id="rtGo">▶ Empezar <kbd>Espacio</kbd></button><button class="btn ghost" id="rtHear">🔊 Escuchar cómo suena</button><button class="btn ghost" id="rtNew">Otro ritmo</button></div>
+        ${inp === 'kbd' ? `<button class="rt-pad" id="rtPad">Tocá acá en cada golpe · o Espacio</button>` : ''}
+        <p class="rt-tip">${tipHTML()}</p>
+        <p class="rt-cal">${lat() == null ? 'La primera vez hacemos un ajuste de 10 segundos para medir la demora de tu equipo.' : `Ajuste de tu equipo: ${Math.round(lat() * 1000)} ms · <button class="chl" id="rtRecal">Volver a ajustar</button>`}</p>
+      </div><div id="rtRes"></div>`;
+    bindLv(leerR);
+    const setBpm = d => { store.set('rtBpm' + lv, Math.max(40, Math.min(160, bpmGet() + d))); $('#rtBpm').textContent = bpmGet(); };
+    $('#rtSlow').onclick = () => setBpm(-5); $('#rtFast').onclick = () => setBpm(5);
+    $('#rtNew').onclick = () => { stop(); pat = rtPattern(lv, pat); leerR(); };
+    $('#rtHear').onclick = () => hear();
+    $('#rtGo').onclick = () => run ? stop() : (lat() == null ? calibrate(() => play()) : play());
+    if ($('#rtRecal')) $('#rtRecal').onclick = () => calibrate(() => leerR());
+    if ($('#rtPad')) $('#rtPad').onpointerdown = e => { e.preventDefault(); kbHit(e); };
+  }
+  const nowHit = e => ac().currentTime - Math.max(0, performance.now() - e.timeStamp) / 1000;
+  function kbHit(e){ if (run && run.hit && inp === 'kbd') run.hit(nowHit(e)); flashPad(); }
+  function flashPad(){ const p = $('#rtPad'); if (p){ p.classList.add('on'); setTimeout(() => p.classList.remove('on'), 90); } }
+  function hear(){
+    stop(); if (!S.sound) return noSound();
+    const ctx = ac(), spb = 60 / bpmGet(), t0 = ctx.currentTime + 0.25, evs = [];
+    for (let b = 0; b < 4; b++) evs.push({ t:t0 + b * spb, c:b === 0 });
+    for (let b = 0; b < 4; b++) evs.push({ t:t0 + (4 + b) * spb, c:b === 0 });
+    rtHits(pat).forEach(h => evs.push({ t:t0 + (4 + h) * spb, h:true }));
+    evs.sort((a, b) => a.t - b.t);
+    run = { onStop:() => { $('#rtSt').textContent = 'Listo cuando quieras'; } };
+    $('#rtSt').textContent = '🔊 Así suena (después de 4 clicks de cuenta)';
+    schedule(evs, () => { run = null; $('#rtSt').textContent = 'Ahora te toca'; });
+    cursorLoop(t0, spb, 4, 1);
+  }
+  function cursorLoop(t0, spb, countIn, bars){
+    const cur = () => $('#rtCur'), beats = $$('#rtBeats i');
+    const f = () => {
+      if (!AC) return;
+      const b = (AC.currentTime - outLat() - t0) / spb;
+      const c = cur();
+      if (c){ if (b >= countIn && b < countIn + bars * 4){ const x = rtCurX((b - countIn) % 4); c.setAttribute('x1', x); c.setAttribute('x2', x); c.setAttribute('opacity', .85); } else c.setAttribute('opacity', 0); }
+      const bi = Math.floor(b);
+      beats.forEach((el, i) => { el.className = bi >= 0 && bi % 4 === i ? 'on' : ''; el.textContent = bi < countIn && bi >= 0 ? (bi % 4 === i ? countIn - bi : '') : i + 1; });
+      if (run) raf = requestAnimationFrame(f);
+      else beats.forEach((el, i) => { el.className = ''; el.textContent = i + 1; });
+    };
+    raf = requestAnimationFrame(f);
+  }
+  async function needMic(){
+    if (inp !== 'gtr') return true;
+    if (!MIC.on && !(await micEnable())) return false;
+    return true;
+  }
+  // Ajuste: tocás en cada click y se mide cuánto tarda tu equipo (parlantes + micrófono)
+  async function calibrate(done){
+    stop(); if (!(await needMic())) return;
+    const ctx = ac(), spb = 60 / 80, t0 = ctx.currentTime + 0.4, evs = [], N = 12;
+    for (let b = 0; b < N; b++) evs.push({ t:t0 + b * spb, c:b % 4 === 0 });
+    const offs = [], ens = [];
+    run = { hit:(t, en) => { const b = Math.round((t - t0) / spb); if (b >= 4 && b < N){ const d = t - (t0 + b * spb); if (Math.abs(d) < 0.3){ offs.push(d); if (en) ens.push(en); } } } };
+    $('#rtSt').textContent = '🎯 Ajuste: escuchá 4 clicks y después tocá justo en cada click (8 veces)';
+    if (inp === 'gtr') rtMicStart((t, en) => { if ((t - t0) / spb > 3.5) run && run.hit && run.hit(t, en); });
+    schedule(evs, () => {
+      rtMicStop(); run = null;
+      if (offs.length < 5){ $('#rtSt').textContent = inp === 'gtr' ? 'No te escuché bien. Tocá más fuerte o acercá la guitarra, y probá de nuevo.' : 'Faltaron golpes. Probá de nuevo.'; return; }
+      offs.sort((a, b) => a - b);
+      const med = offs[Math.floor(offs.length / 2)];
+      store.set('rtLat_' + inp, Math.max(-0.05, Math.min(0.4, med)));
+      if (ens.length){ ens.sort((a, b) => a - b); store.set('rtHitE', ens[Math.floor(ens.length / 2)]); }   // qué tan fuerte rasgueás
+      toast('Ajustado ✓'); done && done();
+    });
+    cursorLoop(t0, spb, 4, 0);
+  }
+  async function play(){
+    stop(); if (!(await needMic())) return;
+    if (!S.sound){ noSound(); return; }
+    const ctx = ac(), bpm = bpmGet(), spb = 60 / bpm, t0 = ctx.currentTime + 0.4, BARS = 4, evs = [];
+    for (let b = 0; b < 4 + BARS * 4; b++) evs.push({ t:t0 + b * spb, c:b % 4 === 0 });
+    const hs = rtHits(pat), exp = [];
+    for (let r = 0; r < BARS; r++) hs.forEach((h, k) => exp.push({ t:t0 + (4 + r * 4 + h) * spb, r, k, d:null }));
+    const gaps = hs.map((h, i) => i ? h - hs[i - 1] : 4).concat([4 - hs[hs.length - 1] + hs[0]]);
+    const step = Math.min(...gaps) * spb, W = Math.min(0.16, step * 0.48), OK = Math.min(0.055, step * 0.3);
+    const L = lat() || 0, extra = [];
+    let bleed = 0;
+    run = {
+      t0, spb, exp, extra,
+      hit(t){
+        const th = t - L;
+        dbg('golpe', { ritmo:+((th - t0) / spb - 4).toFixed(3) });
+        if (th < t0 + 3.6 * spb){ return; }
+        let best = null;
+        for (const e of exp) if (e.d == null && Math.abs(th - e.t) <= W && (!best || Math.abs(th - e.t) < Math.abs(th - best.t))) best = e;
+        if (best){ best.d = th - best.t; best.s = Math.abs(best.d) <= OK ? 'ok' : best.d < 0 ? 'early' : 'late'; paintRep(best.r); live(best); }
+        else extra.push(th);
+      },
+      onStop(){ $('#rtGo').innerHTML = '▶ Empezar <kbd>Espacio</kbd>'; }
+    };
+    window.RT_RUN = run;   // para las pruebas automáticas
+    if (inp === 'gtr'){
+      // los clicks de la cuenta miden cuánto se cuela el click en el micrófono
+      rtMicStart((t, en) => {
+        // durante la cuenta: lo que entra es el click que se cuela (o vos tocando antes de tiempo, por eso el tope)
+        if (t < t0 + 3.6 * spb){ bleed = Math.max(bleed, en); const hE = store.get('rtHitE', null); RTM.thr = hE ? Math.max(MIC.gate * MIC.gate * 2, Math.min(bleed * 2.2, hE * 0.3)) : MIC.gate * MIC.gate * 2; return; }
+        run && run.hit && run.hit(t);
+      });
+    }
+    dbg('ritmo empieza', { patron:pat.join(' '), bpm, nivel:lv + 1, entrada:inp, ajuste:L });
+    $('#rtGo').innerHTML = '■ Parar <kbd>Espacio</kbd>';
+    $('#rtSt').textContent = 'Cuenta: 1, 2, 3, 4… y arrancás';
+    $('#rtRes').innerHTML = '';
+    let curRep = -1;
+    const tick = setInterval(() => {
+      if (!run) return clearInterval(tick);
+      const now = ctx.currentTime - outLat();
+      exp.forEach(e => { if (e.d == null && !e.s && now > e.t + W + 0.05){ e.s = 'miss'; paintRep(e.r); } });
+      const rep = Math.floor((now - t0) / spb / 4) - 1;
+      if (rep !== curRep && rep >= 0 && rep < BARS){ curRep = rep; $('#rtReps').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i < rep ? 'd' : i === rep ? 'c' : ''}"></i>`).join(''); paintRep(rep); $('#rtSt').textContent = `Vuelta ${rep + 1} de ${BARS}`; }
+    }, 50);
+    schedule(evs, () => { clearInterval(tick); rtMicStop(); const r = run; run = null; finish(r, bleed); });
+    cursorLoop(t0, spb, 4, BARS);
+  }
+  function paintRep(r){
+    if (!run) return;
+    const st = {}; run.exp.filter(e => e.r === r).forEach(e => { if (e.s) st[e.k] = e.s; });
+    const sheet = $('#rtSheet'); if (!sheet) return;
+    const cur = $('#rtCur'), x = cur ? cur.getAttribute('x1') : -10, op = cur ? cur.getAttribute('opacity') : 0;
+    sheet.innerHTML = rtSVG(pat, { sub:RT_LV[lv].sub, cursor:true, st });
+    const c2 = $('#rtCur'); if (c2){ c2.setAttribute('x1', x); c2.setAttribute('x2', x); c2.setAttribute('opacity', op); }
+  }
+  function live(e){
+    const ms = Math.round(e.d * 1000);
+    $('#rtSt').textContent = e.s === 'ok' ? '✓ Justo' : e.s === 'early' ? `Un poco adelantado (${-ms} ms)` : `Un poco atrasado (${ms} ms)`;
+  }
+  function finish(r, bleed){
+    if (!r) return;
+    const E = r.exp, ok = E.filter(e => e.s === 'ok').length, near = E.filter(e => e.s === 'early' || e.s === 'late').length;
+    const miss = E.filter(e => !e.s || e.s === 'miss').length, ex = r.extra.length;
+    const pct = Math.max(0, Math.round((ok + near * 0.6 - ex * 0.5) / E.length * 100));
+    const ds = E.filter(e => e.d != null).map(e => e.d), avg = ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : 0;
+    const trend = !ds.length ? '' : Math.abs(avg) < 0.03 ? 'Vas bien parejo con el click.' : avg < 0 ? `En general vas un poco adelantado (${Math.round(-avg * 1000)} ms): esperá un poquito más el golpe.` : `En general vas un poco atrasado (${Math.round(avg * 1000)} ms): anticipá apenas el golpe.`;
+    const stars = pct >= 90 ? 3 : pct >= 75 ? 2 : pct >= 50 ? 1 : 0;
+    dbg('ritmo fin', { pct, ok, near, miss, ex, desvio:E.map(e => e.d == null ? null : Math.round(e.d * 1000)) });
+    markPracticed(); addXP(4 + stars * 3);
+    // sube de nivel: dos rondas seguidas de 85% o más
+    let up = '';
+    const hist = store.get('rtHist', {}), h = (hist[lv] || []).concat([pct]).slice(-5); hist[lv] = h; store.set('rtHist', hist);
+    if (h.length >= 2 && h.slice(-2).every(x => x >= 85) && lv === maxLv && maxLv < RT_LV.length - 1){
+      maxLv++; store.set('rtMax', maxLv); up = `🔓 ¡Nivel ${maxLv + 1} desbloqueado: ${RT_LV[maxLv].n}!`; confetti();
+    } else if (stars === 3) sfx('win');
+    const bleedMsg = inp === 'gtr' && ex > 2 && bleed > (store.get('rtHitE', null) || 1) * 0.3 ? '<p class="rt-tip">🔈 El micrófono escucha bastante el click. Si te marca golpes que no hiciste, bajá el volumen o usá auriculares.</p>' : '';
+    $('#rtRes').innerHTML = `<div class="panel result rt-result">
+      <div class="r-title">${pct >= 85 ? '¡MUY BIEN!' : pct >= 60 ? 'BIEN, SEGUÍ ASÍ' : 'PROBÁ DE NUEVO, MÁS LENTO'}</div>${starsHTML(stars)}
+      <div class="r-big">${pct}%<small>a tiempo</small></div>
+      <div class="r-rows"><div><span>Justos</span><b>${ok}</b></div><div><span>Casi</span><b>${near}</b></div><div><span>Faltaron / de más</span><b>${miss} / ${ex}</b></div></div>
+      <p class="sub">${trend}</p>${up ? `<p class="rt-up">${up}</p>` : ''}${bleedMsg}
+      <div class="r-btns">${todayNextBtn()}<button class="btn big" id="rtAgain">Otra vez</button><button class="btn ghost" id="rtNext">Otro ritmo</button>
+      ${up ? `<button class="btn ghost" id="rtLvUp">Ir al nivel ${maxLv + 1}</button>` : ''}</div></div>`;
+    $('#rtSt').textContent = 'Terminado';
+    $('#rtAgain').onclick = () => play();
+    $('#rtNext').onclick = () => { pat = rtPattern(lv, pat); leerR(); };
+    if ($('#rtLvUp')) $('#rtLvUp').onclick = () => { lv = maxLv; store.set('rtLv', lv); pat = rtPattern(lv); leerR(); };
+    $('#rtRes').scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+
+  /* --- Dictado: suena un ritmo y elegís cuál es --- */
+  let dq = null;
+  function dictR(){
+    $('#rtPane').innerHTML = `${lvChips()}
+      <p class="rt-d">Suena un compás (después de 4 clicks de cuenta) y elegís cuál de los tres es. Así aprendés a reconocer los ritmos de oído y a leerlos.</p>
+      <div class="panel rt-card"><div class="rt-top"><span class="rt-st" id="rtSt">8 preguntas</span><span class="rt-reps" id="rtQn"></span></div>
+      <div id="rtQ"><div class="rt-btns"><button class="btn big" id="rtDGo">▶ Empezar</button></div></div></div>`;
+    bindLv(dictR);
+    $('#rtDGo').onclick = () => { dq = { i:0, ok:0, N:8 }; dNext(); };
+  }
+  function dNext(){
+    stop();
+    if (dq.i >= dq.N) return dEnd();
+    const right = rtPattern(lv), opts = [right];
+    let guard = 0;
+    while (opts.length < 3 && guard++ < 100){
+      const o = right.slice(), j = rnd(4), c = RT_LV[lv].cells[rnd(RT_LV[lv].cells.length)];
+      o[j] = c;
+      if (o[0] === 'r' || rtHits(o).length < 2) continue;
+      if (!opts.some(x => x.join() === o.join())) opts.push(o);
+    }
+    while (opts.length < 3) opts.push(rtPattern(lv, right));
+    opts.sort(() => Math.random() - 0.5);
+    dq.cur = { right, opts, done:false };
+    $('#rtQn').textContent = `${dq.i + 1} de ${dq.N}`;
+    $('#rtQ').innerHTML = `<div class="rt-opts">${opts.map((o, k) => `<button class="rt-opt" data-k="${k}"><kbd>${k + 1}</kbd>${rtSVG(o, { small:true })}</button>`).join('')}</div>
+      <div class="rt-btns"><button class="btn ghost" id="rtRep">🔊 Escuchar otra vez</button></div><p class="rt-tip" id="rtFb"></p>`;
+    $$('.rt-opt').forEach(b => b.onclick = () => dAnswer(+b.dataset.k));
+    $('#rtRep').onclick = () => dPlay(right);
+    dPlay(right);
+  }
+  function dPlay(p){
+    stop(); if (!S.sound) return noSound();
+    const ctx = ac(), spb = 60 / Math.min(bpmGet(), 80), t0 = ctx.currentTime + 0.3, evs = [];
+    for (let b = 0; b < 8; b++) evs.push({ t:t0 + b * spb, c:b % 4 === 0 });
+    rtHits(p).forEach(h => evs.push({ t:t0 + (4 + h) * spb, h:true }));
+    evs.sort((a, b) => a.t - b.t);
+    run = { onStop(){} };
+    $('#rtSt').textContent = '🔊 Escuchá…';
+    schedule(evs, () => { run = null; $('#rtSt').textContent = '¿Cuál es?'; });
+  }
+  function dAnswer(k){
+    const c = dq.cur; if (!c || c.done) return;
+    c.done = true;
+    const good = c.opts[k].join() === c.right.join(), rk = c.opts.findIndex(o => o.join() === c.right.join());
+    if (good) dq.ok++;
+    sfx(good ? 'ok' : 'bad');
+    $$('.rt-opt').forEach((b, i) => b.classList.add(i === rk ? 'ok' : i === k ? 'bad' : 'dim'));
+    $('#rtFb').innerHTML = good ? '✓ ¡Esa es!' : `Era la ${rk + 1}. Escuchala de nuevo mirando la partitura.`;
+    $('#rtQ .rt-btns').insertAdjacentHTML('beforeend', `<button class="btn" id="rtDN">Siguiente <kbd>Enter</kbd></button>`);
+    $('#rtDN').onclick = () => { dq.i++; dNext(); };
+  }
+  function dEnd(){
+    const pct = Math.round(dq.ok / dq.N * 100), stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+    markPracticed(); addXP(3 + stars * 2); if (stars === 3) sfx('win');
+    $('#rtQ').innerHTML = `<div class="result"><div class="r-title">DICTADO TERMINADO</div>${starsHTML(stars)}<div class="r-big">${dq.ok}/${dq.N}<small>acertaste</small></div>
+      <div class="r-btns">${todayNextBtn()}<button class="btn big" id="rtDAgain">Otra vez</button><button class="btn ghost" data-go="home">Volver al inicio</button></div></div>`;
+    $('#rtSt').textContent = 'Terminado'; $('#rtQn').textContent = '';
+    $('#rtDAgain').onclick = () => { dq = { i:0, ok:0, N:8 }; dNext(); };
+  }
+
+  render();
+  return {
+    cleanup(){ stop(); },
+    key(e){
+      if (e.code === 'Escape' && run){ stop(); return true; }
+      if (tab === 'leer'){
+        if (e.code === 'Space'){
+          if (e.repeat) return true;
+          if (run && run.hit && inp === 'kbd'){ kbHit(e); return true; }
+          const g = $('#rtGo'); if (g) g.click(); return true;
+        }
+        if (inp === 'kbd' && run && run.hit && !e.repeat && /^(Key|Digit|Enter|Numpad)/.test(e.code)){ kbHit(e); return true; }
+      } else {
+        if (/^Digit[1-3]$/.test(e.code)){ dAnswer(+e.code.slice(-1) - 1); return true; }
+        if (e.code === 'Enter' && $('#rtDN')){ $('#rtDN').click(); return true; }
+      }
       return false;
     }
   };
