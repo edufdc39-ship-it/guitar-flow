@@ -790,7 +790,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.39</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.40</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -847,7 +847,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.39';
+const APP_V = 'v0.40';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1576,7 +1576,7 @@ VIEWS.home = () => {
       <div class="hm-chs">${soonChip('🎼 Leer partitura')}${soonChip('🚀 Avanzado')}</div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.39 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.40 · Tu progreso se guarda en este dispositivo.</p>`;
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
@@ -3938,7 +3938,7 @@ VIEWS.spx = () => {
   // El tramo final: 45 segundos en tu tempo (en vueltas enteras del ejercicio) y termina solo
   const FINAL_SEC = 45;
   function spFinal(bpm){
-    const n = quick ? spWorkUnits(U, quick) : Math.max(1, Math.round(FINAL_SEC * bpm / 60 / U));
+    const n = quick ? spWorkUnits(U, quick) : Math.max(2, Math.round(FINAL_SEC * bpm / 60 / U));   // al menos 2 vueltas enteras
     return Array.from({ length:n }, () => ({ bpm, kind:'work', beats:U }));
   }
   function subTxt(){ return fixed ? 'BPM · tempo fijo' : 'BPM' + (adj ? ' · arranque elegido' : last && (last.w || last.t) ? ' · arranque automático' : ' · arranque'); }
