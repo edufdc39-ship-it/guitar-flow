@@ -110,8 +110,9 @@ main{padding:22px 0 60px}
 
 /* Game */
 .ghead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.back{background:none;border:1px solid var(--line);border-radius:9px;padding:6px 10px;color:var(--mute);font-size:13px}
-.back:hover{color:var(--ink)}
+.back{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--ink);font-size:14px;font-weight:600;min-height:38px;cursor:pointer}
+.back:hover{border-color:var(--amber);color:var(--amber2)}
+@media (hover:none){ .back{min-height:42px;padding:9px 14px} }
 .ghead h2{font-family:var(--head);font-size:26px;margin:0;font-weight:600;flex:1}
 .ghead h2 small{display:block;font-size:11px;letter-spacing:.14em;color:var(--amber);font-family:var(--body);font-weight:600}
 .hear{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:4px 10px;min-width:96px;text-align:center}
@@ -402,7 +403,8 @@ h2.sec{margin:12px 0 8px}
 .sp-card .meta b{color:var(--amber2)}
 .sp-prog{height:5px;border-radius:5px;background:var(--panel2);margin-top:8px;overflow:hidden}
 .sp-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--ok))}
-.sp-card.lock{opacity:.55}
+.sp-card.lock{opacity:.6}
+.sp-more{display:block;margin-top:8px;background:none;border:0;padding:4px 0;color:var(--amber2);font-size:13px;cursor:pointer}.sp-more:hover{text-decoration:underline}
 .sp-star{position:absolute;top:7px;right:7px;background:none;border:0;font-size:17px;color:#4a3f33;padding:2px 5px}
 .sp-star.on{color:var(--amber)}
 .sp-del{position:absolute;bottom:8px;right:9px;background:none;border:0;color:var(--mute);font-size:12px}
@@ -429,6 +431,11 @@ h2.sec{margin:12px 0 8px}
 .sp-adj button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:20px;line-height:1;padding:0}
 .sp-adj button:hover{border-color:var(--amber)}
 .sp-adj button[hidden]{display:none}
+.sp-adj button{touch-action:manipulation;user-select:none}
+#spBpm{cursor:text;border-bottom:2px dotted transparent;min-width:2ch}#spBpm:hover{border-bottom-color:var(--line)}#spBpm.typing{color:var(--amber2);border-bottom-color:var(--amber)}
+.sp-bpmin{width:3.2ch;font-family:var(--head);font-size:44px;text-align:center;background:var(--panel2);color:var(--ink);border:1px solid var(--amber);border-radius:10px;padding:0 4px}
+.sp-fx{margin-top:6px;display:inline-flex}.sp-fx[hidden]{display:none}.sp-fx button{font-size:12px;padding:4px 8px}
+.sp-str{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 10px;font-size:13px;color:var(--mute)}
 .sp-focus .sp-tip2{display:none}
 .sp-desc{color:var(--mute);font-size:13.5px;margin:-6px 0 8px;line-height:1.4}
 .sp-health{font-size:13.5px;color:var(--amber2);background:rgba(240,168,58,.1);border:1px solid rgba(240,168,58,.35);border-radius:10px;padding:7px 12px;margin:0 0 8px}
@@ -528,6 +535,18 @@ body.sp-focus .top{display:none}
   .sp-marks.three #spMain{order:1;grid-column:1/-1}.sp-marks.three #spPause{order:2}.sp-marks.three #spStop{order:3}
   .sp-marks.three .gray{padding:8px 6px;font-size:14px}
   .sp-help{display:none}
+  /* en el celular: el tempo arriba del mástil, la curva y el medidor debajo */
+  #view:has(> .sp-low){display:flex;flex-direction:column}
+  #view:has(> .sp-low) > *{order:5}
+  #view:has(> .sp-low) > .ghead,#view:has(> .sp-low) > .sp-desc,#view:has(> .sp-low) > .sp-str,#view:has(> .sp-low) > .tnote,#view:has(> .sp-low) > .sp-health{order:0}
+  #view > .sp-low{display:contents}
+  .sp-low > .sp-bpm{order:1;margin-bottom:8px}
+  #view:has(> .sp-low) > .sp-bw{order:2;width:100%;box-sizing:border-box}
+  #view:has(> .sp-low) > .sp-legend{order:3}
+  .sp-low > .sp-ramp,.sp-low > .sp-meter{order:4;margin-top:8px}
+  #view:has(> .sp-low) > .sp-ctl{order:6}
+  #view:has(> .sp-low) > .sp-marks{order:7}
+  .sp-legend .sp-auto{display:none}
   .sp-head h2{order:5;flex-basis:100%;font-size:19px}
   .sp-head .seg,.sp-head #spFocus{margin-left:auto}
   .sp-head #spFocus{margin-left:0}
@@ -763,7 +782,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.35</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.36</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -820,7 +839,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.35';
+const APP_V = 'v0.36';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1341,7 +1360,8 @@ const gameHead = (n, title) => `<div class="ghead"><button class="back" data-go=
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.target.closest && e.target.closest('input,select,textarea')) return;
-  if (VIEW && VIEW.key && VIEW.key(e)) e.preventDefault();
+  if (VIEW && VIEW.key && VIEW.key(e)){ e.preventDefault(); return; }
+  if (e.code === 'Escape'){ const b = view.querySelector('.ghead .back'); if (b){ e.preventDefault(); b.click(); } }
 });
 const starsHTML = n => `<div class="stars">${[1,2,3].map(i => `<span class="${i <= n ? 'on' : ''}">★</span>`).join('')}</div>`;
 // "Tu práctica de hoy": al terminar un paso, el resultado ofrece seguir con el siguiente
@@ -1390,7 +1410,13 @@ function flashBtn(b, cls){ if (!b) return; b.classList.add(cls); setTimeout(() =
 const view = $('#view');
 let VIEW = null, CUR = 'home';
 const VIEWS = {};
-function go(name){
+// Cada pantalla queda en el historial: así el botón "atrás" del celular (o del navegador) vuelve a la pantalla anterior
+// en vez de cerrar la app.
+function go(name, fromHist){
+  if (!fromHist){
+    const st = { v:name, sp:SP.cur, cam:CAM.cur };
+    try { if (!history.state || !CUR) history.replaceState(st, ''); else if (history.state.v !== name || (name === 'spx' && history.state.sp !== SP.cur) || (name === 'leccion' && history.state.cam !== CAM.cur)) history.pushState(st, ''); else history.replaceState(st, ''); } catch (e){}
+  }
   if (VIEW && VIEW.cleanup) VIEW.cleanup();
   dbg('pantalla', { a:name });
   MIC.onNote = null; MIC.expect = null; MIC.onLevel = null; MIC.onPitch = null; MIC.onFlux = null; CUR = name;
@@ -1398,6 +1424,11 @@ function go(name){
   VIEW = VIEWS[name]() || {};
   window.scrollTo(0, 0);
 }
+window.addEventListener('popstate', e => {
+  const st = e.state; if (!st || !VIEWS[st.v]) return;
+  if (st.sp) SP.cur = st.sp; if (st.cam) CAM.cur = st.cam;
+  go(st.v, true);
+});
 document.addEventListener('click', e => {
   const tn = e.target.closest('#todayNext');
   if (tn){ e.preventDefault(); try { todayMark(CUR); } catch (er){} todayGoStep(+tn.dataset.i); return; }
@@ -1537,7 +1568,7 @@ VIEWS.home = () => {
       <div class="hm-chs">${soonChip('🎼 Leer partitura')}${soonChip('🚀 Avanzado')}</div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.35 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.36 · Tu progreso se guarda en este dispositivo.</p>`;
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
@@ -2768,6 +2799,37 @@ const SH = {   // formas abiertas: [cuerda, traste, dedo]
 const SH_NAME = { Am:'La menor', C:'Do', G:'Sol', Em:'Mi menor', E:'Mi' };
 let ARP_G = 0;   // cada acorde arpegiado es un grupo: el mástil muestra solo el acorde que estás tocando
 const arpS = (shape, strs) => { const g = ++ARP_G; return strs.map(str => nt(str, SH[shape][str][0], SH[shape][str][1], { grp:g, chName:SH_NAME[shape] })); };
+// Bends en la caja 1 de La menor: 3ª cuerda traste 7 (Re), 2ª y 1ª traste 8 (Sol y Do)
+const BEND_F = { 3:7, 2:8, 1:8 };
+function bendVar(def, fret, desc, notes){
+  return { strs:[3, 2, 1], def, mk:str => {
+    const f = fret(str), ns = notes(str, f), lo = Math.min(...ns.map(n => n.f)) - 1, hi = Math.max(...ns.map(n => n.f + (n.b || 0))) + 1;
+    return { desc:desc(str, f), notes:ns, win:[Math.max(0, lo), Math.max(hi, lo + 5)] };
+  } };
+}
+// Lo que se calcula de cada ejercicio a partir de sus notas (también al cambiar de cuerda)
+function spPrep(ex){
+  let k = 0;
+  ex.notes.forEach(n => {
+    n.len = n.len || 1;
+    if (n.t || n.rh) delete n.p;
+    else if (!n.p && ex.pick === 'alt') n.p = k++ % 2 ? 'u' : 'd';
+    else if (!n.p && ex.pick === 'down') n.p = 'd';
+  });
+  ex.slots = ex.notes.reduce((a, n) => a + n.len, 0);
+  { const lb = ex.slots / ex.npb; ex.unit = Number.isInteger(lb) ? lb : lb * 2; }
+  ex.hasBend = ex.notes.some(n => n.b);
+  ex.hasLeg = ex.notes.some(n => n.t === 'h' || n.t === 'p');
+  ex.marks = ['pm','vib','rh'].filter(k => ex.notes.some(n => n[k])).concat(ex.notes.some(n => n.t === 's') ? ['sl'] : []);
+  ex.phased = ex.notes.every(n => n.ph);
+  return ex;
+}
+// El ejercicio en la cuerda elegida (los que se pueden hacer en varias)
+const spStr = ex => ex.vari ? (store.get('spStr', {})[ex.id] || ex.vari.def) : null;
+function spVariant(ex){
+  if (!ex || !ex.vari) return ex;
+  return spPrep(Object.assign({}, ex, ex.vari.mk(spStr(ex)), { str:spStr(ex) }));
+}
 const SPEX = (() => {
   const diag = [];
   [6,5,4,3,2,1].forEach((s, i) => [0,1,2,3].forEach(k => diag.push(nt(s, 5 + i + k, k + 1))));
@@ -2852,23 +2914,27 @@ const SPEX = (() => {
       desc:'La caja 1 con una sola púa por cuerda: la segunda nota siempre ligada.',
       tip:'Así suenan los solos fluidos: menos púa, más ligado.',
       notes: leg4 },
-    // Bends (cada evento dura varios tiempos: púa, subí, sostené, bajá)
-    { id:'b1', fam:'bend', name:'Bend de ½ tono', r0:60, goal:80, npb:1, win:[5,9], pick:'down',
-      desc:'Dedo 3 en el traste 7 de la 3ª cuerda, con el 2 y el 1 empujando atrás. Subí hasta que suene como el traste 8.',
+    // Bends (cada evento dura varios tiempos: púa, subí, sostené, bajá). Se pueden hacer en la 3ª, 2ª o 1ª cuerda.
+    { id:'b1', fam:'bend', name:'Bend de ½ tono', r0:60, goal:80, npb:1, pick:'down',
       tip:'Empujá la cuerda hacia el techo: la fuerza sale de girar la muñeca, no del dedo solo.',
-      notes: [nt(3,7,3,{ b:1, len:4, ph:['púa','subí','sostené','bajá'], hold:2 })] },
-    { id:'b2', fam:'bend', name:'Bend de 1 tono', r0:60, goal:80, npb:1, win:[5,10], pick:'down',
-      desc:'Dedo 3 en el traste 7 de la 3ª cuerda, con el 2 y el 1 empujando atrás. Subí hasta que suene como el traste 9.',
+      vari:bendVar(3, s => BEND_F[s], (s, f) => `Dedo 3 en el traste ${f} de la ${s}ª cuerda, con el 2 y el 1 empujando atrás. Subí hasta que suene como el traste ${f + 1}.`,
+        (s, f) => [nt(s, f, 3, { b:1, len:4, ph:['púa','subí','sostené','bajá'], hold:2 })]) },
+    { id:'b2', fam:'bend', name:'Bend de 1 tono', r0:60, goal:80, npb:1, pick:'down',
       tip:'Si no llegás, apoyá el pulgar arriba del mástil: hace de palanca.',
-      notes: [nt(3,7,3,{ b:2, len:4, ph:['púa','subí','sostené','bajá'], hold:2 })] },
-    { id:'b3', fam:'bend', name:'Bend, soltá y bajá', r0:60, goal:80, npb:1, win:[4,11], pick:'down',
-      desc:'Bend de 1 tono en el traste 8 de la 2ª cuerda, lo soltás y tirás hacia el traste 5.',
+      vari:bendVar(3, s => BEND_F[s], (s, f) => `Dedo 3 en el traste ${f} de la ${s}ª cuerda, con el 2 y el 1 empujando atrás. Subí hasta que suene como el traste ${f + 2}.`,
+        (s, f) => [nt(s, f, 3, { b:2, len:4, ph:['púa','subí','sostené','bajá'], hold:2 })]) },
+    { id:'b3', fam:'bend', name:'Bend, soltá y bajá', r0:60, goal:80, npb:1, pick:'down',
       tip:'Al soltar no lo apagues: que se oiga cómo vuelve.',
-      notes: [nt(2,8,3,{ b:2, len:3, ph:['púa','subí','bajá'], hold:1, judge:'max' }), nt(2,5,1,{ t:'p', len:1, ph:['tirá al 5'] })] },
-    { id:'b4', fam:'bend', name:'Pre-bend', r0:55, goal:75, npb:1, win:[5,10], pick:'down',
-      desc:'Subí la cuerda antes de tocarla, tocá y dejala bajar. Suena como una nota que llora.',
+      vari:bendVar(2, s => BEND_F[s], (s, f) => `Bend de 1 tono en el traste ${f} de la ${s}ª cuerda, lo soltás y tirás hacia el traste 5.`,
+        (s, f) => [nt(s, f, 3, { b:2, len:3, ph:['púa','subí','bajá'], hold:1, judge:'max' }), nt(s, 5, 1, { t:'p', len:1, ph:['tirá al 5'] })]) },
+    { id:'b4', fam:'bend', name:'Pre-bend', r0:55, goal:75, npb:1, pick:'down',
       tip:'El pre-bend se hace sin oír: el medidor te dice si la mano se acordó bien.',
-      notes: [nt(3,7,3,{ b:2, pre:true, len:4, ph:['subí sin tocar','púa','bajá','—'], hold:1 })] },
+      vari:bendVar(3, s => BEND_F[s], (s, f) => `Subí la cuerda antes de tocarla (1 tono, traste ${f} de la ${s}ª cuerda), tocá y dejala bajar. Suena como una nota que llora.`,
+        (s, f) => [nt(s, f, 3, { b:2, pre:true, len:4, ph:['subí sin tocar','púa','bajá','—'], hold:1 })]) },
+    { id:'b5', fam:'bend', name:'Bend de 1½ tono', r0:50, goal:70, npb:1, pick:'down',
+      tip:'Es el bend grande de los solos: usá los 3 dedos juntos y girá bien la muñeca. Cerca de la cejuela cuesta más.',
+      vari:bendVar(2, () => 5, (s, f) => `Dedo 3 en el traste ${f} de la ${s}ª cuerda, con el 2 y el 1 empujando. Subí hasta que suene como el traste ${f + 3}: es el bend más largo.`,
+        (s, f) => [nt(s, f, 3, { b:3, len:4, ph:['púa','subí','sostené','bajá'], hold:2 })]) },
     // Sweep
     { id:'w1', fam:'sweep', name:'La menor en 3 cuerdas', r0:50, goal:80, npb:4, win:[7,12], sweep:[3,1],
       desc:'Dejá caer la púa por las 3 cuerdas en un solo movimiento, y apagá cada nota al pasar a la siguiente.',
@@ -2936,10 +3002,10 @@ const SPEX = (() => {
       desc:'Tocá la nota y movela suavemente hacia arriba y abajo, dos veces por cada click. Primero en la 3ª cuerda y después en la 2ª.',
       tip:'El vibrato sale de girar la muñeca, igual que el bend, pero mucho más chico.',
       notes: [nt(3,7,3,{ vib:true, len:4 }), nt(2,8,3,{ vib:true, len:4 })] },
-    { id:'v4', fam:'slv', name:'Bend + vibrato', r0:55, goal:80, npb:1, win:[5,10], pick:'down',
-      desc:'Bend de 1 tono en el traste 7 de la 3ª cuerda y, arriba, un vibrato chiquito sin perder la nota. Después bajás.',
+    { id:'v4', fam:'slv', name:'Bend + vibrato', r0:55, goal:80, npb:1, pick:'down',
       tip:'Primero que el bend llegue justo: el vibrato se hace alrededor de esa nota, no por debajo.',
-      notes: [nt(3,7,3,{ b:2, vib:true, len:4, ph:['púa','subí','vibrá arriba','bajá'], hold:2 })] },
+      vari:bendVar(3, s => BEND_F[s], (s, f) => `Bend de 1 tono en el traste ${f} de la ${s}ª cuerda y, arriba, un vibrato chiquito sin perder la nota. Después bajás.`,
+        (s, f) => [nt(s, f, 3, { b:2, vib:true, len:4, ph:['púa','subí','vibrá arriba','bajá'], hold:2 })]) },
     // Técnicas avanzadas
     { id:'t1', fam:'adv', name:'Tapping básico', r0:60, goal:110, npb:3, win:[4,13],
       desc:'Con un dedo de la mano derecha golpeás el traste 12 de la 2ª cuerda (T), tirás hacia el 5 y martillás el 8. Sin púa.',
@@ -2980,20 +3046,10 @@ const SPEX = (() => {
   const lv = {};
   L.forEach(ex => {
     ex.lvl = lv[ex.fam] = (lv[ex.fam] || 0) + 1;
-    let k = 0;
-    ex.notes.forEach(n => {
-      n.len = n.len || 1;
-      if (n.t || n.rh) delete n.p;
-      else if (!n.p && ex.pick === 'alt') n.p = k++ % 2 ? 'u' : 'd';
-      else if (!n.p && ex.pick === 'down') n.p = 'd';
-    });
-    ex.slots = ex.notes.reduce((a, n) => a + n.len, 0);
-    { const lb = ex.slots / ex.npb; ex.unit = Number.isInteger(lb) ? lb : lb * 2; }
-    ex.hasBend = ex.notes.some(n => n.b);
-    ex.hasLeg = ex.notes.some(n => n.t === 'h' || n.t === 'p');
-    ex.marks = ['pm','vib','rh'].filter(k => ex.notes.some(n => n[k])).concat(ex.notes.some(n => n.t === 's') ? ['sl'] : []);
-    ex.phased = ex.notes.every(n => n.ph);
+    if (ex.vari) Object.assign(ex, ex.vari.mk(ex.vari.def));
+    spPrep(ex);
   });
+  L.forEach(ex => ex.nLv = lv[ex.fam]);
   return L;
 })();
 const SP_SONGS0 = [
@@ -3071,13 +3127,14 @@ function spQuickPick(){
 }
 
 /* ---------- Curva: plan de compases ---------- */
-// Compás de ejemplo (lo toca la app) + compás de cuenta. Después sube +4 BPM cada 4 compases desde el 70%
-// hasta tu récord y sigue por arriba de a +4 cada 2 compases hasta +10%: cada tramo de arriba que tocás
-// entero es récord nuevo. Al final, 2 ráfagas cortas (+15%) y se asienta en el tempo de trabajo (88%).
-function spPlan(R, quick, demo, L){
+// Compás de ejemplo (lo toca la app) + compás de cuenta. Después sube +4 BPM cada 4 compases desde el arranque
+// hasta tu récord, y sigue subiendo (de a +4 cada 2 compases) hasta que apretás Espacio: cada tramo que tocás
+// entero es récord nuevo. Con Espacio baja de a poco; con Espacio otra vez se queda en ese tempo hasta que termines.
+// Sin ráfagas ni pausas obligadas. (La sesión rápida sí tiene un final: ~3 minutos por ejercicio.)
+function spPlan(R, quick, demo, L, st0){
   L = L || 4;   // tiempos que dura una vuelta del ejercicio
-  const bars = [], add = (bpm, n, kind, beats) => { for (let i = 0; i < n; i++) bars.push({ bpm:Math.max(30, Math.min(300, Math.round(bpm))), kind, beats:beats || L }); };
-  const start = Math.round(R * 0.7);
+  const bars = [], add = (bpm, n, kind, beats) => { for (let i = 0; i < n; i++) bars.push({ bpm:Math.max(25, Math.min(300, Math.round(bpm))), kind, beats:beats || L }); };
+  const start = st0 || Math.round(R * 0.7);
   let step = 4; if ((R - start) / step > 8) step = Math.ceil((R - start) / 8);
   // vueltas por escalón: 2 (o más si la vuelta es muy corta, para que cada escalón dure ~4 compases)
   const reps = L >= 12 ? 1 : Math.max(2, Math.round(16 / L)), per = quick ? Math.max(1, Math.ceil(reps / 2)) : reps;
@@ -3085,14 +3142,21 @@ function spPlan(R, quick, demo, L){
   add(start, 1, 'count', 4);   // tu turno
   for (let b = start; b < R; b += step) add(b, per, 'climb');
   add(R, per, 'climb');
-  for (let b = R + 4; b <= Math.round(R * 1.1); b += 4) add(b, Math.max(1, Math.ceil(per / 2)), 'climb');
-  const W = Math.round(R * 0.88), bu = Math.max(1, Math.round(4 / L));
-  for (let k = 0; k < 2; k++){ add(R * 1.15, bu, 'burst'); add(W, 1, 'rest', 4); }
-  add(W, spWorkUnits(L, quick), 'work');
-  if (quick){   // que cada ejercicio de la sesión rápida dure unos 3 minutos
+  for (let b = R + 4; b <= Math.round(R * (quick ? 1.1 : 1.3)); b += 4) add(b, Math.max(1, Math.ceil(per / 2)), 'climb');
+  const W = Math.round(R * 0.88);
+  if (quick){
+    add(W, spWorkUnits(L, quick), 'work');   // que cada ejercicio de la sesión rápida dure unos 3 minutos
     const dur = () => bars.reduce((a, b) => a + b.beats * 60 / b.bpm, 0);
     let n = 0; while (dur() < 170 && n++ < 40) add(W, 1, 'work');
   }
+  return bars;
+}
+// Tempo fijo: ejemplo, cuenta y después siempre al mismo tempo hasta que termines (unos 20 minutos como máximo)
+function spPlanFixed(bpm, demo, L){
+  const bars = [], add = (n, kind, beats) => { for (let i = 0; i < n; i++) bars.push({ bpm, kind, beats:beats || L }); };
+  if (demo){ add(1, 'cue', 4); add(Math.max(1, Math.round(4 / L)), 'demo'); }
+  add(1, 'count', 4);
+  add(Math.max(8, Math.ceil(20 * bpm / L)), 'fix');
   return bars;
 }
 const spWorkUnits = (L, quick) => Math.max(1, Math.round((quick ? 24 : 32) / (L || 4)));
@@ -3430,13 +3494,14 @@ VIEWS.speed = () => {
     const r = R[ex.id] && R[ex.id].rec, Lv = lv[ex.fam] || 0, lock = !ex.song && ex.lvl - 1 > Lv;
     const prev = lock ? SPEX.find(e => e.fam === ex.fam && e.lvl === ex.lvl - 1) : null;
     const pct = r ? Math.min(100, Math.round(r / ex.goal * 100)) : 0;
-    const right = ex.song ? `${pct}% del original` : lock ? `🔒 se abre con ${prev.goal} en el nivel ${prev.lvl}` : `Meta <b>${ex.goal}</b>`;
+    const right = ex.song ? `${pct}% del original` : lock ? `Mejor después del nivel ${prev.lvl}` : `Meta <b>${ex.goal}</b>`;
     return `<div class="sp-card ${lock ? 'lock' : ''}" data-ex="${ex.id}" role="button" tabindex="0">
       <button class="sp-star ${fav.includes(ex.id) ? 'on' : ''}" data-fav="${ex.id}" title="Favorito">★</button>
       <div class="num">${ex.song ? 'MIS TEMAS · ' + esc(ex.part || 'tema') : SPF[ex.fam].toUpperCase() + ' · NIVEL ' + ex.lvl}</div>
       <h3>${esc(ex.name)}</h3>
       <div class="meta"><span>${r ? `Récord <b>${r}</b>` : 'Sin récord todavía'}</span><span>${right}</span></div>
       <div class="sp-prog"><i style="width:${pct}%"></i></div>
+      ${chip === 'tu' && !ex.song ? `<button class="sp-more" data-fam="${ex.fam}">Ver los ${ex.nLv} niveles de ${SPF[ex.fam]} →</button>` : ''}
       ${ex.custom ? `<button class="sp-del" data-del="${ex.id}" title="Quitar">✕ quitar</button>` : ''}
     </div>`;
   }
@@ -3485,7 +3550,8 @@ VIEWS.speed = () => {
     };
     $('#spQuick').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
     $$('.sp-card', view).forEach(c => c.addEventListener('click', e => {
-      const f = e.target.closest('[data-fav]'), d = e.target.closest('[data-del]');
+      const f = e.target.closest('[data-fav]'), d = e.target.closest('[data-del]'), mf = e.target.closest('[data-fam]');
+      if (mf){ e.stopPropagation(); chip = mf.dataset.fam; store.set('spChip', chip); render(); window.scrollTo(0, 0); return; }
       if (f){ e.stopPropagation(); let fv = store.get('spFav', []); fv = fv.includes(f.dataset.fav) ? fv.filter(x => x !== f.dataset.fav) : fv.concat(f.dataset.fav); store.set('spFav', fv); render(); return; }
       if (d){ e.stopPropagation(); store.set('spSongs', spSongs().filter(s => 'song:' + s.id !== d.dataset.del)); render(); return; }
       if (c.id === 'spAdd'){ adding = true; render(); setTimeout(() => { const i = $('#fName'); if (i) i.focus(); }, 30); return; }
@@ -3513,14 +3579,18 @@ function spChLinks(ex){
   return ns.length ? ` <span class="sp-chl">Acordes: ${ns.map(n => chLink(...SH_KEY[n])).join(' · ')}</span>` : '';
 }
 VIEWS.spx = () => {
-  const ex = spGet(SP.cur);
+  const ex = spVariant(spGet(SP.cur));
   if (!ex){ setTimeout(() => go('speed')); return {}; }
   const quick = SP.quick;
   let rec = (spRecs()[ex.id] || {}).rec || null;
   const oldRec = rec, R0base = rec ? Math.max(rec, Math.round(ex.r0 * 0.75)) : ex.r0;
   // Arranque a mano (− / +): corre toda la curva. Se borra solo cuando guardás un récord nuevo.
   let adj = (store.get('spAdj', {})[ex.id]) || 0;
-  let R0 = Math.max(25, R0base + Math.round(adj / 0.7));
+  const startOf = () => Math.max(25, Math.min(300, Math.round(R0base * 0.7) + adj));
+  let R0 = Math.max(25, Math.round(startOf() / 0.7));
+  // Tempo fijo (sin curva): el tempo que elijas, todo el rato. Se cambia con − / + o escribiéndolo, también mientras tocás.
+  let fixed = !ex.song && !quick && store.get('spFixMode', false);
+  let fixBpm = store.get('spFixBpm', {})[ex.id] || startOf();
   let mode = ex.song ? 'song' : store.get('spView', 'board');
   let groove = store.get('spGroove', {})[ex.id] || ex.groove || 'click';
   let guide = store.get('spGuide', 'demo'), phones = store.get('spPhones', false);
@@ -3528,14 +3598,15 @@ VIEWS.spx = () => {
   const micOk = () => MIC.on && !(guide === 'all' && !phones && !ex.song);
   let auto = store.get('spAuto2', true);   // automático: si dejás de tocar, la app entiende que se ensució
   const U = ex.song ? 4 : ex.unit;   // una vuelta del ejercicio, en tiempos
-  let bars = spPlan(R0, !!quick, !ex.song && guide !== 'none', U);
+  const plan = () => fixed ? spPlanFixed(fixBpm, guide !== 'none', U) : spPlan(R0, !!quick, !ex.song && guide !== 'none', U, startOf());
+  let bars = plan();
   const st = { running:false, paused:false, autoP:false, done:false, curBar:0, curBeat:0, curEv:-1, curSlot:0,
                bi:0, beat:0, tNext:0, evI:0, slotIn:0, q:[], timer:0, raf:0, limp:0, suc:0, newRec:false,
                playSec:0, lastFrame:0, bleed:0, lastSound:0, loud:0, lastBeat:null, bendRes:[], bendBuf:[], healthT:0, unlocked:null,
                segClean:true, segStart:0, bOk:0, bBad:0, techo:null, top:0, trabajo:null };
   let board = null, ramp = null;
-  const famTxt = ex.song ? 'MIS TEMAS' : `${SPF[ex.fam].toUpperCase()} · NIVEL ${ex.lvl} DE 4`;
-  const kindTxt = { cue:'escuchá el pulso: ahora viene el ejemplo', demo:'🔊 escuchá: así se toca', count:'te toca a vos',  climb:'subiendo', down:'bajando: Espacio cuando salga limpio', burst:'⚡ ráfaga: soltate', rest:'respirá', work:'tempo de trabajo' };
+  const famTxt = ex.song ? 'MIS TEMAS' : `${SPF[ex.fam].toUpperCase()} · NIVEL ${ex.lvl} DE ${ex.nLv}`;
+  const kindTxt = { fix:'tempo fijo', cue:'escuchá el pulso: ahora viene el ejemplo', demo:'🔊 escuchá: así se toca', count:'te toca a vos',  climb:'subiendo', down:'bajando: Espacio cuando salga limpio', burst:'⚡ ráfaga: soltate', rest:'respirá', work:'tempo de trabajo' };
 
   view.innerHTML = `<div class="ghead sp-head"><button class="back" data-go="speed">← Velocidad</button>
     <h2><small>${famTxt}</small>${esc(ex.name)}</h2>
@@ -3544,6 +3615,7 @@ VIEWS.spx = () => {
     <button class="back" id="spFocus" title="Modo foco">⛶<span class="sp-ft"> Foco</span> <span class="kh">F</span></button>
     <span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>
   <p class="sp-desc">${esc(ex.desc)}${ex.song ? '' : ` <span class="sp-tip2">💡 ${esc(ex.tip)}</span>`}${spChLinks(ex)}</p>
+  ${ex.vari ? `<div class="sp-str">En qué cuerda: ${chips('str', ex.vari.strs.map(n => [String(n), n + 'ª']), String(ex.str))}<small>Probalo en las tres: cada cuerda se siente distinta.</small></div>` : ''}
   ${ex.song || spShapesOk() ? '' : `<div class="tnote">Ojo: los ejercicios están escritos para afinación estándar (también sirven Drop D y las afinaciones bajadas). Con ${TUNINGS[S.tuning].label} las formas no coinciden.</div>`}
   <div class="sp-health" id="spHealth" hidden>🤲 Aflojá la mano: soltá los hombros y sacudí los dedos unos segundos.</div>
   ${ex.song ? `<div class="panel sp-song"><div class="n">${esc(ex.name)}</div><div class="p">${esc(ex.part || 'Tema')} · original ≈ ${ex.orig} BPM</div>
@@ -3551,14 +3623,15 @@ VIEWS.spx = () => {
    : `<div class="boardwrap sp-bw" id="spBW"><div class="sp-gd" id="spGd" hidden>🎸 la guía está sonando</div><div class="sp-pmb" id="spPmB" hidden>✋ palm mute</div><div class="sp-ph" id="spPh"></div><div id="spB"></div></div>
   <div class="sp-legend"><span><i style="background:var(--ok)"></i>ya tocadas</span><span><i style="background:var(--amber)"></i>la de ahora</span><span><i style="background:var(--ink)"></i>las que siguen</span><span>número = dedo · ↓↑ = púa${ex.hasLeg ? ' · h = martillo, p = tirón' : ''}${ex.marks.includes('sl') ? ' · → = slide' : ''}${ex.marks.includes('vib') ? ' · 〜 = vibrato' : ''}${ex.marks.includes('pm') ? ' · ✋ = palm mute' : ''}${ex.marks.includes('rh') ? ' · T = tapping, m = dedo medio' : ''}</span><span class="sp-auto">Espacio: subiendo = bajar · bajando = acá me quedo</span></div>`}
   <div class="sp-low has-meter ${ex.hasBend ? 'bend' : ''}">
-    <div class="sp-bpm"><div><div class="sp-adj"><button id="spDn" title="Arrancar más lento (↓)">−</button><b id="spBpm">${bars[0].bpm}</b><button id="spUp" title="Arrancar más rápido (↑)">+</button></div><span id="spSub">BPM${adj ? ' · ajustado' : ''}</span></div><div><div class="sp-kind" id="spKind">${rec ? 'Tu récord: ' + rec : ex.song ? 'Primera vez' : 'Primero suena un ejemplo'}</div><div class="sp-beats" id="spBeats"></div></div></div>
+    <div class="sp-bpm"><div><div class="sp-adj"><button id="spDn" title="Más lento (↓)">−</button><b id="spBpm" role="button" tabindex="0" title="Tocá para escribir el tempo (o escribí el número con el teclado)">${bars[0].bpm}</b><button id="spUp" title="Más rápido (↑)">+</button></div><span id="spSub">${subTxt()}</span>
+      ${ex.song || quick ? '' : `<div class="seg sp-fx" id="spFx"><button data-v="0" class="${fixed ? '' : 'on'}" title="Arranca en este tempo y sube sola">↗ Sube sola</button><button data-v="1" class="${fixed ? 'on' : ''}" title="Siempre al mismo tempo">═ Fijo</button></div>`}</div><div><div class="sp-kind" id="spKind">${rec ? 'Tu récord: ' + rec : ex.song ? 'Primera vez' : 'Primero suena un ejemplo'}</div><div class="sp-beats" id="spBeats"></div></div></div>
     <div class="sp-ramp" id="spRamp"></div>
     ${ex.hasBend ? `<div class="sp-meter" id="spMeter"></div>` : ''}
     <div class="sp-meter sp-help" id="spHelp" ${ex.hasBend ? 'hidden' : ''}>
       <div class="t">CÓMO FUNCIONA LA CURVA</div>
       <p><i class="g">1</i>Sube sola de a poco: vos solo tocá.</p>
       <p><i class="r">2</i>Cuando ya suena sucio, apretá <b>Espacio</b> (o dejá de tocar).</p>
-      <p><i class="g">3</i>Baja de a poco. Cuando cueste pero salga limpio, <b class="g">Espacio</b> de nuevo: <span>se queda ahí hasta el final.</span></p>
+      <p><i class="g">3</i>Baja de a poco. Cuando estés cómodo, <b class="g">Espacio</b> de nuevo: <span>se queda ahí hasta que termines (Esc).</span></p>
     </div>
   </div>
   <div class="sp-ctl" id="spCtl"></div>
@@ -3603,7 +3676,7 @@ VIEWS.spx = () => {
   function ctl(){
     const run = st.running;
     $('#spCtl').innerHTML = `
-      ${ex.song ? '' : `<span class="sp-opt sp-gl">Ejemplo ${chips('gd', [['demo','Al empezar'],['all','Siempre'],['none','No']], guide)}</span>`}
+      ${ex.song ? '' : `<span class="sp-opt sp-gl" title="Con el ejemplo sonando todo el tiempo, tocás encima y escuchás si coincide">Ejemplo ${chips('gd', [['demo','Al empezar'],['all','Sonando siempre'],['none','Sin ejemplo']], guide)}</span>`}
       ${guide === 'all' && !ex.song ? `<label class="check sp-opt" title="Sin auriculares, el micrófono se pausa mientras suena la guía (si no, escucharía a la app)"><input type="checkbox" id="spPhones" ${phones ? 'checked' : ''}> 🎧 Auriculares${MIC.on && !phones ? ' <small>(🎤 en pausa)</small>' : ''}</label>` : ''}
       <span class="sp-opt">${chips('grv', SP_GROOVES, groove)}</span>
       <label class="check sp-opt" title="Necesita el micrófono"><input type="checkbox" id="spAuto" ${auto ? 'checked' : ''}> Automático 🎤${auto && !MIC.on ? ' <b style="color:var(--amber2)">(prendé el micrófono)</b>' : ''}</label>
@@ -3613,7 +3686,7 @@ VIEWS.spx = () => {
     bindChips($('#spCtl'), (k, v) => {
       if (k === 'gd'){
         guide = v; store.set('spGuide', v);
-        if (!st.running){ bars = spPlan(R0, !!quick, !ex.song && guide !== 'none', U); drawRamp(); $('#spBpm').textContent = bars[0].bpm; }
+        if (!st.running){ bars = plan(); drawRamp(); $('#spBpm').textContent = bars[0].bpm; }
         ctl(); guideBadge(); return;
       }
       groove = v; const G = store.get('spGroove', {}); G[ex.id] = v; store.set('spGroove', G);
@@ -3631,7 +3704,7 @@ VIEWS.spx = () => {
     const k = st.running && bars[st.curBar] ? bars[st.curBar].kind : '';
     const main = {
       climb:['bad', '✗ Ya se ensucia: bajar'], down:st.locked ? ['idle', `Te quedás en ${st.locked}`] : ['ok', '✓ Acá me quedo'],
-      work:['idle', 'Tempo de trabajo'], burst:['idle', '⚡ Ráfaga: soltate'], rest:['idle', 'Respirá'],
+      work:['idle', 'Tempo de trabajo'], fix:['idle', 'Tempo fijo: − / + lo cambia'], burst:['idle', '⚡ Ráfaga: soltate'], rest:['idle', 'Respirá'],
       cue:['idle', 'Ahora viene el ejemplo…'], demo:['idle', '🔊 Escuchá el ejemplo'], count:['idle', 'Te toca: preparate…']
     }[k] || ['idle', '…'];
     $('#spMarks').className = 'sp-marks' + (st.running && !st.paused ? ' three' : '');
@@ -3683,10 +3756,22 @@ VIEWS.spx = () => {
   }
 
   // ---------- motor: metrónomo con curva ----------
-  const playing = k => k === 'climb' || k === 'burst' || k === 'work' || k === 'down';
+  // Sigue mientras toques: subiendo hasta que digas basta, o en tu tempo hasta que termines
+  function extend(){
+    const l = bars[bars.length - 1]; if (!l) return;
+    const per = Math.max(1, Math.ceil((U >= 12 ? 1 : Math.max(2, Math.round(16 / U))) / 2));
+    if (l.kind === 'climb' && l.bpm < 300) for (let i = 0; i < per; i++) bars.push({ bpm:Math.min(300, l.bpm + 4), kind:'climb', beats:U });
+    else if (l.kind === 'work' || l.kind === 'down' || l.kind === 'fix' || l.kind === 'climb'){
+      const k = l.kind === 'climb' ? 'work' : l.kind === 'down' ? 'work' : l.kind;
+      for (let i = 0; i < 4; i++) bars.push({ bpm:l.bpm, kind:k, beats:U });
+    } else return;
+    drawRamp();
+  }
+  const playing = k => k === 'climb' || k === 'burst' || k === 'work' || k === 'down' || k === 'fix';
   function sched(){
     const c = ac();
     while (st.tNext < c.currentTime + 0.12){
+      if (!quick && !ex.song && st.bi >= bars.length - 1) extend();
       const bar = bars[st.bi];
       if (!bar){ st.q.push({ t:st.tNext, type:'end' }); clearInterval(st.timer); st.timer = 0; return; }
       const spb = 60 / bar.bpm, t = st.tNext;
@@ -3721,9 +3806,9 @@ VIEWS.spx = () => {
         if (it.bar !== st.curBar) newBar(prevBar, bars[it.bar]);
         if (spCount(it.kind) && it.beat === 0 && st.curEv !== -1){ st.curEv = -1; updBoard(); }
         st.curBar = it.bar; st.curBeat = it.beat; st.lastBeat = it;
-        $('#spBpm').textContent = it.bpm;
+        if (!typed) $('#spBpm').textContent = it.bpm;
         const tr = tramos(it.bar);
-        $('#spSub').textContent = spCount(it.kind) ? `BPM · ${4 - it.beat}…` : it.kind === 'demo' ? 'BPM · ejemplo' : `BPM · tramo ${tr[0]}/${tr[1]}`;
+        $('#spSub').textContent = spCount(it.kind) ? `BPM · ${4 - it.beat}…` : it.kind === 'demo' ? 'BPM · ejemplo' : it.kind === 'fix' ? 'BPM · tempo fijo' : `BPM · tramo ${tr[0]}/${tr[1]}`;
         $('#spKind').textContent = st.locked && it.kind === 'down' ? `te quedás en ${st.locked}` : kindTxt[it.kind];
         if (ex.song) $('#spPct').textContent = Math.round(it.bpm / ex.orig * 100) + '%';
         if ($('#spBW')) $('#spBW').classList.toggle('rest', it.kind === 'rest' || spCount(it.kind));
@@ -3796,16 +3881,60 @@ VIEWS.spx = () => {
     if (bar.kind === 'work'){ toast('−4 BPM'); return bars.slice(from).map(b => ({ bpm:Math.max(30, b.bpm - 4), kind:b.kind, beats:b.beats })); }
     return bars.slice(from);
   }
-  function setAdj(d){
-    if (st.running) return;
-    const n = Math.max(25, Math.round(R0base * 0.7) + adj + d);
-    adj = n - Math.round(R0base * 0.7);
-    const A = store.get('spAdj', {}); if (adj) A[ex.id] = adj; else delete A[ex.id]; store.set('spAdj', A);
-    R0 = Math.max(25, R0base + Math.round(adj / 0.7));
-    bars = spPlan(R0, !!quick, !ex.song && guide !== 'none', U);
-    $('#spBpm').textContent = bars[0].bpm; $('#spSub').textContent = 'BPM' + (adj ? ' · ajustado' : '');
+  function subTxt(){ return fixed ? 'BPM · tempo fijo' : 'BPM' + (adj ? ' · arranque elegido' : ' · arranque'); }
+  // Elegir el tempo: con − / + (mantené apretado para ir más rápido), escribiéndolo, o con las flechas
+  function setBpm(n){
+    n = Math.max(25, Math.min(300, Math.round(n)));
+    if (fixed){
+      fixBpm = n; const F = store.get('spFixBpm', {}); F[ex.id] = n; store.set('spFixBpm', F);
+      if (st.running){ for (let i = st.bi; i < bars.length; i++) bars[i].bpm = n; if (bars[st.curBar]) bars[st.curBar].bpm = n; }
+      else bars = plan();
+    } else {
+      if (st.running) return;
+      adj = n - Math.round(R0base * 0.7);
+      const A = store.get('spAdj', {}); if (adj) A[ex.id] = adj; else delete A[ex.id]; store.set('spAdj', A);
+      R0 = Math.max(25, Math.round(startOf() / 0.7));
+      bars = plan();
+    }
+    $('#spBpm').textContent = fixed ? fixBpm : st.running ? $('#spBpm').textContent : bars[0].bpm;
+    if (!st.running) $('#spBpm').textContent = bars[0].bpm;
+    $('#spSub').textContent = subTxt();
     if (ex.song) $('#spPct').textContent = Math.round(bars[0].bpm / ex.orig * 100) + '%';
     drawRamp();
+  }
+  const curBpm = () => fixed ? fixBpm : bars[0].bpm;
+  const canSet = () => fixed || !st.running;
+  function setAdj(d){ if (canSet()) setBpm(curBpm() + d); }
+  // escribir el número (con el teclado de la compu, o tocando el número en el celular)
+  let typed = '', typedT = 0;
+  function typeDigit(dg){
+    if (!canSet()) return false;
+    typed = (typed + dg).slice(-3); clearTimeout(typedT);
+    $('#spBpm').textContent = typed; $('#spBpm').classList.add('typing');
+    typedT = setTimeout(applyTyped, 1500);
+    return true;
+  }
+  function applyTyped(){
+    clearTimeout(typedT); const n = +typed; typed = ''; const el = $('#spBpm'); if (!el) return;
+    el.classList.remove('typing');
+    if (n >= 25 && n <= 300) setBpm(n); else { el.textContent = fixed || !st.running ? curBpm() : el.textContent; if (n) toast('El tempo va de 25 a 300'); }
+  }
+  function askBpm(){
+    if (!canSet()) return;
+    const el = $('#spBpm'), inp = document.createElement('input');
+    inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = 25; inp.max = 300; inp.value = curBpm(); inp.className = 'sp-bpmin';
+    el.replaceWith(inp); inp.focus(); inp.select();
+    let done = false;
+    const ok = () => { if (done) return; done = true; const n = +inp.value; inp.replaceWith(el); if (n >= 25 && n <= 300) setBpm(n); else toast('El tempo va de 25 a 300'); };
+    inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') ok(); if (e.key === 'Escape'){ done = true; inp.replaceWith(el); } };
+    inp.onblur = ok;
+  }
+  function holdBtn(btn, d){
+    let t1 = 0, t2 = 0;
+    const stop = () => { clearTimeout(t1); clearInterval(t2); };
+    btn.onpointerdown = e => { e.preventDefault(); setAdj(d); t1 = setTimeout(() => { t2 = setInterval(() => setAdj(d), 70); }, 400); };
+    btn.onpointerup = btn.onpointerleave = btn.onpointercancel = stop;
+    btn.onclick = e => e.preventDefault();
   }
   let lis = null;
   function listen(){
@@ -3818,7 +3947,8 @@ VIEWS.spx = () => {
   function start(){
     const c = ac();
     if (lis){ lis.stop(); clearTimeout(lis.t); lis = null; }
-    $$('.sp-adj button').forEach(b => b.hidden = true);
+    if (!fixed) $$('.sp-adj button').forEach(b => b.hidden = true);
+    if ($('#spFx')) $('#spFx').hidden = true;
     st.running = true; st.paused = false; st.bi = 0; st.beat = 0; st.evI = 0; st.slotIn = 0; st.q = [];
     st.tNext = c.currentTime + 0.15; st.lastFrame = 0;
     st.timer = setInterval(sched, 25); sched();
@@ -3853,6 +3983,7 @@ VIEWS.spx = () => {
     const bar = bars[st.curBar]; if (!bar || spSilent(bar.kind)) return;
     flashBtn($('#spMain'), 'flash');
     if (bar.kind === 'climb') return dirty();
+    if (bar.kind === 'fix'){ toast('Tempo fijo: cambialo con − y +'); return; }
     if (bar.kind === 'down'){
       if (st.locked) return;
       const nr = setRecord(bar.bpm);
@@ -3872,6 +4003,7 @@ VIEWS.spx = () => {
     if (bar.kind === 'climb' && st.techo == null) st.techo = bar.bpm;
     st.suc++; st.segClean = false;
     if (bar.kind === 'burst' || bar.kind === 'rest'){ toast('Normal: la ráfaga es para estirarte'); return; }
+    if (bar.kind === 'fix'){ toast('Bajá el tempo con −'); return; }
     if (bar.kind === 'down') return;   // ya está bajando
     const from = Math.max(st.curBar + 1, st.beat > 0 ? st.bi + 1 : st.bi);   // lo que todavía no sonó
     bars = bars.slice(0, from).concat(lowerTail(bar, from));
@@ -3880,7 +4012,7 @@ VIEWS.spx = () => {
   function checkUnlock(){
     if (ex.song) return;
     const lv = store.get('spLvl', {}), L = lv[ex.fam] || 0;
-    if (ex.lvl - 1 === L && rec >= ex.goal && ex.lvl < 4){
+    if (ex.lvl - 1 === L && rec >= ex.goal && ex.lvl < ex.nLv){
       lv[ex.fam] = ex.lvl; store.set('spLvl', lv);
       st.unlocked = SPEX.find(e => e.fam === ex.fam && e.lvl === ex.lvl + 1);
       setTimeout(() => toast(`🔓 Nivel ${ex.lvl + 1} de ${SPF[ex.fam]}`), 1300);
@@ -3923,8 +4055,9 @@ VIEWS.spx = () => {
     if (last) tips.push('🎉 <b>Terminaste la sesión rápida.</b> Mezclar ejercicios rinde más a largo plazo, aunque se sienta más difícil.');
     view.innerHTML = `<div class="ghead"><button class="back" data-go="speed">← Velocidad</button><h2><small>${famTxt}</small>${esc(ex.name)}</h2></div>` + resultHTML({
       title: st.newRec ? '¡NUEVO RÉCORD!' : 'BIEN AHÍ',
-      big: rec ? rec : '—', bigSub: ex.song ? `BPM récord · ${rec ? Math.round(rec / ex.orig * 100) : 0}% del original` : 'BPM récord limpio',
-      rows: [['Récord antes', oldRec || '—'], ['Techo de hoy', st.techo || st.top || '—'], ['XP', st.playSec > 20 ? '+' + xp : '—']],
+      big: fixed ? fixBpm : rec ? rec : '—', bigSub: fixed ? 'BPM · tempo fijo' : ex.song ? `BPM récord · ${rec ? Math.round(rec / ex.orig * 100) : 0}% del original` : 'BPM récord limpio',
+      rows: fixed ? [['Tocaste', `${Math.floor(st.playSec / 60)}:${String(Math.round(st.playSec % 60)).padStart(2, '0')}`], ['Tu récord', rec || '—'], ['XP', st.playSec > 20 ? '+' + xp : '—']]
+        : [['Récord antes', oldRec || '—'], ['Techo de hoy', st.techo || st.top || '—'], ['XP', st.playSec > 20 ? '+' + xp : '—']],
       extra: sessHTML(sess) + tips.map(t => `<p class="sub">${t}</p>`).join('') + `<p class="sub">${spMonthHTML()}</p>`,
       next: quick && !last ? `Siguiente ejercicio (${quick.i + 2} de ${quick.list.length}) →` : null
     });
@@ -3955,10 +4088,21 @@ VIEWS.spx = () => {
   };
 
   // ---------- arranque ----------
+  if (ex.vari) bindChips($('.sp-str'), (k, v) => {
+    if (st.running) return toast('Terminá primero para cambiar de cuerda');
+    const S2 = store.get('spStr', {}); S2[ex.id] = +v; store.set('spStr', S2); go('spx');
+  });
   if ($('#spMode')) $('#spMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.v; store.set('spView', mode); drawBoard(); };
   const toggleFocus = () => document.body.classList.toggle('sp-focus');
   $('#spFocus').onclick = toggleFocus;
-  $('#spDn').onclick = () => setAdj(-5); $('#spUp').onclick = () => setAdj(5);
+  holdBtn($('#spDn'), -1); holdBtn($('#spUp'), 1);
+  $('#spBpm').onclick = askBpm;
+  if ($('#spFx')) $('#spFx').onclick = e => {
+    const b = e.target.closest('button'); if (!b || st.running) return;
+    fixed = b.dataset.v === '1'; store.set('spFixMode', fixed);
+    $$('#spFx button').forEach(x => x.classList.toggle('on', x === b));
+    bars = plan(); $('#spBpm').textContent = bars[0].bpm; $('#spSub').textContent = subTxt(); drawRamp();
+  };
   drawBoard(); drawRamp(); $('#spBeats').innerHTML = beatsHTML(); ctl(); marks();
   if (ex.hasBend) meter();
   return {
@@ -3971,9 +4115,12 @@ VIEWS.spx = () => {
     key(e){
       if (st.done) return false;
       const c = e.code;
-      if (c === 'Space' || c === 'Enter' || c === 'NumpadEnter'){ if (!st.running) start(); else if (st.paused) resume(); else space(); return true; }
+      if (/^(Digit|Numpad)[0-9]$/.test(c)) return typeDigit(c.slice(-1));
+      if ((c === 'Enter' || c === 'NumpadEnter') && typed){ applyTyped(); return true; }
+      if (c === 'Backspace' && typed){ typed = typed.slice(0, -1); $('#spBpm').textContent = typed || '…'; return true; }
+      if (c === 'Space' || c === 'Enter' || c === 'NumpadEnter'){ if (typed) applyTyped(); if (!st.running) start(); else if (st.paused) resume(); else space(); return true; }
       if (c === 'KeyX'){ dirty(); return true; }
-      if (!st.running && (c === 'ArrowUp' || c === 'ArrowDown')){ setAdj(c === 'ArrowUp' ? 5 : -5); return true; }
+      if (canSet() && (c === 'ArrowUp' || c === 'ArrowDown')){ setAdj((c === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 5 : 1)); return true; }
       if (c === 'KeyP' && st.running){ st.paused ? resume() : pause(false); return true; }
       if (c === 'KeyF'){ toggleFocus(); return true; }
       if (c === 'KeyT' && !ex.song){ mode = mode === 'board' ? 'tab' : 'board'; store.set('spView', mode); drawBoard(); return true; }
