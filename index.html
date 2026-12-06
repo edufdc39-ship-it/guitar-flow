@@ -492,6 +492,8 @@ h2.sec{margin:12px 0 8px}
 .btn .spi{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
 .sp-gd{position:absolute;top:10px;left:56px;z-index:2;font-size:12.5px;color:var(--amber2);background:rgba(240,168,58,.18);border:1px solid var(--amber);border-radius:20px;padding:4px 12px}
 .sp-gd[hidden]{display:none}
+.sp-pmb{position:absolute;bottom:34px;left:56px;z-index:2;font-size:13px;font-weight:600;color:#ffcf7a;background:#14110e;border:1px solid var(--amber);border-radius:20px;padding:4px 12px}
+.sp-pmb[hidden]{display:none}
 .sp-help p{margin:7px 0 0;font-size:13px;line-height:1.35;position:relative;padding-left:25px}
 .sp-help p b{color:#ffb4ac}.sp-help p b.g{color:var(--ok)}.sp-help p span{color:var(--ok)}
 .sp-help i{position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;font:700 10px/17px var(--body);text-align:center;color:#17110b;font-style:normal}
@@ -538,7 +540,7 @@ body.sp-focus .top{display:none}
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.20</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.21</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -1161,7 +1163,7 @@ VIEWS.home = () => {
       <div class="hm-chs">${soonChip('🎼 Leer partitura')}${soonChip('🚀 Avanzado')}</div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.20 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.21 · Tu progreso se guarda en este dispositivo.</p>`;
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
@@ -2351,7 +2353,7 @@ VIEWS.tuner = () => {
 
 /* ============ Velocidad ============ */
 // Cuerdas como las nombra un guitarrista: 1 = la aguda, 6 = la grave. Adentro: s = cuerda - 1.
-const SPF = { crom:'Cromático', alt:'Púa alterna', esc:'Escalas', leg:'Legato', bend:'Bends', sweep:'Sweep', est:'Estilos' };
+const SPF = { crom:'Cromático', alt:'Púa alterna', esc:'Escalas', leg:'Legato', bend:'Bends', slv:'Slides y vibrato', pc:'Power chords', arp:'Arpegios', sweep:'Sweep', est:'Estilos', adv:'Técnicas avanzadas' };
 const nt = (str, f, d, x) => Object.assign({ s:str - 1, f, d }, x || {});
 const pos5 = (str, frets) => frets.map(f => nt(str, f, f - 4));   // un dedo por traste desde el 5
 const upDown = a => a.concat(a.slice(1, -1).reverse());
@@ -2363,6 +2365,19 @@ function spider(order, up, down){
 }
 const PENT1 = [[6,5,1],[6,8,4],[5,5,1],[5,7,3],[4,5,1],[4,7,3],[3,5,1],[3,7,3],[2,5,1],[2,8,4],[1,5,1],[1,8,4]].map(q => nt(...q));
 const cp = a => a.map(n => Object.assign({}, n));
+// Varias notas juntas (power chords, acordes): la primera es la de referencia y ch tiene todas
+const chord = (arr, x) => nt(arr[0][0], arr[0][1], arr[0][2], Object.assign({ ch:arr.map(([str, f, d]) => ({ s:str - 1, f, d })) }, x || {}));
+const pc6 = (r, x) => chord([[6, r, 1], [5, r + 2, 3], [4, r + 2, 4]], x);   // power chord con la tónica en la 6ª
+const pc5 = (r, x) => chord([[5, r, 1], [4, r + 2, 3], [3, r + 2, 4]], x);   // power chord con la tónica en la 5ª
+const E5o = x => chord([[6, 0, 0], [5, 2, 1], [4, 2, 2]], x);               // Mi5 al aire
+const SH = {   // formas abiertas: [cuerda, traste, dedo]
+  Am:{ 5:[0,0], 4:[2,2], 3:[2,3], 2:[1,1], 1:[0,0] }, C:{ 5:[3,3], 4:[2,2], 3:[0,0], 2:[1,1], 1:[0,0] },
+  G:{ 6:[3,2], 5:[2,1], 4:[0,0], 3:[0,0], 2:[0,0], 1:[3,3] }, Em:{ 6:[0,0], 5:[2,2], 4:[2,3], 3:[0,0], 2:[0,0], 1:[0,0] },
+  E:{ 6:[0,0], 5:[2,2], 4:[2,3], 3:[1,1], 2:[0,0], 1:[0,0] }
+};
+const SH_NAME = { Am:'La menor', C:'Do', G:'Sol', Em:'Mi menor', E:'Mi' };
+let ARP_G = 0;   // cada acorde arpegiado es un grupo: el mástil muestra solo el acorde que estás tocando
+const arpS = (shape, strs) => { const g = ++ARP_G; return strs.map(str => nt(str, SH[shape][str][0], SH[shape][str][1], { grp:g, chName:SH_NAME[shape] })); };
 const SPEX = (() => {
   const diag = [];
   [6,5,4,3,2,1].forEach((s, i) => [0,1,2,3].forEach(k => diag.push(nt(s, 5 + i + k, k + 1))));
@@ -2481,6 +2496,79 @@ const SPEX = (() => {
       desc:'Desde la 5ª cuerda en el traste 12: el sweep grande, el de los solos rápidos.',
       tip:'Que la púa caiga como un solo golpe lento: no son 5 golpes.',
       notes: [sw(5,12,1,'d'), sw(4,14,3,'d'), sw(3,14,3,'d'), sw(2,13,2,'d'), sw(1,12,1,'d'), sw(2,13,2,'u'), sw(3,14,3,'u'), sw(4,14,3,'u')] },
+    // Power chords y palm mute
+    { id:'q1', fam:'pc', name:'Cambios de power chords', r0:70, goal:110, npb:1, win:[2,8], pick:'down',
+      desc:'Power chords de Sol, Do y Re con los dedos 1, 3 y 4. Púa hacia abajo; la forma de la mano no cambia, solo viaja.',
+      tip:'Aflojá apenas al cambiar, sin soltar del todo: la mano se desliza, no salta.',
+      notes: [pc6(3), pc6(3), pc5(3), pc5(3), pc5(5), pc5(5), pc5(3), pc5(3)] },
+    { id:'q2', fam:'pc', name:'Chug con palm mute', r0:80, goal:130, npb:2, win:[2,8], pick:'down',
+      desc:'Power chord de Sol con el canto de la mano apoyado sobre las cuerdas, cerca del puente: tiene que sonar "chug", corto y apagado. Las 2 últimas van abiertas.',
+      tip:'Si suena a nada, corré la mano hacia el puente. Si suena abierto, más hacia el mástil.',
+      notes: [...[0,1,2,3,4,5].map(() => pc6(3, { pm:true })), pc6(5), pc6(5)] },
+    { id:'q3', fam:'pc', name:'Galope', r0:70, goal:120, npb:4, win:[0,6],
+      desc:'El ritmo del rock pesado: una corchea y dos semicorcheas, con palm mute. Púa abajo, abajo, arriba.',
+      tip:'Decí "ta-ca-ta" con el click: el galope tiene que sonar parejo, no apurado.',
+      notes: [0,1,2].flatMap(() => [E5o({ pm:true, len:2, p:'d' }), E5o({ pm:true, p:'d' }), E5o({ pm:true, p:'u' })])
+               .concat([pc6(3, { pm:true, len:2, p:'d' }), pc6(3, { pm:true, p:'d' }), pc6(3, { pm:true, p:'u' })]) },
+    { id:'q4', fam:'pc', name:'Riff con acentos', r0:60, goal:100, npb:4, win:[0,8], pick:'alt',
+      desc:'La 6ª cuerda al aire con palm mute y power chords abiertos en los acentos. Semicorcheas con púa alterna.',
+      tip:'Los acentos son los que no llevan palm mute: levantá la mano justo para ese golpe.',
+      notes: (() => { const e = () => nt(6, 0, 0, { pm:true }); return [e(), e(), e(), E5o(), e(), e(), e(), E5o(), e(), e(), pc6(3), e(), pc6(5), e(), pc6(3), e()]; })() },
+    // Arpegios
+    { id:'a1', fam:'arp', name:'La menor arpegiado', r0:70, goal:110, npb:2, win:[0,4], pick:'alt',
+      desc:'Armá el acorde de La menor y tocá sus cuerdas de a una, de la 5ª a la 1ª y vuelta. El acorde queda apretado todo el tiempo.',
+      tip:'Que cada nota siga sonando mientras tocás la siguiente: no levantes los dedos.',
+      notes: arpS('Am', [5,4,3,2,1,2,3,4]) },
+    { id:'a2', fam:'arp', name:'Cambios arpegiados', r0:60, goal:100, npb:2, win:[0,4], pick:'alt',
+      desc:'Do, Sol, La menor y Mi menor arpegiados, un acorde por compás. Empezá cada uno por su nota más grave.',
+      tip:'Mirá el acorde que sigue durante las últimas 2 notas del anterior.',
+      notes: [...arpS('C', [5,4,3,2,1,2,3,4]), ...arpS('G', [6,4,3,2,1,2,3,4]), ...arpS('Am', [5,4,3,2,1,2,3,4]), ...arpS('Em', [6,5,4,3,2,3,4,5])] },
+    { id:'a3', fam:'arp', name:'Patrón alternado', r0:60, goal:100, npb:4, win:[0,4], pick:'alt',
+      desc:'Saltando entre cuerdas graves y agudas: bajo, 3ª, 4ª, 2ª. Púa alterna aunque saltes una cuerda.',
+      tip:'El salto lo hace la muñeca, no el brazo.',
+      notes: [...arpS('Am', [5,3,4,2,5,3,4,2]), ...arpS('C', [5,3,4,2,5,3,4,2])] },
+    { id:'a4', fam:'arp', name:'Arpegios en semicorcheas', r0:50, goal:90, npb:4, win:[0,4], pick:'alt',
+      desc:'La menor, Sol, Do y Mi: cada acorde sube 6 cuerdas y baja 2, en semicorcheas.',
+      tip:'Pensá en grupos de 4 notas: la primera de cada grupo cae con el click.',
+      notes: [...arpS('Am', [5,4,3,2,1,2,3,4]), ...arpS('G', [6,5,4,3,2,1,2,3]), ...arpS('C', [5,4,3,2,1,2,3,4]), ...arpS('E', [6,5,4,3,2,1,2,3])] },
+    // Slides y vibrato
+    { id:'v1', fam:'slv', name:'Slide de 2 trastes', r0:60, goal:100, npb:1, win:[3,9], pick:'down',
+      desc:'Tocá el traste 5 de la 3ª cuerda y deslizá el dedo hasta el 7 sin soltar presión. Después volvés deslizando al 5.',
+      tip:'La presión no cambia durante el slide: si aflojás, la nota se corta.',
+      notes: [nt(3,5,1), nt(3,7,1,{ t:'s' }), nt(3,7,1), nt(3,5,1,{ t:'s' })] },
+    { id:'v2', fam:'slv', name:'Slides para cambiar de caja', r0:60, goal:100, npb:2, win:[4,11], pick:'alt',
+      desc:'Subís por la caja 1 de la pentatónica y en la 3ª cuerda deslizás del 7 al 9 para pasar a la caja 2. Al bajar, volvés deslizando.',
+      tip:'Así se recorre el mástil en un solo: los slides unen las cajas.',
+      notes: [[6,5,1],[6,8,4],[5,5,1],[5,7,3],[4,5,1],[4,7,3],[3,5,1],[3,7,3]].map(q => nt(...q))
+        .concat([nt(3,9,3,{ t:'s' }), nt(2,8,2), nt(2,10,4), nt(1,8,2), nt(1,10,4), nt(1,8,2), nt(2,10,4), nt(2,8,2), nt(3,9,3), nt(3,7,3,{ t:'s' })])
+        .concat([[3,5,1],[4,7,3],[4,5,1],[5,7,3],[5,5,1],[6,8,4]].map(q => nt(...q))) },
+    { id:'v3', fam:'slv', name:'Vibrato medido', r0:60, goal:100, npb:1, win:[5,10], pick:'down',
+      desc:'Tocá la nota y movela suavemente hacia arriba y abajo, dos veces por cada click. Primero en la 3ª cuerda y después en la 2ª.',
+      tip:'El vibrato sale de girar la muñeca, igual que el bend, pero mucho más chico.',
+      notes: [nt(3,7,3,{ vib:true, len:4 }), nt(2,8,3,{ vib:true, len:4 })] },
+    { id:'v4', fam:'slv', name:'Bend + vibrato', r0:55, goal:80, npb:1, win:[5,10], pick:'down',
+      desc:'Bend de 1 tono en el traste 7 de la 3ª cuerda y, arriba, un vibrato chiquito sin perder la nota. Después bajás.',
+      tip:'Primero que el bend llegue justo: el vibrato se hace alrededor de esa nota, no por debajo.',
+      notes: [nt(3,7,3,{ b:2, vib:true, len:4, ph:['púa','subí','vibrá arriba','bajá'], hold:2 })] },
+    // Técnicas avanzadas
+    { id:'t1', fam:'adv', name:'Tapping básico', r0:60, goal:110, npb:3, win:[4,13],
+      desc:'Con un dedo de la mano derecha golpeás el traste 12 de la 2ª cuerda (T), tirás hacia el 5 y martillás el 8. Sin púa.',
+      tip:'El dedo que tapea tira un poquito hacia el piso al soltar, como un pull-off.',
+      notes: [nt(2,12,'T',{ rh:'T' }), nt(2,5,1,{ t:'p' }), nt(2,8,4,{ t:'h' })] },
+    { id:'t2', fam:'adv', name:'Economy picking', r0:70, goal:110, npb:3, win:[4,9],
+      desc:'Al cambiar de cuerda, la púa sigue en la misma dirección en vez de alternar: abajo-abajo al subir, arriba-arriba al bajar.',
+      tip:'Es un mini sweep en cada cambio de cuerda: un solo movimiento para las dos notas.',
+      notes: [nt(2,5,1,{p:'d'}), nt(2,7,3,{p:'u'}), nt(2,8,4,{p:'d'}), nt(1,5,1,{p:'d'}), nt(1,7,3,{p:'u'}), nt(1,8,4,{p:'d'}),
+              nt(1,8,4,{p:'u'}), nt(1,7,3,{p:'d'}), nt(1,5,1,{p:'u'}), nt(2,8,4,{p:'u'}), nt(2,7,3,{p:'d'}), nt(2,5,1,{p:'u'})] },
+    { id:'t3', fam:'adv', name:'Híbrido: púa y dedo', r0:60, goal:100, npb:2, win:[4,9],
+      desc:'La púa toca la 4ª cuerda y el dedo medio de la mano derecha (m) toca la 2ª. Mucho sonido de country y rock.',
+      tip:'El dedo medio tira la cuerda hacia afuera, como enganchándola.',
+      notes: [nt(4,7,3,{p:'d'}), nt(2,5,1,{rh:'m'}), nt(4,5,1,{p:'d'}), nt(2,5,1,{rh:'m'}), nt(4,7,3,{p:'d'}), nt(2,8,4,{rh:'m'}), nt(4,5,1,{p:'d'}), nt(2,5,1,{rh:'m'})] },
+    { id:'t4', fam:'adv', name:'Tapping en dos cuerdas', r0:55, goal:100, npb:3, win:[4,14],
+      desc:'El mismo tapping en la 1ª cuerda (La menor) y después en la 2ª (Do mayor), dos veces cada uno.',
+      tip:'Pasá de cuerda sin cortar: el dedo que tapea ya está en el lugar antes del cambio.',
+      notes: [0,1].flatMap(() => [nt(1,12,'T',{ rh:'T' }), nt(1,5,1,{ t:'p' }), nt(1,8,4,{ t:'h' })])
+               .concat([0,1].flatMap(() => [nt(2,13,'T',{ rh:'T' }), nt(2,5,1,{ t:'p' }), nt(2,8,4,{ t:'h' })])) },
     // Estilos
     { id:'s1', fam:'est', name:'Lick de rock en tresillos', r0:60, goal:100, npb:3, win:[4,9], pick:'alt', groove:'rock',
       desc:'Grupos de 3 notas que van bajando por la pentatónica. Un clásico del rock.',
@@ -2505,14 +2593,15 @@ const SPEX = (() => {
     let k = 0;
     ex.notes.forEach(n => {
       n.len = n.len || 1;
-      if (n.t) delete n.p;
+      if (n.t || n.rh) delete n.p;
       else if (!n.p && ex.pick === 'alt') n.p = k++ % 2 ? 'u' : 'd';
       else if (!n.p && ex.pick === 'down') n.p = 'd';
     });
     ex.slots = ex.notes.reduce((a, n) => a + n.len, 0);
     { const lb = ex.slots / ex.npb; ex.unit = Number.isInteger(lb) ? lb : lb * 2; }
     ex.hasBend = ex.notes.some(n => n.b);
-    ex.hasLeg = ex.notes.some(n => n.t);
+    ex.hasLeg = ex.notes.some(n => n.t === 'h' || n.t === 'p');
+    ex.marks = ['pm','vib','rh'].filter(k => ex.notes.some(n => n[k])).concat(ex.notes.some(n => n.t === 's') ? ['sl'] : []);
     ex.phased = ex.notes.every(n => n.ph);
   });
   return L;
@@ -2732,6 +2821,12 @@ function spBoard(host, ex){
         const pv = E[(j - 1 + E.length) % E.length];
         if (!nn_.t || pv.s !== nn_.s) return;
         const on = j === i || j === i + 1;
+        if (nn_.t === 's'){   // slide: línea recta por la cuerda con flecha
+          const a0 = ax(pv.f), a_ = ax(nn_.f), sg = Math.sign(a_ - a0), c = cS(nn_.s) - dir * 15;
+          const [x0, y0] = P(a0 + sg * 6, c), [x1, y1] = P(a_ - sg * 10, c), [pa, pb, pc] = [P(a_ - sg * 10, c - 5), P(a_ - sg * 10, c + 5), P(a_ - sg * 2, c)];
+          s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${on ? '#f0a83a' : '#a89b88'}" stroke-width="${on ? 2.5 : 1.5}" opacity="${on ? 1 : .6}"/><polygon points="${pa[0]},${pa[1]} ${pb[0]},${pb[1]} ${pc[0]},${pc[1]}" fill="${on ? '#f0a83a' : '#a89b88'}" opacity="${on ? 1 : .6}"/>`;
+          return;
+        }
         const a0 = ax(pv.f), a_ = ax(nn_.f), c = cS(nn_.s) - dir * 13, m = (a0 + a_) / 2;
         const [x0, y0] = P(a0 + Math.sign(a_ - a0) * 9, c), [x1, y1] = P(a_ - Math.sign(a_ - a0) * 9, c), [xm, ym] = P(m, c - dir * 12);
         s += `<path d="M${x0},${y0} Q${xm},${ym} ${x1},${y1}" fill="none" stroke="${on ? '#f0a83a' : '#a89b88'}" stroke-width="${on ? 2 : 1.3}" opacity="${on ? 1 : .55}"/>`;
@@ -2763,28 +2858,44 @@ function spBoard(host, ex){
         const [tx, ty] = P(A, (c0 + c1) / 2);
         s += `<text x="${tx + (V ? 0 : 8)}" y="${ty + (V ? 18 : 4)}" font-size="11" fill="#f0a83a" ${V ? 'text-anchor="middle"' : ''} paint-order="stroke" stroke="#14110e" stroke-width="4">1 movimiento</text>`;
       }
-      // notas: la de ahora, las que siguen, las ya tocadas
+      // vibrato: ~~~ arriba de la nota
+      const vs = new Set();
+      E.forEach(n_ => { if (!n_.vib || vs.has(n_.s + ':' + n_.f)) return; vs.add(n_.s + ':' + n_.f);
+        s += Tx(ax(n_.f) + (V ? 0 : 2), cS(n_.s) - dir * 24, '〜〜', 'font-size="13" font-weight="700" fill="#f0a83a" text-anchor="middle"'); });
+      // el acorde de ahora: sus notas unidas por una línea
+      const cur = i >= 0 ? E[i] : null;
+      if (cur && cur.ch){
+        const pts = cur.ch.slice().sort((a, b_) => a.s - b_.s).map(q => P(ax(q.f), cS(q.s)));
+        s += `<polyline points="${pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="#f0a83a" stroke-width="4" opacity=".45" stroke-linecap="round"/>`;
+      }
+      // notas: la de ahora, las que siguen, las ya tocadas (los acordes, todas sus notas juntas)
       const rank = { later:1, done:2, next:3, now:4 }, pos = new Map();
+      const curG = E[Math.max(0, i)].grp;
+      if (curG != null){ const nm = E[Math.max(0, i)].chName; const [tx, ty] = P(nutA + 8, bC0 + 2); if (nm && E.some(n_ => n_.grp !== curG)) s += `<text x="${V ? 8 : tx}" y="${V ? H - 6 : ty - 4}" font-size="13" font-weight="700" fill="#ffcf7a">${nm}</text>`; }
       E.forEach((n_, j) => {
+        if (curG != null && n_.grp !== curG) return;
         const st = i < 0 ? 'next' : j < i ? 'done' : j === i ? 'now' : j - i <= 3 ? 'next' : 'later';
-        const k = n_.s + ':' + n_.f, o = pos.get(k);
-        if (!o || rank[st] > rank[o.st]) pos.set(k, { n:n_, st });
+        (n_.ch || [n_]).forEach(q => {
+          const k = q.s + ':' + q.f, o = pos.get(k);
+          if (!o || rank[st] > rank[o.st]) pos.set(k, { n:q, st });
+        });
       });
       const col = { done:'#79c97b', now:'#f0a83a', next:'#f1e8da', later:'rgba(241,232,218,.28)' };
       pos.forEach(({ n:n_, st }) => {
         const A = ax(n_.f), C = cS(n_.s);
         if (st === 'now') s += Ci(A, C, 'r="19" fill="#f0a83a" opacity=".22"');
         s += Ci(A, C, `r="${st === 'now' ? 14 : 11.5}" fill="${col[st]}"`);
-        if (n_.d) s += Tx(A, C, n_.d, `font-size="${st === 'now' ? 14 : 12}" font-weight="700" fill="#17110b" text-anchor="middle"`);
+        if (n_.d || n_.f === 0) s += Tx(A, C, n_.d || '0', `font-size="${st === 'now' ? 14 : 12}" font-weight="700" fill="#17110b" text-anchor="middle"`);
       });
       // púa de la nota de ahora y las 2 siguientes
       if (i >= 0){
         const used = new Set();
         for (let k = 0; k < 3; k++){
-          const n_ = E[(i + k) % E.length]; if (!n_ || !n_.p) continue;
+          const n_ = E[(i + k) % E.length]; if (!n_ || !(n_.p || n_.rh)) continue;
           const key = n_.s + ':' + n_.f; if (used.has(key)) continue; used.add(key);
           const [x, y] = P(ax(n_.f) - 23, cS(n_.s));
-          s += `<text x="${x}" y="${y + 5}" font-size="14" font-weight="700" text-anchor="middle" fill="${k === 0 ? '#f0a83a' : '#a89b88'}">${n_.p === 'd' ? '↓' : '↑'}</text>`;
+          const lab = n_.rh ? n_.rh : n_.p === 'd' ? '↓' : '↑';
+          s += `<text x="${x}" y="${y + 5}" font-size="14" font-weight="700" text-anchor="middle" fill="${k === 0 ? '#f0a83a' : '#a89b88'}">${lab}</text>`;
         }
       }
       dyn.innerHTML = s;
@@ -2800,18 +2911,35 @@ function spTab(host, ex, i){
   if (E.length > CH) s += `<text x="${W - 10}" y="14" fill="#6f6456" font-size="11" text-anchor="end">parte ${chunk + 1} de ${Math.ceil(E.length / CH)}</text>`;
   list.forEach((n_, k) => {
     const j = from + k, pv = k > 0 ? list[k - 1] : null;
-    if (n_.t && pv && pv.s === n_.s){
+    if (n_.t === 's' && pv && pv.s === n_.s){
+      const on = j === i || j === i + 1;
+      s += `<text x="${(xs(k - 1) + xs(k)) / 2}" y="${y(n_.s) + 5}" fill="${on ? '#f0a83a' : '#a89b88'}" font-size="15" font-weight="700" text-anchor="middle">${n_.f > pv.f ? '/' : '\\'}</text>`;
+    } else if (n_.t && pv && pv.s === n_.s){
       const a0 = xs(k - 1) + 8, a_ = xs(k) - 8, c = y(n_.s) - 11, on = j === i || j === i + 1;
       s += `<path d="M${a0},${c} Q${(a0 + a_) / 2},${c - 13} ${a_},${c}" fill="none" stroke="${on ? '#f0a83a' : '#a89b88'}" stroke-width="1.5"/><text x="${(a0 + a_) / 2}" y="${c - 9}" fill="${on ? '#f0a83a' : '#a89b88'}" font-size="11" font-weight="700" text-anchor="middle">${n_.t}</text>`;
     }
   });
+  // P.M.: una marca arriba de cada tramo con palm mute
+  let pmFrom = -1;
   list.forEach((n_, k) => {
-    const j = from + k, st = i < 0 ? 'next' : j < i ? 'done' : j === i ? 'now' : 'next', x = xs(k), yy = y(n_.s);
-    const t = n_.pre ? `(${n_.f + n_.b})${n_.f}` : n_.b ? `${n_.f}↗${n_.f + n_.b}` : String(n_.f);
-    const w = 10 + t.length * 8.5, colr = st === 'now' ? '#f0a83a' : st === 'done' ? '#79c97b' : '#f1e8da';
-    s += `<rect x="${x - w / 2}" y="${yy - 10}" width="${w}" height="20" rx="4" fill="${st === 'now' ? 'rgba(240,168,58,.25)' : '#17130f'}"/>`;
-    s += `<text x="${x}" y="${yy + 5}" fill="${colr}" font-size="${st === 'now' ? 16 : 14}" font-weight="700" text-anchor="middle">${t}</text>`;
-    if (n_.p) s += `<text x="${x}" y="18" fill="${st === 'now' ? '#f0a83a' : '#a89b88'}" font-size="13" font-weight="700" text-anchor="middle">${n_.p === 'd' ? '↓' : '↑'}</text>`;
+    const on = !!n_.pm, end = on && (k === list.length - 1 || !list[k + 1].pm);
+    if (on && pmFrom < 0) pmFrom = k;
+    if (end){ const a0 = xs(pmFrom) - 10, a_ = xs(k) + 10;
+      s += `<text x="${a0}" y="30" fill="#ffcf7a" font-size="11" font-weight="700">P.M.</text><line x1="${a0 + 32}" x2="${a_}" y1="26" y2="26" stroke="#ffcf7a" stroke-dasharray="4 4"/>`; pmFrom = -1; }
+  });
+  list.forEach((n_, k) => {
+    const j = from + k, st = i < 0 ? 'next' : j < i ? 'done' : j === i ? 'now' : 'next', x = xs(k);
+    const colr = st === 'now' ? '#f0a83a' : st === 'done' ? '#79c97b' : '#f1e8da';
+    (n_.ch || [n_]).forEach(q => {
+      const yy = y(q.s);
+      let t = n_.pre ? `(${n_.f + n_.b})${n_.f}` : n_.b ? `${n_.f}↗${n_.f + n_.b}` : String(q.f);
+      if (n_.vib) t += '~';
+      const w = 10 + t.length * 8.5;
+      s += `<rect x="${x - w / 2}" y="${yy - 9}" width="${w}" height="18" rx="4" fill="${st === 'now' ? 'rgba(240,168,58,.25)' : '#17130f'}"/>`;
+      s += `<text x="${x}" y="${yy + 5}" fill="${colr}" font-size="${st === 'now' ? 16 : 14}" font-weight="700" text-anchor="middle">${t}</text>`;
+    });
+    const lab = n_.rh ? n_.rh : n_.p ? (n_.p === 'd' ? '↓' : '↑') : '';
+    if (lab) s += `<text x="${x}" y="18" fill="${st === 'now' ? '#f0a83a' : '#a89b88'}" font-size="13" font-weight="700" text-anchor="middle">${lab}</text>`;
     if (n_.d) s += `<text x="${x}" y="${H - 8}" fill="#a89b88" font-size="11" text-anchor="middle">${n_.d}</text>`;
   });
   s += `<text x="16" y="${H - 8}" fill="#6f6456" font-size="10" text-anchor="middle">dedo</text></svg>`;
@@ -2857,7 +2985,11 @@ function spBeatSound(g, t, beat, spb, acc){
   if (beat === 1 || beat === 3) dSnare(t);
 }
 // "Escuchar": una vuelta del ejercicio con el sonido de guitarra de la app (con bends de verdad)
-function spPlayNote(n, t, slot, vol = 1){
+function spPlayNote(n, t, slot, vol = 1, prev = null){
+  if (n.ch){   // acorde: todas sus notas, un poquito escalonadas como un rasguido
+    const out = n.ch.map((q, k) => spPlayNote(Object.assign({}, n, { s:q.s, f:q.f, ch:null }), t + k * 0.008, slot, vol * 0.62));
+    return { stop(){ out.forEach(x => { try { x.stop(); } catch (e){} }); } };
+  }
   const c = ac(), m = midiAt(n.s, n.f) + tshift(), k = ksBuffer(m), dur = slot * n.len;
   const src = c.createBufferSource(), g = c.createGain(); src.buffer = k.buf;
   const r0 = k.rate, rT = n.b ? r0 * Math.pow(2, n.b / 12) : r0, pr = src.playbackRate;
@@ -2869,9 +3001,21 @@ function spPlayNote(n, t, slot, vol = 1){
       if (ph === 'subí'){ pr.setValueAtTime(r0, a); pr.linearRampToValueAtTime(rT, a + slot * 0.85); }
       if (ph === 'bajá'){ pr.setValueAtTime(rT, a); pr.linearRampToValueAtTime(r0, a + slot * 0.8); } });
   } else if (n.b){ pr.setValueAtTime(r0, t); pr.linearRampToValueAtTime(rT, t + Math.min(dur * 0.5, 0.25)); }
+  else if (n.t === 's' && prev){   // slide: arranca en la nota anterior y se desliza
+    const r1 = k.rate * Math.pow(2, (midiAt(prev.s, prev.f) - midiAt(n.s, n.f)) / 12);
+    pr.setValueAtTime(r1, t); pr.linearRampToValueAtTime(r0, t + slot * 0.55);
+  }
   else pr.value = r0;
-  const v = (n.t ? 0.32 : 0.5) * vol;
-  g.gain.setValueAtTime(v, ts); g.gain.setValueAtTime(v, t + dur - 0.03); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.04);
+  if (n.vib){   // vibrato: unas 5,5 oscilaciones por segundo, arriba si hay bend
+    const lfo = c.createOscillator(), lg = c.createGain(), base = n.b ? rT : r0, a = n.b ? t + slot * 2 : t + 0.08;
+    lfo.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(base * 0.018, a);
+    if (n.b) lg.gain.setValueAtTime(0, t + slot * 3);
+    lfo.connect(lg).connect(pr); lfo.start(t); lfo.stop(t + dur + 0.1);
+  }
+  const v = (n.t ? 0.32 : 0.5) * vol * (n.pm ? 0.75 : 1);
+  const end = n.pm ? Math.min(dur, 0.13) : dur;   // palm mute: corto y apagado
+  g.gain.setValueAtTime(v, ts); g.gain.setValueAtTime(v, t + end - 0.03); g.gain.linearRampToValueAtTime(0.0001, t + end + 0.04);
+  if (n.pm){ const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; src.connect(lp).connect(g).connect(c.destination); src.start(ts); src.stop(t + end + 0.06); return src; }
   src.connect(g).connect(c.destination); src.start(ts); src.stop(t + dur + 0.06);
   return src;
 }
@@ -2879,7 +3023,7 @@ function spPlayNote(n, t, slot, vol = 1){
 function spListen(ex, bpm){
   const c = ac(), slot = 60 / bpm / ex.npb, t0 = c.currentTime + 0.12, srcs = [];
   let t = t0;
-  for (const n of ex.notes){ if (t - t0 > 9) break; srcs.push(spPlayNote(n, t, slot)); t += slot * n.len; }
+  ex.notes.forEach((n, i) => { if (t - t0 > 9) return; srcs.push(spPlayNote(n, t, slot, 1, ex.notes[i - 1] || null)); t += slot * n.len; });
   return { dur:t - t0, stop(){ srcs.forEach(x => { try { x.stop(); } catch (e){} }); } };
 }
 let SPH_SEC = 0, SPH_NEXT = 240;   // aviso "aflojá la mano" cada 4 minutos tocando
@@ -3008,8 +3152,8 @@ VIEWS.spx = () => {
   <div class="sp-health" id="spHealth" hidden>🤲 Aflojá la mano: soltá los hombros y sacudí los dedos unos segundos.</div>
   ${ex.song ? `<div class="panel sp-song"><div class="n">${esc(ex.name)}</div><div class="p">${esc(ex.part || 'Tema')} · original ≈ ${ex.orig} BPM</div>
      <div class="pct" id="spPct">${Math.round(R0 * 0.7 / ex.orig * 100)}%</div><p>del tempo original</p></div>`
-   : `<div class="boardwrap sp-bw" id="spBW"><div class="sp-gd" id="spGd" hidden>🎸 la guía está sonando</div><div class="sp-ph" id="spPh"></div><div id="spB"></div></div>
-  <div class="sp-legend"><span><i style="background:var(--ok)"></i>ya tocadas</span><span><i style="background:var(--amber)"></i>la de ahora</span><span><i style="background:var(--ink)"></i>las que siguen</span><span>número = dedo · ↓↑ = púa${ex.hasLeg ? ' · h = martillo, p = tirón' : ''}</span><span class="sp-auto">Espacio: subiendo = bajar · bajando = acá me quedo</span></div>`}
+   : `<div class="boardwrap sp-bw" id="spBW"><div class="sp-gd" id="spGd" hidden>🎸 la guía está sonando</div><div class="sp-pmb" id="spPmB" hidden>✋ palm mute</div><div class="sp-ph" id="spPh"></div><div id="spB"></div></div>
+  <div class="sp-legend"><span><i style="background:var(--ok)"></i>ya tocadas</span><span><i style="background:var(--amber)"></i>la de ahora</span><span><i style="background:var(--ink)"></i>las que siguen</span><span>número = dedo · ↓↑ = púa${ex.hasLeg ? ' · h = martillo, p = tirón' : ''}${ex.marks.includes('sl') ? ' · → = slide' : ''}${ex.marks.includes('vib') ? ' · 〜 = vibrato' : ''}${ex.marks.includes('pm') ? ' · ✋ = palm mute' : ''}${ex.marks.includes('rh') ? ' · T = tapping, m = dedo medio' : ''}</span><span class="sp-auto">Espacio: subiendo = bajar · bajando = acá me quedo</span></div>`}
   <div class="sp-low has-meter ${ex.hasBend ? 'bend' : ''}">
     <div class="sp-bpm"><div><div class="sp-adj"><button id="spDn" title="Arrancar más lento (↓)">−</button><b id="spBpm">${bars[0].bpm}</b><button id="spUp" title="Arrancar más rápido (↑)">+</button></div><span id="spSub">BPM${adj ? ' · ajustado' : ''}</span></div><div><div class="sp-kind" id="spKind">${rec ? 'Tu récord: ' + rec : ex.song ? 'Primera vez' : 'Primero suena un ejemplo'}</div><div class="sp-beats" id="spBeats"></div></div></div>
     <div class="sp-ramp" id="spRamp"></div>
@@ -3031,7 +3175,11 @@ VIEWS.spx = () => {
     if (mode === 'board'){ board = spBoard($('#spB'), ex); board.update(st.curEv); }
     else { board = null; spTab($('#spB'), ex, st.curEv); }
   }
-  function updBoard(){ if (ex.song) return; if (board) board.update(st.curEv); else spTab($('#spB'), ex, st.curEv); }
+  function updBoard(){
+    if (ex.song) return;
+    if (board) board.update(st.curEv); else spTab($('#spB'), ex, st.curEv);
+    const pb = $('#spPmB'), n = ex.notes[st.curEv]; if (pb) pb.hidden = !(n && n.pm);
+  }
   function drawRamp(){ ramp = spRamp($('#spRamp'), bars, rec || R0, !!rec, R0); rampPos(); }
   function rampPos(){
     if (!ramp) return;
@@ -3155,7 +3303,7 @@ VIEWS.spx = () => {
           const ts = t + k * spb / ex.npb;
           if (st.slotIn === 0){
             st.q.push({ t:ts, type:'ev', i:st.evI });
-            if (bar.kind === 'demo' || guide === 'all') spPlayNote(ex.notes[st.evI], ts, spb / ex.npb, bar.kind === 'demo' ? 1 : 0.6);   // la guía: la toca la app
+            if (bar.kind === 'demo' || guide === 'all') spPlayNote(ex.notes[st.evI], ts, spb / ex.npb, bar.kind === 'demo' ? 1 : 0.6, ex.notes[(st.evI - 1 + ex.notes.length) % ex.notes.length]);   // la guía: la toca la app
           }
           st.q.push({ t:ts, type:'slot', k:st.slotIn });
           st.slotIn++;
