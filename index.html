@@ -366,6 +366,9 @@ h2.sec{margin:12px 0 8px}
 .sp-form input{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13px;min-width:0}
 .sp-form small{flex-basis:100%;color:var(--mute);font-size:12px}
 .sp-safe{font-size:12.5px;color:var(--mute);margin-top:14px}
+.sp-reset{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--mute)}
+.sp-reset small{flex-basis:100%;font-size:12px}.sp-reset b{color:var(--ink)}
+.sp-reset .btn{padding:6px 12px;font-size:13px}
 .soon-list .sp-home svg{height:22px;margin-bottom:2px}
 .soon-list .sp-home p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .soon-list .card.off p{display:none}
@@ -490,7 +493,7 @@ body.sp-focus .top{display:none}
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.17</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.18</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -1059,7 +1062,7 @@ VIEWS.home = () => {
       </div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.17 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.18 · Tu progreso se guarda en este dispositivo.</p>`;
   return {};
 };
 
@@ -2383,6 +2386,14 @@ function spGet(id){
   return SPEX.find(e => e.id === id) || null;
 }
 const SP = { cur:null, quick:null };
+// "Empezar de cero": borra el progreso, nunca las preferencias (notas, afinación, micrófono, sonido…) ni tus temas
+const SP_PROG = ['spRec','spHist','spLvl','spFav','spSess','spAdj'];
+const ALL_PROG = SP_PROG.concat(['xp','days','best1','best2','best3stars','g1zone','g1set','g2set','g3boxStars',
+  'apLevel','apRecent','apStats','chLevel','chRecent','intLevel','intRecent','melLen']);
+function resetProgress(all){
+  (all ? ALL_PROG : SP_PROG).forEach(k => { try { localStorage.removeItem('gtr.' + k); } catch (e){} });
+  renderXP();
+}
 const SPI = {
   play:'<svg class="spi" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>',
   pause:'<svg class="spi" viewBox="0 0 16 16"><rect x="3" y="2.5" width="3.6" height="11" rx="1" fill="currentColor"/><rect x="9.4" y="2.5" width="3.6" height="11" rx="1" fill="currentColor"/></svg>',
@@ -2729,7 +2740,7 @@ let SPH_SEC = 0, SPH_NEXT = 240;   // aviso "aflojá la mano" cada 4 minutos toc
 /* ---------- Velocidad: lista de ejercicios ---------- */
 VIEWS.speed = () => {
   SP.quick = null;
-  let chip = store.get('spChip', 'tu'), adding = false;
+  let chip = store.get('spChip', 'tu'), adding = false, reset = 0;
   const head = `<div class="ghead"><button class="back" data-go="home">← Inicio</button>
     <h2><small>VELOCIDAD</small>Metrónomo con curva</h2><span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>`;
   function card(ex, R, lv, fav){
@@ -2773,8 +2784,24 @@ VIEWS.speed = () => {
     ${form}
     <div class="sp-grid">${list.map(e => card(e, R, lv, fav)).join('')}${extra}
       ${chip === 'fav' && !list.length ? '<p class="hint">Tocá la ★ de un ejercicio para tenerlo acá.</p>' : ''}</div>
-    <p class="sp-safe">🤲 Si algo duele, pará. La velocidad sale de la mano suelta, no de apretar fuerte.</p>`;
+    <p class="sp-safe">🤲 Si algo duele, pará. La velocidad sale de la mano suelta, no de apretar fuerte.</p>
+    <div class="sp-reset" id="spReset">${reset === 0 ? `<button class="t-more" id="rs0">↺ Empezar de cero…</button>`
+      : reset === 1 ? `<span>¿Qué querés borrar?</span>
+          <button class="btn ghost" data-rs="sp">Solo Velocidad</button><button class="btn ghost" data-rs="all">Todo</button>
+          <button class="t-more" data-rs="no">Cancelar</button>
+          <small>Solo Velocidad: récords, techos, niveles y favoritos. Todo: además el Mástil, Oído, XP y los días de la semana. Tus preferencias y tus temas no se borran.</small>`
+      : `<span>¿Seguro? Se borra ${reset === 'all' ? '<b>todo tu progreso</b>' : '<b>el progreso de Velocidad</b>'} de este dispositivo y no se puede deshacer.</span>
+          <button class="btn" data-rs="yes" style="background:var(--bad)">Sí, borrar</button><button class="t-more" data-rs="no">Cancelar</button>`}</div>`;
     bindChips(view, (k, v) => { chip = v; adding = false; store.set('spChip', chip); render(); });
+    $('#spReset').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'rs0') reset = 1;
+      else if (b.dataset.rs === 'no') reset = 0;
+      else if (b.dataset.rs === 'sp' || b.dataset.rs === 'all') reset = b.dataset.rs;
+      else if (b.dataset.rs === 'yes'){ resetProgress(reset === 'all'); reset = 0; toast('Listo: desde cero'); }
+      render();
+      if (reset) setTimeout(() => $('#spReset').scrollIntoView({ block:'nearest' }), 20);
+    };
     $('#spQuick').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
     $$('.sp-card', view).forEach(c => c.addEventListener('click', e => {
       const f = e.target.closest('[data-fav]'), d = e.target.closest('[data-del]');
