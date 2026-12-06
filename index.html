@@ -376,6 +376,7 @@ h2.sec{margin:12px 0 8px}
 .sp-head .seg button{padding:5px 10px}
 .sp-qs{font-size:12px;color:var(--amber2);border:1px solid rgba(240,168,58,.4);border-radius:20px;padding:3px 10px;white-space:nowrap}
 .sp-tip2{color:#d8ccb8}
+.sp-sess{font-size:15px;color:var(--ink)}.sp-sess b{color:var(--amber2)}
 .sp-adj{display:flex;align-items:center;justify-content:center;gap:10px}
 .sp-adj button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:20px;line-height:1;padding:0}
 .sp-adj button:hover{border-color:var(--amber)}
@@ -489,7 +490,7 @@ body.sp-focus .top{display:none}
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.16</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.17</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -1058,7 +1059,7 @@ VIEWS.home = () => {
       </div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.16 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.17 · Tu progreso se guarda en este dispositivo.</p>`;
   return {};
 };
 
@@ -2359,6 +2360,7 @@ const SPEX = (() => {
       else if (!n.p && ex.pick === 'down') n.p = 'd';
     });
     ex.slots = ex.notes.reduce((a, n) => a + n.len, 0);
+    { const lb = ex.slots / ex.npb; ex.unit = Number.isInteger(lb) ? lb : lb * 2; }
     ex.hasBend = ex.notes.some(n => n.b);
     ex.hasLeg = ex.notes.some(n => n.t);
     ex.phased = ex.notes.every(n => n.ph);
@@ -2414,7 +2416,7 @@ function spMonth(){
 }
 function spMonthHTML(){
   const m = spMonth();
-  if (!m.length) return 'Acá vas a ver cuánto subís en el mes. Marcá <b>✓ Limpio</b> cuando un ejercicio te sale bien y se guarda tu récord.';
+  if (!m.length) return 'Acá vas a ver cuánto subís en el mes. Tu récord se guarda solo: es el tramo más rápido que tocás entero.';
   const since = m.slice(0, 2).every(x => x.since);
   return `📈 ${since ? 'Desde que empezaste' : 'Este mes'}: ` + m.slice(0, 2).map(x =>
     `<b>${SPF[x.fam]}: ${x.from} → ${x.now} BPM</b>`).join(' · ');
@@ -2434,40 +2436,47 @@ function spQuickPick(){
 // Compás de ejemplo (lo toca la app) + compás de cuenta. Después sube +4 BPM cada 4 compases desde el 70%
 // hasta tu récord y sigue por arriba de a +4 cada 2 compases hasta +10%: cada tramo de arriba que tocás
 // entero es récord nuevo. Al final, 2 ráfagas cortas (+15%) y se asienta en el tempo de trabajo (88%).
-function spPlan(R, quick, demo){
-  const bars = [], add = (bpm, n, kind) => { for (let i = 0; i < n; i++) bars.push({ bpm:Math.max(30, Math.min(300, Math.round(bpm))), kind }); };
+function spPlan(R, quick, demo, L){
+  L = L || 4;   // tiempos que dura una vuelta del ejercicio
+  const bars = [], add = (bpm, n, kind, beats) => { for (let i = 0; i < n; i++) bars.push({ bpm:Math.max(30, Math.min(300, Math.round(bpm))), kind, beats:beats || L }); };
   const start = Math.round(R * 0.7);
   let step = 4; if ((R - start) / step > 8) step = Math.ceil((R - start) / 8);
-  const per = quick ? 2 : 4;
-  if (demo) add(start, 1, 'demo');
-  add(start, 1, 'count');
+  // vueltas por escalón: 2 (o más si la vuelta es muy corta, para que cada escalón dure ~4 compases)
+  const reps = L >= 12 ? 1 : Math.max(2, Math.round(16 / L)), per = quick ? Math.max(1, Math.ceil(reps / 2)) : reps;
+  if (demo){ add(start, 1, 'cue', 4); add(start, Math.max(1, Math.round(4 / L)), 'demo'); }   // pulso, ejemplo (al menos un compás)
+  add(start, 1, 'count', 4);   // tu turno
   for (let b = start; b < R; b += step) add(b, per, 'climb');
   add(R, per, 'climb');
-  for (let b = R + 4; b <= Math.round(R * 1.1); b += 4) add(b, 2, 'climb');
-  const W = Math.round(R * 0.88);
-  for (let k = 0; k < 2; k++){ add(R * 1.15, 1, 'burst'); add(W, 1, 'rest'); }
-  add(W, quick ? 6 : 8, 'work');
+  for (let b = R + 4; b <= Math.round(R * 1.1); b += 4) add(b, Math.max(1, Math.ceil(per / 2)), 'climb');
+  const W = Math.round(R * 0.88), bu = Math.max(1, Math.round(4 / L));
+  for (let k = 0; k < 2; k++){ add(R * 1.15, bu, 'burst'); add(W, 1, 'rest', 4); }
+  add(W, spWorkUnits(L, quick), 'work');
   if (quick){   // que cada ejercicio de la sesión rápida dure unos 3 minutos
-    const dur = () => bars.reduce((a, b) => a + 240 / b.bpm, 0);
-    let n = 0; while (dur() < 170 && n++ < 24) add(W, 1, 'work');
+    const dur = () => bars.reduce((a, b) => a + b.beats * 60 / b.bpm, 0);
+    let n = 0; while (dur() < 170 && n++ < 40) add(W, 1, 'work');
   }
   return bars;
 }
-const spSilent = k => k === 'count' || k === 'demo';
+const spWorkUnits = (L, quick) => Math.max(1, Math.round((quick ? 24 : 32) / (L || 4)));
+const spSilent = k => k === 'count' || k === 'demo' || k === 'cue';
+const spCount = k => k === 'count' || k === 'cue';
 function spRamp(host, bars, R, hasRec, Rz){
   Rz = Rz || R;
   const showRec = R >= Rz * 0.75;   // si arrancás muy por arriba de tu récord, la línea del récord queda fuera de la vista
   const bp = bars.filter(b => !spSilent(b.kind)).map(b => b.bpm);
   const W = Math.max(300, Math.min(900, Math.round(host.clientWidth || 600))), H = 126, N = bars.length;
   const lo = Math.min(showRec ? R : Infinity, ...bp) * 0.9, hi = Math.max(R, ...bp) * 1.08;
-  const X = b => 10 + b / Math.max(1, N) * (W - 20);
+  const cum = [0]; bars.forEach(b => cum.push(cum[cum.length - 1] + (b.beats || 4)));
+  const T = cum[N] || 1;
+  const X = b => 10 + b / T * (W - 20);
+  const mid = g => X((cum[g.i0] + cum[g.i0 + g.n]) / 2);
   const Y = v => 114 - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * 104;
   const segs = [];
   bars.forEach((b, i) => { const l = segs[segs.length - 1]; if (l && l.bpm === b.bpm && l.kind === b.kind) l.n++; else segs.push({ bpm:b.bpm, kind:b.kind, i0:i, n:1 }); });
-  const pts = segs.filter(s => !spSilent(s.kind)).map(s => [X(s.i0 + s.n / 2), Y(s.bpm)]);
+  const pts = segs.filter(s => !spSilent(s.kind)).map(s => [mid(s), Y(s.bpm)]);
   if (pts.length){
     const f = segs.find(s => !spSilent(s.kind)), l = segs[segs.length - 1];
-    pts.unshift([X(f.i0), Y(f.bpm)]); pts.push([X(l.i0 + l.n), Y(l.bpm)]);
+    pts.unshift([X(cum[f.i0]), Y(f.bpm)]); pts.push([X(cum[l.i0 + l.n]), Y(l.bpm)]);
   }
   let d = pts.length ? `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}` : '';
   for (let i = 0; i < pts.length - 1; i++){
@@ -2478,7 +2487,7 @@ function spRamp(host, bars, R, hasRec, Rz){
   const z = (a, b, col) => `<rect x="0" y="${Y(b)}" width="${W}" height="${Math.max(0, Y(a) - Y(b))}" fill="${col}"/>`;
   const tro = segs.find(s => s.kind === 'climb' && s.bpm >= R);
   const lab = hasRec ? 'récord' : 'meta';
-  const tx = tro ? X(tro.i0 + tro.n / 2) : W * 0.6;
+  const tx = tro ? mid(tro) : W * 0.6;
   let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
     <defs><clipPath id="rpPast"><rect class="rp-cp" x="0" y="0" width="0" height="${H}"/></clipPath>
     <clipPath id="rpFut"><rect class="rp-cf" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>
@@ -2487,14 +2496,14 @@ function spRamp(host, bars, R, hasRec, Rz){
     <text x="${tx - 8}" y="${Y(R) - 5}" font-size="13">🏆</text>
     <text x="${Math.min(tx + 10, W - (tro ? 168 : 70))}" y="${Y(R) - 7}" fill="#f0a83a" font-size="10">${lab} ${R}${tro ? (hasRec ? ' · pasarlo = bonus XP' : ' · tu primer récord') : ''}</text>`;
   else s += `<text x="8" y="14" fill="#f0a83a" font-size="10">🏆 ${lab} ${R}: arrancás por arriba</text>`;
-  segs.filter(g => g.kind === 'burst').forEach(g => s += `<text x="${X(g.i0 + g.n / 2) - 5}" y="${Y(g.bpm) - 6}" font-size="11">⚡</text>`);
+  segs.filter(g => g.kind === 'burst').forEach(g => s += `<text x="${mid(g) - 5}" y="${Y(g.bpm) - 6}" font-size="11">⚡</text>`);
   const wk = segs.filter(g => g.kind === 'work').pop();
   { // 1 sube · 2 si se ensucia, pará · 3 trabajás donde cuesta pero sale limpio
     const cl = segs.filter(g => g.kind === 'climb'), top = cl.reduce((a, g) => !a || g.bpm > a.bpm ? g : a, null);
-    const mk = (g, n, col, dy) => g ? `<circle cx="${X(g.i0 + g.n / 2)}" cy="${Y(g.bpm) + dy}" r="8" fill="${col}"/><text x="${X(g.i0 + g.n / 2)}" y="${Y(g.bpm) + dy + 3.5}" font-size="10" font-weight="700" fill="#17110b" text-anchor="middle">${n}</text>` : '';
+    const mk = (g, n, col, dy) => g ? `<circle cx="${mid(g)}" cy="${Y(g.bpm) + dy}" r="8" fill="${col}"/><text x="${mid(g)}" y="${Y(g.bpm) + dy + 3.5}" font-size="10" font-weight="700" fill="#17110b" text-anchor="middle">${n}</text>` : '';
     s += mk(cl[0], 1, '#79c97b', -14) + mk(top, 2, '#ef6a5e', -14) + mk(wk, 3, '#79c97b', -14);
   }
-  if (wk) s += `<text x="${X(wk.i0 + wk.n / 2)}" y="${Math.min(H - 2, Y(wk.bpm) + 15)}" fill="#79c97b" font-size="10" text-anchor="middle">trabajo ${wk.bpm}</text>`;
+  if (wk) s += `<text x="${mid(wk)}" y="${Math.min(H - 2, Y(wk.bpm) + 15)}" fill="#79c97b" font-size="10" text-anchor="middle">trabajo ${wk.bpm}</text>`;
   s += `<path class="rp-path" d="${d}" fill="none" stroke="#f1e8da" stroke-width="3" stroke-linecap="round" clip-path="url(#rpPast)"/>
     <path class="rp-fut" d="${d}" fill="none" stroke="#f1e8da" stroke-width="2" opacity=".3" stroke-dasharray="1 6" stroke-linecap="round" clip-path="url(#rpFut)"/>
     <circle class="rp-halo" r="11" fill="#f0a83a" opacity=".2" cx="-20" cy="-20"/><circle class="rp-dot" r="5.5" fill="#f0a83a" cx="-20" cy="-20"/>
@@ -2506,14 +2515,15 @@ function spRamp(host, bars, R, hasRec, Rz){
   const cp_ = el.querySelector('.rp-cp'), cf = el.querySelector('.rp-cf'), dot = el.querySelector('.rp-dot'), halo = el.querySelector('.rp-halo'), nx = el.querySelector('.rp-next');
   return {
     pos(bp){
-      const x = X(Math.max(0, Math.min(N, bp))), y = yAt(x);
+      const x = X(Math.max(0, Math.min(T, bp))), y = yAt(x);
       cp_.setAttribute('width', x); cf.setAttribute('x', x); cf.setAttribute('width', W - x);
       dot.setAttribute('cx', x); dot.setAttribute('cy', y); halo.setAttribute('cx', x); halo.setAttribute('cy', y);
-      const bi = Math.floor(bp), cur = bars[bi];
+      let bi = 0; while (bi < N - 1 && cum[bi + 1] <= bp) bi++;
+      const cur = bars[bi];
       let txt = '';
       if (cur){
         let j = bi + 1; while (j < N && (bars[j].bpm === cur.bpm || spSilent(bars[j].kind))) j++;
-        if (j < N){ const k = j - bi - (bp - bi); const nb = Math.ceil(k - 0.001); txt = bars[j].kind === 'burst' ? `⚡ ráfaga en ${nb} compás${nb > 1 ? 'es' : ''}` : `próximo: ${bars[j].bpm} en ${nb} compás${nb > 1 ? 'es' : ''}`; }
+        if (j < N){ const sec = Math.max(1, Math.round((cum[j] - bp) * 60 / cur.bpm)); txt = bars[j].kind === 'burst' ? `⚡ ráfaga en ${sec} s` : `próximo: ${bars[j].bpm} en ${sec} s`; }
         else txt = 'último tramo';
       }
       nx.textContent = txt;
@@ -2681,8 +2691,8 @@ function dSnare(t){
 }
 const dHat = (t, open) => dNoise(t, 'highpass', 7000, open ? 0.11 : 0.08, open ? 0.22 : 0.045);
 const SP_GROOVES = [['click','Click'],['rock','Rock'],['grunge','Grunge'],['blues','Blues']];
-function spBeatSound(g, t, beat, spb){
-  if (g === 'click') return dClick(t, beat === 0);
+function spBeatSound(g, t, beat, spb, acc){
+  if (g === 'click') return dClick(t, acc != null ? acc : beat === 0);
   const sw = g === 'blues' ? spb * 2 / 3 : spb / 2;
   if (g === 'grunge'){ dHat(t, true); if (beat === 0 || beat === 2) dKick(t); if (beat === 1) dKick(t + sw); }
   else { dHat(t); dHat(t + sw); if (beat === 0 || beat === 2) dKick(t); if (g === 'rock' && beat === 2) dKick(t + sw); }
@@ -2804,14 +2814,15 @@ VIEWS.spx = () => {
   // con la guía sonando por parlantes, el micrófono escucharía a la app: ahí se pausa (con auriculares, no)
   const micOk = () => MIC.on && !(guide === 'all' && !phones && !ex.song);
   let auto = store.get('spAuto2', true);   // automático: si dejás de tocar, la app entiende que se ensució
-  let bars = spPlan(R0, !!quick, !ex.song);
+  const U = ex.song ? 4 : ex.unit;   // una vuelta del ejercicio, en tiempos
+  let bars = spPlan(R0, !!quick, !ex.song && guide !== 'none', U);
   const st = { running:false, paused:false, autoP:false, done:false, curBar:0, curBeat:0, curEv:-1, curSlot:0,
                bi:0, beat:0, tNext:0, evI:0, slotIn:0, q:[], timer:0, raf:0, limp:0, suc:0, newRec:false,
                playSec:0, lastFrame:0, bleed:0, lastSound:0, loud:0, lastBeat:null, bendRes:[], bendBuf:[], healthT:0, unlocked:null,
-               segClean:true, segStart:0, bOk:0, bBad:0 };
+               segClean:true, segStart:0, bOk:0, bBad:0, techo:null, top:0, trabajo:null };
   let board = null, ramp = null;
   const famTxt = ex.song ? 'MIS TEMAS' : `${SPF[ex.fam].toUpperCase()} · NIVEL ${ex.lvl} DE 4`;
-  const kindTxt = { demo:'🔊 escuchá: así se toca', count:'preparate: te toca a vos',  climb:'subiendo', down:'bajando: Espacio cuando salga limpio', burst:'⚡ ráfaga: soltate', rest:'respirá', work:'tempo de trabajo' };
+  const kindTxt = { cue:'escuchá el pulso: ahora viene el ejemplo', demo:'🔊 escuchá: así se toca', count:'te toca a vos',  climb:'subiendo', down:'bajando: Espacio cuando salga limpio', burst:'⚡ ráfaga: soltate', rest:'respirá', work:'tempo de trabajo' };
 
   view.innerHTML = `<div class="ghead sp-head"><button class="back" data-go="speed">← Velocidad</button>
     <h2><small>${famTxt}</small>${esc(ex.name)}</h2>
@@ -2852,11 +2863,15 @@ VIEWS.spx = () => {
   function rampPos(){
     if (!ramp) return;
     let bp = 0;
-    if (st.lastBeat){ const lb = st.lastBeat, now = ac().currentTime; bp = lb.bar + (lb.beat + Math.max(0, Math.min(1, (now - lb.t) / lb.spb))) / 4; }
+    if (st.lastBeat){
+      const lb = st.lastBeat, now = ac().currentTime;
+      let c = 0; for (let i = 0; i < lb.bar && i < bars.length; i++) c += bars[i].beats || 4;
+      bp = c + lb.beat + Math.max(0, Math.min(1, (now - lb.t) / lb.spb));
+    }
     ramp.pos(bp);
   }
   function beatsHTML(){
-    if (ex.phased && !(bars[st.curBar] && bars[st.curBar].kind === 'count')){
+    if (ex.phased && !(bars[st.curBar] && spCount(bars[st.curBar].kind))){
       let h = '', idx = 0;
       ex.notes.forEach((n, j) => n.ph.forEach((p, k) => {
         const cur = st.running && j === st.curEv && k === st.curSlot;
@@ -2865,20 +2880,25 @@ VIEWS.spx = () => {
       }));
       return h;
     }
-    return [0,1,2,3].map(b => `<i class="${st.running && b === st.curBeat ? 'on' : st.running && b < st.curBeat ? 'past' : ''}"></i>`).join('');
+    const cb = st.curBeat % 4;
+    return [0,1,2,3].map(b => `<i class="${st.running && b === cb ? 'on' : st.running && b < cb ? 'past' : ''}"></i>`).join('');
   }
   function ctl(){
     const run = st.running;
     $('#spCtl').innerHTML = `
-      ${ex.song ? '' : `<span class="sp-opt sp-gl">Guía ${chips('gd', [['demo','Solo el ejemplo'],['all','Todo el ejercicio']], guide)}</span>`}
-      ${guide === 'all' && !ex.song ? `<label class="check sp-opt" title="Sin auriculares, el micrófono se pausa mientras suena la guía (si no, escucharía a la app)"><input type="checkbox" id="spPhones" ${phones ? 'checked' : ''}> 🎧 Uso auriculares${MIC.on && !phones ? ' <small>(🎤 en pausa)</small>' : ''}</label>` : ''}
+      ${ex.song ? '' : `<span class="sp-opt sp-gl">Ejemplo ${chips('gd', [['demo','Al empezar'],['all','Siempre'],['none','No']], guide)}</span>`}
+      ${guide === 'all' && !ex.song ? `<label class="check sp-opt" title="Sin auriculares, el micrófono se pausa mientras suena la guía (si no, escucharía a la app)"><input type="checkbox" id="spPhones" ${phones ? 'checked' : ''}> 🎧 Auriculares${MIC.on && !phones ? ' <small>(🎤 en pausa)</small>' : ''}</label>` : ''}
       <span class="sp-opt">${chips('grv', SP_GROOVES, groove)}</span>
       <label class="check sp-opt" title="Necesita el micrófono"><input type="checkbox" id="spAuto" ${auto ? 'checked' : ''}> Automático 🎤${auto && !MIC.on ? ' <b style="color:var(--amber2)">(prendé el micrófono)</b>' : ''}</label>
       ${!run && !ex.song ? `<button class="btn ghost sp-opt" id="spListen">${lis ? SPI.stop + ' Parar' : '🔊 Escuchar'}</button>` : ''}
-      ${ex.hasBend ? `<button class="btn ghost sp-opt" id="spHelpB">❓ Cómo funciona</button>` : ''}
+      ${ex.hasBend ? `<button class="btn ghost sp-opt" id="spHelpB" title="Cómo funciona la curva">❓</button>` : ''}
       `;
     bindChips($('#spCtl'), (k, v) => {
-      if (k === 'gd'){ guide = v; store.set('spGuide', v); ctl(); guideBadge(); return; }
+      if (k === 'gd'){
+        guide = v; store.set('spGuide', v);
+        if (!st.running){ bars = spPlan(R0, !!quick, !ex.song && guide !== 'none', U); drawRamp(); $('#spBpm').textContent = bars[0].bpm; }
+        ctl(); guideBadge(); return;
+      }
       groove = v; const G = store.get('spGroove', {}); G[ex.id] = v; store.set('spGroove', G);
     });
     if ($('#spPhones')) $('#spPhones').onchange = e => { phones = e.target.checked; store.set('spPhones', phones); ctl(); };
@@ -2893,9 +2913,9 @@ VIEWS.spx = () => {
     const stop = `<button class="sp-mk gray" id="spStop">${SPI.stop} Terminar <kbd>Esc</kbd></button>`;
     const k = st.running && bars[st.curBar] ? bars[st.curBar].kind : '';
     const main = {
-      climb:['bad', '✗ Ya se ensucia: bajar'], down:['ok', '✓ Acá me quedo'],
+      climb:['bad', '✗ Ya se ensucia: bajar'], down:st.locked ? ['idle', `Te quedás en ${st.locked}`] : ['ok', '✓ Acá me quedo'],
       work:['idle', 'Tempo de trabajo'], burst:['idle', '⚡ Ráfaga: soltate'], rest:['idle', 'Respirá'],
-      demo:['idle', '🔊 Escuchá el ejemplo'], count:['idle', 'Preparate…']
+      cue:['idle', 'Ahora viene el ejemplo…'], demo:['idle', '🔊 Escuchá el ejemplo'], count:['idle', 'Te toca: preparate…']
     }[k] || ['idle', '…'];
     $('#spMarks').className = 'sp-marks' + (st.running && !st.paused ? ' three' : '');
     $('#spMarks').innerHTML = !st.running
@@ -2953,9 +2973,10 @@ VIEWS.spx = () => {
       const bar = bars[st.bi];
       if (!bar){ st.q.push({ t:st.tNext, type:'end' }); clearInterval(st.timer); st.timer = 0; return; }
       const spb = 60 / bar.bpm, t = st.tNext;
-      if (bar.kind === 'count' && st.beat === 0){ st.evI = 0; st.slotIn = 0; }   // después de la cuenta, el ejercicio arranca del principio
-      if (spSilent(bar.kind)) dClick(t, st.beat === 0); else spBeatSound(groove, t, st.beat, spb);
-      st.q.push({ t, type:'beat', bar:st.bi, beat:st.beat, spb, kind:bar.kind, bpm:bar.bpm });
+      const B = bar.beats || 4;
+      if (st.beat === 0){ st.evI = 0; st.slotIn = 0; }   // cada vuelta arranca del principio del ejercicio
+      if (spSilent(bar.kind)) dClick(t, st.beat === 0); else spBeatSound(groove, t, st.beat % 4, spb, st.beat === 0);
+      st.q.push({ t, type:'beat', bar:st.bi, beat:st.beat, beats:B, spb, kind:bar.kind, bpm:bar.bpm });
       if ((playing(bar.kind) || bar.kind === 'demo') && !ex.song){
         for (let k = 0; k < ex.npb; k++){
           const ts = t + k * spb / ex.npb;
@@ -2969,7 +2990,7 @@ VIEWS.spx = () => {
         }
       }
       st.tNext += spb; st.beat++;
-      if (st.beat === 4){ st.beat = 0; st.bi++; }
+      if (st.beat >= B){ st.beat = 0; st.bi++; }
     }
   }
   function frame(){
@@ -2981,18 +3002,20 @@ VIEWS.spx = () => {
       if (it.type === 'beat'){
         const prevBar = bars[st.curBar], prevKind = prevBar && prevBar.kind;
         if (it.bar !== st.curBar) newBar(prevBar, bars[it.bar]);
-        if (it.kind === 'count' && it.beat === 0 && st.curEv !== -1){ st.curEv = -1; updBoard(); }
+        if (spCount(it.kind) && it.beat === 0 && st.curEv !== -1){ st.curEv = -1; updBoard(); }
         st.curBar = it.bar; st.curBeat = it.beat; st.lastBeat = it;
         $('#spBpm').textContent = it.bpm;
-        const nPlay = bars.filter(b => !spSilent(b.kind)).length, done = bars.slice(0, it.bar + 1).filter(b => !spSilent(b.kind)).length;
-        $('#spSub').textContent = it.kind === 'count' ? `BPM · ${4 - it.beat}…` : it.kind === 'demo' ? 'BPM · ejemplo' : `BPM · compás ${done}/${nPlay}`;
-        $('#spKind').textContent = kindTxt[it.kind];
+        const tr = tramos(it.bar);
+        $('#spSub').textContent = spCount(it.kind) ? `BPM · ${4 - it.beat}…` : it.kind === 'demo' ? 'BPM · ejemplo' : `BPM · tramo ${tr[0]}/${tr[1]}`;
+        $('#spKind').textContent = st.locked && it.kind === 'down' ? `te quedás en ${st.locked}` : kindTxt[it.kind];
         if (ex.song) $('#spPct').textContent = Math.round(it.bpm / ex.orig * 100) + '%';
-        if ($('#spBW')) $('#spBW').classList.toggle('rest', it.kind === 'rest' || it.kind === 'count');
+        if ($('#spBW')) $('#spBW').classList.toggle('rest', it.kind === 'rest' || spCount(it.kind));
         if (playing(it.kind) && spSilent(prevKind)){ st.lastSound = performance.now() + 2000; }
         if (it.kind !== prevKind) marks();
+        if (it.kind === 'climb' && it.bpm > st.top) st.top = it.bpm;
+        if (it.kind === 'work' || it.kind === 'down') st.trabajo = it.bpm;
         guideBadge();
-        phase(it.kind === 'count' ? String(4 - it.beat) : it.kind === 'demo' && !ex.phased ? 'EJEMPLO' : it.kind === 'rest' ? 'RESPIRÁ' : ex.phased ? null : '');
+        phase(it.kind === 'cue' ? `EJEMPLO EN ${4 - it.beat}` : it.kind === 'count' ? `TU TURNO · ${4 - it.beat}` : it.kind === 'demo' && !ex.phased ? 'EJEMPLO' : it.kind === 'rest' ? 'RESPIRÁ' : ex.phased ? null : '');
         $('#spBeats').innerHTML = beatsHTML();
       } else if (it.type === 'ev'){
         const prev = ex.notes[st.curEv], kb = bars[st.curBar] && bars[st.curBar].kind;
@@ -3001,7 +3024,7 @@ VIEWS.spx = () => {
         if (ex.phased) $('#spBeats').innerHTML = beatsHTML();
       } else if (it.type === 'slot'){
         st.curSlot = it.k;
-        if (ex.phased){ $('#spBeats').innerHTML = beatsHTML(); const ev = ex.notes[st.curEv]; if (ev && bars[st.curBar].kind !== 'count') phase(ev.ph[it.k] === '—' ? '' : ev.ph[it.k].toUpperCase()); }
+        if (ex.phased){ $('#spBeats').innerHTML = beatsHTML(); const ev = ex.notes[st.curEv]; if (ev && !spCount(bars[st.curBar].kind)) phase(ev.ph[it.k] === '—' ? '' : ev.ph[it.k].toUpperCase()); }
       }
     }
     rampPos();
@@ -3016,6 +3039,12 @@ VIEWS.spx = () => {
   }
   // Palabra grande sobre el mástil: 4-3-2-1 en la cuenta, EJEMPLO, y en los bends PÚA / SUBÍ / SOSTENÉ / BAJÁ
   function guideBadge(){ const g = $('#spGd'); if (g) g.hidden = !(guide === 'all' && st.running && !st.paused && playing(bars[st.curBar] && bars[st.curBar].kind)); }
+  // tramo = escalón de la curva (varias vueltas al mismo tempo)
+  function tramos(bi){
+    let n = 0, cur = 0, prev = null;
+    bars.forEach((b, i) => { if (spSilent(b.kind)) return; if (!prev || prev.bpm !== b.bpm || prev.kind !== b.kind) n++; prev = b; if (i === bi) cur = n; });
+    return [cur, n];
+  }
   function phase(t){ const el = $('#spPh'); if (!el || t == null) return; el.textContent = t; el.classList.toggle('on', !!t); }
   // Cada tramo que tocaste entero (sin parar ni marcar "se ensució") cuenta como limpio
   function newBar(prev, cur){
@@ -3041,12 +3070,13 @@ VIEWS.spx = () => {
     if (bar.kind === 'climb'){
       // baja −4 por compás; cuando cuesta pero sale limpio apretás Espacio y se queda ahí.
       // Si no apretás nada, para en el tempo de trabajo.
-      const F = Math.min(bar.bpm - 4, Math.max(Math.round(bar.bpm * 0.8), Math.round(Math.min((rec || R0) * 0.88, bar.bpm * 0.9)))), per = quick ? 6 : 8, t = [];
-      for (let b = bar.bpm - 4; b > F; b -= 4) t.push({ bpm:b, kind:'down' });
-      for (let i = 0; i < per; i++) t.push({ bpm:F, kind:'work' });
+      const F = Math.min(bar.bpm - 4, Math.max(Math.round(bar.bpm * 0.8), Math.round(Math.min((rec || R0) * 0.88, bar.bpm * 0.9)))), t = [];
+      const du = Math.max(1, Math.round(4 / U));   // cada escalón de bajada: ~1 compás, en vueltas enteras
+      for (let b = bar.bpm - 4; b > F; b -= 4) for (let i = 0; i < du; i++) t.push({ bpm:b, kind:'down', beats:U });
+      for (let i = 0; i < spWorkUnits(U, quick); i++) t.push({ bpm:F, kind:'work', beats:U });
       toast('Bajando: Espacio cuando salga limpio'); return t;
     }
-    if (bar.kind === 'work'){ toast('−4 BPM'); return bars.slice(from).map(b => ({ bpm:Math.max(30, b.bpm - 4), kind:b.kind })); }
+    if (bar.kind === 'work'){ toast('−4 BPM'); return bars.slice(from).map(b => ({ bpm:Math.max(30, b.bpm - 4), kind:b.kind, beats:b.beats })); }
     return bars.slice(from);
   }
   function setAdj(d){
@@ -3055,7 +3085,7 @@ VIEWS.spx = () => {
     adj = n - Math.round(R0base * 0.7);
     const A = store.get('spAdj', {}); if (adj) A[ex.id] = adj; else delete A[ex.id]; store.set('spAdj', A);
     R0 = Math.max(25, R0base + Math.round(adj / 0.7));
-    bars = spPlan(R0, !!quick, !ex.song);
+    bars = spPlan(R0, !!quick, !ex.song && guide !== 'none', U);
     $('#spBpm').textContent = bars[0].bpm; $('#spSub').textContent = 'BPM' + (adj ? ' · ajustado' : '');
     if (ex.song) $('#spPct').textContent = Math.round(bars[0].bpm / ex.orig * 100) + '%';
     drawRamp();
@@ -3083,12 +3113,13 @@ VIEWS.spx = () => {
     if (!st.running || st.paused) return;
     st.paused = true; st.autoP = isAuto; clearInterval(st.timer); st.timer = 0; st.q = [];
     const bar = bars[st.curBar]; st.segClean = false;
+    if (isAuto && bar.kind === 'climb' && st.techo == null) st.techo = bar.bpm;
     if (isAuto && (bar.kind === 'climb' || bar.kind === 'work' || bar.kind === 'down')){
       // dejaste de tocar = se ensució: al volver, cuenta y la curva ya más abajo
       st.suc++;
       const tail = lowerTail(bar, st.curBar);
-      bars = bars.slice(0, st.curBar).concat([{ bpm:tail[0] ? tail[0].bpm : bar.bpm, kind:'count' }], tail);
-    } else bars.splice(st.curBar, 0, { bpm:bar.bpm, kind:'count' });   // al seguir: un compás de cuenta y se retoma donde estabas
+      bars = bars.slice(0, st.curBar).concat([{ bpm:tail[0] ? tail[0].bpm : bar.bpm, kind:'count', beats:4 }], tail);
+    } else bars.splice(st.curBar, 0, { bpm:bar.bpm, kind:'count', beats:4 });   // al seguir: un compás de cuenta y se retoma donde estabas
     st.bi = st.curBar; st.beat = 0; st.lastBeat = null; st.bleed = 0;
     $('#spKind').textContent = isAuto ? 'En pausa: arrancá a tocar y sigue' : 'En pausa';
     drawRamp(); ctl(); marks();
@@ -3106,12 +3137,13 @@ VIEWS.spx = () => {
     flashBtn($('#spMain'), 'flash');
     if (bar.kind === 'climb') return dirty();
     if (bar.kind === 'down'){
+      if (st.locked) return;
       const nr = setRecord(bar.bpm);
       const from = Math.max(st.curBar + 1, st.beat > 0 ? st.bi + 1 : st.bi), t = [];
-      for (let i = 0; i < (quick ? 6 : 8); i++) t.push({ bpm:bar.bpm, kind:'work' });
-      bars = bars.slice(0, from).concat(t); drawRamp();
+      for (let i = 0; i < spWorkUnits(U, quick); i++) t.push({ bpm:bar.bpm, kind:'work', beats:U });
+      bars = bars.slice(0, from).concat(t); drawRamp(); st.trabajo = bar.bpm;
       if (!nr){ sfx('ok'); toast(`Te quedás en ${bar.bpm} 👌`); }
-      st.lockAt = st.curBar; marks();
+      st.locked = bar.bpm; marks(); $('#spKind').textContent = `te quedás en ${bar.bpm}`;
       return;
     }
     toast(bar.kind === 'work' ? 'Ya estás en tu tempo de trabajo' : 'Es la ráfaga: soltate');
@@ -3120,6 +3152,7 @@ VIEWS.spx = () => {
   function dirty(){
     if (!st.running || st.paused) return;
     const bar = bars[st.curBar]; if (!bar || spSilent(bar.kind)) return;
+    if (bar.kind === 'climb' && st.techo == null) st.techo = bar.bpm;
     st.suc++; st.segClean = false;
     if (bar.kind === 'burst' || bar.kind === 'rest'){ toast('Normal: la ráfaga es para estirarte'); return; }
     if (bar.kind === 'down') return;   // ya está bajando
@@ -3141,9 +3174,26 @@ VIEWS.spx = () => {
     e.plays = (e.plays || 0) + 1; e.last = dkey(new Date()); e.sec = (e.sec || 0) + Math.round(st.playSec);
     if (rec) e.rec = rec; R[ex.id] = e; store.set('spRec', R);
   }
+  // Guarda el techo (dónde se ensució) y el tempo de trabajo de cada sesión
+  function saveSess(){
+    if (st.playSec <= 20 || (!st.techo && !st.top)) return null;
+    const A = store.get('spSess', {}), h = A[ex.id] || [];
+    h.push({ d:dkey(new Date()), t:st.techo || st.top, clean:!st.techo, w:st.trabajo });
+    A[ex.id] = h.slice(-12); store.set('spSess', A);
+    return A[ex.id];
+  }
+  function sessHTML(h){
+    if (!h) return '';
+    const e = h[h.length - 1];
+    let t = e.clean ? `Hoy llegaste arriba de todo (<b>${e.t}</b>) sin que se ensucie` : `Hoy se ensució en <b>${e.t}</b>`;
+    if (e.w) t += ` y trabajaste en <b>${e.w}</b>`;   // el techo es la mejor señal de progreso, aunque el récord no se mueva
+    const last = h.slice(-5).map(x => x.t);
+    return `<p class="sub sp-sess">${t}.</p>` + (last.length > 1 ? `<p class="sub sp-sess">Tu techo, últimas veces: ${last.map((v, i) => i === last.length - 1 ? `<b>${v}</b>` : v).join(' → ')}</p>` : '');
+  }
   function finish(){
     if (st.done) return;
     st.done = true; st.running = false; stopEngine();
+    const sess = saveSess();
     MIC.onLevel = MIC.onPitch = null; document.body.classList.remove('sp-focus');
     saveStats();
     const xp = 6 + Math.min(12, Math.round(st.playSec / 20)) + (st.newRec ? 15 : 0);
@@ -3157,8 +3207,8 @@ VIEWS.spx = () => {
     view.innerHTML = `<div class="ghead"><button class="back" data-go="speed">← Velocidad</button><h2><small>${famTxt}</small>${esc(ex.name)}</h2></div>` + resultHTML({
       title: st.newRec ? '¡NUEVO RÉCORD!' : 'BIEN AHÍ',
       big: rec ? rec : '—', bigSub: ex.song ? `BPM récord · ${rec ? Math.round(rec / ex.orig * 100) : 0}% del original` : 'BPM récord limpio',
-      rows: [['Antes', oldRec || '—'], ['Próximo tempo de trabajo', W + ' BPM'], ['XP', st.playSec > 20 ? '+' + xp : '—']],
-      extra: tips.map(t => `<p class="sub">${t}</p>`).join('') + `<p class="sub">${spMonthHTML()}</p>`,
+      rows: [['Récord antes', oldRec || '—'], ['Techo de hoy', st.techo || st.top || '—'], ['XP', st.playSec > 20 ? '+' + xp : '—']],
+      extra: sessHTML(sess) + tips.map(t => `<p class="sub">${t}</p>`).join('') + `<p class="sub">${spMonthHTML()}</p>`,
       next: quick && !last ? `Siguiente ejercicio (${quick.i + 2} de ${quick.list.length}) →` : null
     });
     const home = view.querySelector('.r-btns [data-go="home"]'); if (home){ home.dataset.go = 'speed'; home.textContent = 'Volver a Velocidad'; }
@@ -3172,12 +3222,12 @@ VIEWS.spx = () => {
     if (!st.running || !micOk()) return;
     const now = performance.now(), kind = bars[st.curBar] && bars[st.curBar].kind;
     if (kind === 'demo') return;   // está sonando el ejemplo de la app
-    if (kind === 'count' && !st.paused){ st.bleed = Math.max(st.bleed, rms); return; }   // cuánto se oye el click solo
+    if (spCount(kind) && !st.paused){ st.bleed = Math.max(st.bleed, rms); return; }   // cuánto se oye el click solo
     const th = Math.max(MIC.gate, st.bleed * 1.8 + 0.002);
     if (rms > th){ st.loud++; if (st.loud >= 2) st.lastSound = Math.max(st.lastSound, now); } else st.loud = 0;
     if (!auto) return;
     if (st.paused && st.autoP && st.loud >= 3) resume();
-    else if (!st.paused && playing(kind) && bars[st.curBar] && now - st.lastSound > Math.max(3500, 2 * 240000 / bars[st.curBar].bpm)) pause(true);
+    else if (!st.paused && playing(kind) && bars[st.curBar] && now - st.lastSound > Math.max(3500, 8 * 60000 / bars[st.curBar].bpm)) pause(true);
   };
   if (ex.hasBend) MIC.onPitch = mf => {
     if (!micOk()) return;
