@@ -534,13 +534,120 @@ body.sp-focus .top{display:none}
   .sp-ft{display:none}
   .sp-qs{order:6}
 }
+/* Acordes */
+.chl{background:none;border:0;padding:0;color:var(--amber2);font-weight:700;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;font-size:inherit}
+.chl:hover{color:var(--amber)}
+.ch-tabs button small{font-size:11px;background:var(--panel2);border-radius:10px;padding:1px 6px;margin-left:3px;color:var(--amber2)}
+.ch-pick{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.ch-roots button{min-width:44px;font-weight:700;font-size:14px}
+.ch-types button{font-size:13px}
+.chips .ch-more{border-style:dashed}
+.ch-main{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
+.ch-info{padding:14px 16px}
+.ch-name{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ch-name b{font-family:var(--head);font-size:44px;line-height:1}
+.ch-name span{color:var(--mute);font-size:15px}
+.ch-star{margin-left:auto;background:none;border:1px solid var(--line);border-radius:10px;font-size:22px;line-height:1;padding:4px 9px;color:var(--mute)}
+.ch-star.on{color:var(--amber);border-color:var(--amber)}
+.ch-nts{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.ch-nt{display:flex;flex-direction:column;align-items:center;min-width:46px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+.ch-nt b{font-family:var(--head);font-size:19px}
+.ch-nt small{font-size:10.5px;color:var(--mute)}
+.ch-nt.r{border-color:var(--amber)}.ch-nt.r b{color:var(--amber2)}
+.ch-nt.off{opacity:.4}
+.ch-d{color:var(--mute);font-size:13.5px;line-height:1.45;margin:8px 0 12px}
+.ch-btns{display:flex;flex-wrap:wrap;gap:7px}
+.ch-btns .btn{padding:7px 12px;font-size:13px}
+.ch-btns .btn.on{border-color:var(--amber);color:var(--amber2)}
+.ch-btns .chl{align-self:center}
+.ch-vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-bottom:8px}
+.ch-lab button{padding:4px 10px;font-size:12px}
+.ch-vs{display:flex;gap:10px;flex-wrap:wrap}
+.ch-v{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:8px 8px 4px;width:178px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}
+.ch-v:hover{border-color:var(--mute)}
+.ch-v.sel{border-color:var(--amber);background:linear-gradient(180deg,rgba(240,168,58,.1),var(--panel))}
+.ch-v.easy{border-color:var(--ok)}
+.ch-v.easy.sel{background:linear-gradient(180deg,rgba(121,201,123,.12),var(--panel))}
+.ch-tag{font-size:10px;letter-spacing:.06em;color:var(--mute);font-weight:700;text-align:center;min-height:13px}
+.ch-v.sel .ch-tag{color:var(--amber2)}.ch-v.easy .ch-tag{color:var(--ok)}
+svg.ch-dg{display:block;width:150px;height:auto}
+.ch-easyb{margin-top:10px;background:rgba(121,201,123,.08);border:1px dashed var(--ok);border-radius:12px;padding:9px 14px;color:var(--ink);font-size:13.5px}
+.ch-easyb b{color:var(--ok)}
+.ch-easyp{margin:10px 0 0;font-size:13px;color:var(--mute);line-height:1.45;max-width:640px}
+.ch-easyp b{color:var(--ok)}
+.ch-why{margin-top:14px;padding:12px 16px}
+.ch-why summary{cursor:pointer;font-family:var(--head);font-size:17px}
+.ch-why p{line-height:1.5;margin:10px 0 0;font-size:14px}
+.ch-ul{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14px}
+.ch-sm{font-size:12.5px;color:var(--mute);line-height:1.45}
+.ch-neck,.ch-capo,.ch-chk{margin-top:14px}
+.ch-ph{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:10px}
+.ch-ph b{font-family:var(--head);font-size:18px}.ch-ph span{font-size:12.5px;color:var(--mute);flex:1;min-width:220px}
+.ch-capo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ch-capo p{line-height:1.6;margin:8px 0 0}
+.ch-capo .chips{display:inline-flex;vertical-align:middle;margin:2px 4px}
+.ch-capo .chips button{padding:3px 9px}
+.ch-chk{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ch-chkdg svg.ch-dg{width:180px}
+.ch-chkt{flex:1;min-width:240px}
+.ch-chkq{font-family:var(--head);font-size:23px;margin:6px 0 2px}
+.ch-chkr{font-family:var(--head);font-size:20px;margin:8px 0 2px;color:var(--mute)}
+.ch-chkr.ok{color:var(--ok)}.ch-chkr.bad{color:#ffb4ac}
+.ch-chkt .ch-btns{margin-top:10px}
+.ch-qbtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ch-qbtns .btn{padding:7px 12px;font-size:13px}
+.ch-qr p{line-height:1.5;margin:8px 0 0}
+.ch-qn{font-family:var(--head);font-size:34px;line-height:1.1}
+.ch-qn span{font-family:var(--body);font-size:15px;color:var(--mute);margin-left:8px}
+.ch-slash{background:rgba(240,168,58,.08);border:1px solid rgba(240,168,58,.3);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.ch-qr .ch-btns{margin-top:10px}
+.ch-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.ch-step{padding:12px 14px;display:flex;flex-direction:column}
+.ch-step h4{font-family:var(--head);font-size:20px;margin:3px 0 4px;font-weight:600}
+.ch-step p{font-size:13.5px;line-height:1.45;margin:0 0 8px;flex:1}
+.ch-step p .ch-sm{display:block;margin-top:4px}
+.ch-step .btn{align-self:flex-start;padding:6px 12px;font-size:13px;margin-top:6px}
+svg.ch-strip{display:block;width:100%;height:auto;max-height:80px}
+.ch-asi{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ch-asi>div:last-child{flex:1;min-width:240px}
+.ch-asi p{line-height:1.5;margin:8px 0}
+.ch-asidg{display:flex;gap:6px}
+.ch-empty{max-width:620px}.ch-empty p{line-height:1.5}
+.ch-revbox{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;margin-bottom:14px}
+.ch-favs{display:flex;gap:10px;flex-wrap:wrap}
+.ch-fav{position:relative}
+.ch-favb{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:10px 8px 4px;width:150px;display:flex;flex-direction:column;align-items:center;color:var(--ink)}
+.ch-favb:hover{border-color:var(--amber)}
+.ch-favb b{font-family:var(--head);font-size:24px;line-height:1}.ch-favb span{font-size:11.5px;color:var(--mute);margin-bottom:2px}
+.ch-favb svg.ch-dg{width:120px}
+.ch-favx{position:absolute;top:5px;right:6px;background:none;border:0;color:var(--mute);font-size:13px;z-index:1}
+.ch-rev{max-width:560px;margin:0 auto;text-align:center}
+.ch-revq{font-family:var(--head);font-size:64px;line-height:1.05;margin:10px 0}
+.ch-revq span{display:block;font-family:var(--body);font-size:15px;color:var(--mute)}
+.ch-revdg{display:flex;justify-content:center}.ch-revdg svg.ch-dg{width:190px}
+.ch-revbtns{justify-content:center;margin-top:12px}
+.btn.ch-ok{background:var(--ok);color:#10200f}.btn.ch-bad{background:transparent;border:1.5px solid var(--bad);color:#ffb4ac}
+.sp-chl{display:inline-block;margin-left:6px;font-size:13px}
+@media (max-width:900px){ .ch-main{grid-template-columns:1fr} .ch-capo{grid-template-columns:1fr} }
+@media (max-width:640px){
+  .ch-roots button{min-width:0;flex:1 0 13%;padding:6px 4px}
+  .ch-name b{font-size:36px}
+  .ch-vs{gap:8px}
+  .ch-v{width:calc(50% - 4px)}
+  .ch-v svg.ch-dg{width:100%;max-width:150px}
+  .ch-favb{width:calc(50vw - 22px)}
+  .ch-tabs{flex-wrap:wrap}.ch-tabs button{white-space:nowrap;padding:8px 8px;font-size:12.5px}
+  .ch-revq{font-size:52px}
+  .ch-qn{font-size:28px}
+  .ch-asidg svg.ch-dg{width:130px}
+}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.21</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.22</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -1050,6 +1157,8 @@ function go(name){
 document.addEventListener('click', e => {
   const tn = e.target.closest('#todayNext');
   if (tn){ e.preventDefault(); try { todayMark(CUR); } catch (er){} todayGoStep(+tn.dataset.i); return; }
+  const ch = e.target.closest('[data-ch]');
+  if (ch){ e.preventDefault(); const [p, i] = ch.dataset.ch.split(':'); chSet(+p, i); CH.tab = 'dic'; CH.rev = null; go('chords'); return; }
   const g = e.target.closest('[data-go]');
   if (g){ e.preventDefault(); go(g.dataset.go); }
 });
@@ -1114,6 +1223,13 @@ const CAMINO = [
   { n:2, t:'Tocar temas', d:'Power chords, cejillas, rasgueos, arpegios y capo.' },
   { n:3, t:'Entender y solear', d:'Tonalidad, escalas e improvisar sobre bases.' }
 ];
+function hmRevHTML(){
+  const favs = chFavs(), due = chDue();
+  return `<div class="hm-k" style="margin-top:12px">REPASO DE ACORDES <span>${favs.length ? (due.length ? `${due.length} para hoy` : 'al día ✓') : ''}</span></div>
+    ${favs.length ? (due.length ? `<button class="hm-ch hm-rev" data-go="chrev">⭐ Repasar ${due.length} acorde${due.length > 1 ? 's' : ''}</button>`
+      : `<p class="hm-p" style="margin-top:4px">Tus ${favs.length} acordes ⭐ están al día. <button class="chl" data-go="chmis">Ver</button></p>`)
+      : `<p class="hm-p" style="margin-top:4px">Marcá acordes con ⭐ en el <button class="chl" data-go="chdic">diccionario</button> y te los repaso.</p>`}`;
+}
 const soonChip = t => `<span class="hm-ch soon" title="Próximamente">${t}<small>pronto</small></span>`;
 const goChip = (t, go) => `<button class="hm-ch" data-go="${go}">${t}</button>`;
 VIEWS.home = () => {
@@ -1142,6 +1258,7 @@ VIEWS.home = () => {
       ${weekMini()}
       <div class="hm-k" style="margin-top:12px">LOGROS <span>${got.length} de ${LOGROS.length}</span></div>
       <div class="hm-lg">${got.map(l => `<span>${l[0]} ${l[1]}</span>`).join('')}${nogot.slice(0, Math.max(1, 4 - got.length)).map(l => `<span class="off">${l[0]} ${l[1]}</span>`).join('')}</div>
+      ${hmRevHTML()}
     </div>
   </div>
   <div class="hm-blocks">
@@ -1156,14 +1273,14 @@ VIEWS.home = () => {
     </div>
     <div class="hm-blk"><div class="hm-k">HERRAMIENTAS</div><h3>Para usar cuando quieras</h3>
       <p>Afinar, buscar acordes y entender las palabras de la música.</p>
-      <div class="hm-chs">${goChip('🎚 Afinador', 'tuner')}${soonChip('📖 Acordes')}${soonChip('❓ ¿Qué acorde es?')}${soonChip('💬 Palabras')}</div>
+      <div class="hm-chs">${goChip('🎚 Afinador', 'tuner')}${goChip('📖 Acordes', 'chdic')}${goChip('❓ ¿Qué acorde es?', 'chq')}${soonChip('💬 Palabras')}</div>
     </div>
     <div class="hm-blk"><div class="hm-k">EXTRA</div><h3>Para ir más allá</h3>
       <p>Para el que quiera leer música o seguir después del Camino.</p>
       <div class="hm-chs">${soonChip('🎼 Leer partitura')}${soonChip('🚀 Avanzado')}</div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.21 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.22 · Tu progreso se guarda en este dispositivo.</p>`;
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
@@ -3116,6 +3233,11 @@ VIEWS.speed = () => {
 };
 
 /* ---------- Velocidad: el ejercicio ---------- */
+const SH_KEY = { 'La menor':[9,'m'], 'Do':[0,'M'], 'Sol':[7,'M'], 'Mi menor':[4,'m'], 'Mi':[4,'M'] };
+function spChLinks(ex){
+  const ns = [...new Set((ex.notes || []).map(n => n.chName).filter(Boolean))].filter(n => SH_KEY[n]);
+  return ns.length ? ` <span class="sp-chl">Acordes: ${ns.map(n => chLink(...SH_KEY[n])).join(' · ')}</span>` : '';
+}
 VIEWS.spx = () => {
   const ex = spGet(SP.cur);
   if (!ex){ setTimeout(() => go('speed')); return {}; }
@@ -3147,7 +3269,7 @@ VIEWS.spx = () => {
     ${ex.song ? '' : `<div class="seg" id="spMode"><button data-v="board">Mástil</button><button data-v="tab">Tab</button></div>`}
     <button class="back" id="spFocus" title="Modo foco">⛶<span class="sp-ft"> Foco</span> <span class="kh">F</span></button>
     <span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>
-  <p class="sp-desc">${esc(ex.desc)}${ex.song ? '' : ` <span class="sp-tip2">💡 ${esc(ex.tip)}</span>`}</p>
+  <p class="sp-desc">${esc(ex.desc)}${ex.song ? '' : ` <span class="sp-tip2">💡 ${esc(ex.tip)}</span>`}${spChLinks(ex)}</p>
   ${ex.song || spShapesOk() ? '' : `<div class="tnote">Ojo: los ejercicios están escritos para afinación estándar (también sirven Drop D y las afinaciones bajadas). Con ${TUNINGS[S.tuning].label} las formas no coinciden.</div>`}
   <div class="sp-health" id="spHealth" hidden>🤲 Aflojá la mano: soltá los hombros y sacudí los dedos unos segundos.</div>
   ${ex.song ? `<div class="panel sp-song"><div class="n">${esc(ex.name)}</div><div class="p">${esc(ex.part || 'Tema')} · original ≈ ${ex.orig} BPM</div>
@@ -3586,6 +3708,623 @@ VIEWS.spx = () => {
     }
   };
 };
+
+/* ============ Acordes: diccionario, ¿qué acorde es?, cómo se arma, capo y mis acordes ============ */
+// Tipos de acorde: iv = distancias desde la base en trastes (semitonos); dg = cómo se llama cada nota del acorde
+const CHT = [
+  { id:'M', sym:'', n:'mayor', iv:[0,4,7], dg:['1','3','5'], d:'Suena alegre, luminoso.',
+    w:'Es <b>mayor</b> porque la tercera está a <b>4 trastes</b> de la base. Eso lo hace sonar alegre.' },
+  { id:'m', sym:'m', n:'menor', iv:[0,3,7], dg:['1','b3','5'], d:'Suena triste, oscuro.',
+    w:'Es <b>menor</b> (la "m") porque la tercera está a <b>3 trastes</b> de la base: uno menos que en el mayor, y por eso suena triste.' },
+  { id:'7', sym:'7', n:'séptima', iv:[0,4,7,10], dg:['1','3','5','b7'], d:'Tiene tensión: suena a blues y pide pasar a otro acorde.',
+    w:'Es un mayor con algo más: el <b>7</b> quiere decir que además tiene la séptima, <b>10 trastes</b> arriba de la base.' },
+  { id:'m7', sym:'m7', n:'menor séptima', iv:[0,3,7,10], dg:['1','b3','5','b7'], d:'Menor, pero más suave y relajado.',
+    w:'Es un <b>menor</b> (tercera a 3 trastes) con la <b>séptima</b> (10 trastes): por eso <b>m7</b>.' },
+  { id:'maj7', sym:'maj7', n:'séptima mayor', iv:[0,4,7,11], dg:['1','3','5','7'], d:'Suave y soñador: suena a jazz o bossa.',
+    w:'<b>maj7</b> es "séptima mayor": un mayor con la nota que está a <b>11 trastes</b>, justo un traste antes de volver a la base.' },
+  { id:'sus2', sym:'sus2', n:'suspendido 2', iv:[0,2,7], dg:['1','2','5'], d:'Ni alegre ni triste: abierto, queda en el aire.',
+    w:'<b>sus</b> es "suspendido": no tiene tercera, así que no es ni mayor ni menor. En su lugar va la <b>segunda</b>, a 2 trastes de la base.' },
+  { id:'sus4', sym:'sus4', n:'suspendido 4', iv:[0,5,7], dg:['1','4','5'], d:'Queda colgado y pide volver al mayor.',
+    w:'<b>sus</b> es "suspendido": no tiene tercera, así que no es ni mayor ni menor. En su lugar va la <b>cuarta</b>, a 5 trastes de la base.' },
+  { id:'5', sym:'5', n:'power chord', iv:[0,7], dg:['1','5'], d:'Solo base y quinta: el sonido del rock con distorsión.',
+    w:'El <b>5</b> (power chord) tiene solo la base y la <b>quinta</b>, a 7 trastes. Sin tercera no es mayor ni menor, por eso suena tan firme con distorsión.' },
+  { id:'dim', sym:'dim', n:'disminuido', iv:[0,3,6], dg:['1','b3','b5'], d:'Muy tenso: suena a suspenso.', more:1,
+    w:'<b>dim</b> es "disminuido": tercera menor (3 trastes) y la quinta bajada un traste (<b>6 trastes</b>).' },
+  { id:'aug', sym:'aug', n:'aumentado', iv:[0,4,8], dg:['1','3','#5'], d:'Raro y misterioso, como un sueño.', more:1,
+    w:'<b>aug</b> es "aumentado": tercera mayor (4 trastes) y la quinta subida un traste (<b>8 trastes</b>).' },
+  { id:'add9', sym:'add9', n:'con novena', iv:[0,4,7,14], dg:['1','3','5','9'], d:'Un mayor con brillo extra.', more:1,
+    w:'<b>add9</b> es "agregale la novena": un mayor más la segunda nota de la escala, pero una octava arriba (<b>14 trastes</b>).' },
+  { id:'6', sym:'6', n:'sexta', iv:[0,4,7,9], dg:['1','3','5','6'], d:'Dulce, suena retro.', more:1,
+    w:'El <b>6</b> es un mayor con la <b>sexta</b>, a 9 trastes de la base.' },
+  { id:'9', sym:'9', n:'novena', iv:[0,4,7,10,14], dg:['1','3','5','b7','9'], d:'Un 7 con más color: funk y blues.', more:1,
+    w:'El <b>9</b> es un 7 (con la séptima a 10 trastes) y además la <b>novena</b> (14 trastes).' },
+  // Solo para reconocer en "¿Qué acorde es?"
+  { id:'m7b5', sym:'m7b5', n:'semidisminuido', iv:[0,3,6,10], dg:['1','b3','b5','b7'], d:'Tenso y triste a la vez.', hide:1 },
+  { id:'dim7', sym:'dim7', n:'disminuido séptima', iv:[0,3,6,9], dg:['1','b3','b5','6'], d:'El más tenso de todos.', hide:1 },
+  { id:'7sus4', sym:'7sus4', n:'séptima suspendido', iv:[0,5,7,10], dg:['1','4','5','b7'], d:'Un 7 que queda colgado.', hide:1 },
+  { id:'m6', sym:'m6', n:'menor sexta', iv:[0,3,7,9], dg:['1','b3','5','6'], d:'Menor con un toque misterioso.', hide:1 },
+  { id:'madd9', sym:'madd9', n:'menor con novena', iv:[0,3,7,14], dg:['1','b3','5','9'], d:'Menor con brillo.', hide:1 }
+];
+const chT = id => CHT.find(t => t.id === id) || CHT[0];
+const DGX = { '1':'la base: le da el nombre', '3':'la tercera mayor: lo hace alegre', 'b3':'la tercera menor: lo hace triste',
+  '5':'la quinta: le da cuerpo', 'b5':'la quinta bajada: tensión', '#5':'la quinta subida: suspenso', 'b7':'la séptima: tensión, suena a blues',
+  '7':'la séptima mayor: suave', '2':'la segunda: color abierto', '9':'la novena: la segunda, una octava arriba', '4':'la cuarta: queda colgado',
+  '6':'la sexta: dulce' };
+const DGS = { '1':0, '2':2, 'b3':3, '3':4, '4':5, 'b5':6, '5':7, '#5':8, '6':9, 'b7':10, '7':11, '9':14 };
+const STD6 = [40, 45, 50, 55, 59, 64];   // cuerdas de la 6 (grave) a la 1 (aguda), afinación estándar
+const chRootName = pc => NAMES[S.names][pc];
+const chSym = (pc, id) => chRootName(pc) + chT(id).sym;
+const chLong = (pc, id) => `${NAMES.lat[pc]} ${chT(id).n}`;
+// Nombre de cada nota del acorde con la letra que corresponde (La-Do-Mi, Fa-Lab-Do); si queda raro (Mi#), el nombre simple
+const LETS = ['C','D','E','F','G','A','B'], LETPC = [0,2,4,5,7,9,11], LETLAT = { C:'Do', D:'Re', E:'Mi', F:'Fa', G:'Sol', A:'La', B:'Si' };
+function chSpell(rpc, dg){
+  const num = +dg.replace(/[b#]/g, ''), L = (LETS.indexOf(NAMES.en[rpc][0]) + num - 1) % 7, pc = pcOf(rpc + DGS[dg]);
+  const acc = ((pc - LETPC[L]) % 12 + 18) % 12 - 6;
+  if (acc < -1 || acc > 1 || (acc === 1 && (L === 2 || L === 6)) || (acc === -1 && (L === 0 || L === 3))) return NAMES[S.names][pc];
+  return (S.names === 'lat' ? LETLAT[LETS[L]] : LETS[L]) + (acc === 1 ? '#' : acc === -1 ? 'b' : '');
+}
+const chDegOf = (rpc, id, m) => { const T = chT(id), k = T.iv.findIndex(i => pcOf(rpc + i) === pcOf(m)); return k < 0 ? '' : T.dg[k]; };
+
+// Formas abiertas comunes: trastes de la cuerda 6 a la 1 (x = no se toca) y dedos (0 = ninguno)
+const CH_OPEN = {
+  '0:M':['x32010','032010'], '0:7':['x32310','032410'], '0:maj7':['x32000','032000'], '0:add9':['x32030','021030'],
+  '0:sus4':['x33011','034011'], '0:6':['x32210','042310'],
+  '2:M':['xx0232','000132'], '2:m':['xx0231','000231'], '2:7':['xx0212','000213'], '2:m7':['xx0211','000211'],
+  '2:maj7':['xx0222','000111'], '2:sus2':['xx0230','000130'], '2:sus4':['xx0233','000134'], '2:5':['xx023x','000130'],
+  '2:6':['xx0202','000102'], '2:dim':['xx0131','000132'],
+  '4:M':['022100','023100'], '4:m':['022000','023000'], '4:7':['020100','020100'], '4:m7':['020000','020000'],
+  '4:maj7':['021100','031200'], '4:sus2':['024400','013400'], '4:sus4':['022200','023400'], '4:5':['022xxx','012000'],
+  '4:6':['022120','023140'], '4:9':['020102','020103'], '4:aug':['032110','043120'], '4:add9':['024100','024100'],
+  '5:maj7':['xx3210','003210'],
+  '7:M':['320003','210003'], '7:7':['320001','320001'], '7:maj7':['320002','320001'], '7:6':['320000','210000'],
+  '7:add9':['3x0203','200103'], '7:sus4':['3x0013','300014'],
+  '9:M':['x02220','001230'], '9:m':['x02210','002310'], '9:7':['x02020','002030'], '9:m7':['x02010','002010'],
+  '9:maj7':['x02120','002130'], '9:sus2':['x02200','001200'], '9:sus4':['x02230','001230'], '9:5':['x022xx','001200'],
+  '9:6':['x02222','001111'], '9:add9':['x02420','001420'],
+  '11:7':['x21202','021304']
+};
+const VO = (fr, fi) => ({ fr:[...fr].map(c => c === 'x' ? null : parseInt(c, 36)), fi:[...fi].map(c => +c || 0) });
+// Formas móviles: forma de Mi (base en la 6ª) y forma de La (base en la 5ª). Desplazamiento desde el traste de la base.
+const CH_TPL = {
+  E:{ M:[[0,2,2,1,0,0],[1,3,4,2,1,1]], m:[[0,2,2,0,0,0],[1,3,4,1,1,1]], '7':[[0,2,0,1,0,0],[1,3,1,2,1,1]],
+      m7:[[0,2,0,0,0,0],[1,3,1,1,1,1]], maj7:[[0,null,1,1,0,null],[1,0,3,4,2,0]], sus4:[[0,2,2,2,0,0],[1,2,3,4,1,1]],
+      '5':[[0,2,2,null,null,null],[1,3,4,0,0,0]], dim:[[0,1,2,0,null,null],[1,2,3,1,0,0]],
+      aug:[[0,null,2,1,1,null],[1,0,4,2,3,0]], '6':[[0,2,2,1,2,0],[1,3,3,2,4,1]], '9':[[0,2,0,1,0,2],[1,3,1,2,1,4]] },
+  A:{ M:[[null,0,2,2,2,0],[0,1,2,3,4,1]], m:[[null,0,2,2,1,0],[0,1,3,4,2,1]], '7':[[null,0,2,0,2,0],[0,1,3,1,4,1]],
+      m7:[[null,0,2,0,1,0],[0,1,3,1,2,1]], maj7:[[null,0,2,1,2,0],[0,1,3,2,4,1]], sus2:[[null,0,2,2,0,0],[0,1,3,4,1,1]],
+      sus4:[[null,0,2,2,3,0],[0,1,2,3,4,1]], '5':[[null,0,2,2,null,null],[0,1,3,4,0,0]], dim:[[null,0,1,2,1,null],[0,1,2,4,3,0]],
+      aug:[[null,0,3,2,2,null],[0,1,4,2,3,0]], '6':[[null,0,2,2,2,2],[0,1,3,3,3,3]], add9:[[null,0,2,4,2,0],[0,1,2,4,3,1]],
+      '9':[[null,0,-1,0,0,0],[0,2,1,3,3,3]] }
+};
+function chShape(pc, id, sh){
+  const t = CH_TPL[sh][id]; if (!t) return null;
+  let r = pcOf(pc - (sh === 'E' ? 4 : 9));
+  if (t[0].some(o => o != null && r + o < 0)) r += 12;
+  const fr = t[0].map(o => o == null ? null : r + o);
+  const fi = fr.map((f, i) => !f ? 0 : (r === 0 ? Math.max(1, t[1][i] - 1) : t[1][i]));
+  return { fr, fi, shape:sh, r, kind: r === 0 ? 'open' : 'move' };
+}
+// Si no hay forma conocida, busca una que se pueda tocar (4 trastes como mucho, la base abajo)
+function chSearch(pc, id){
+  const T = chT(id), need = new Set(T.iv.map(i => pcOf(pc + i))), opt5 = T.iv.length >= 4 ? pcOf(pc + 7) : -1;
+  const minS = id === '5' ? 2 : 4, found = [];
+  for (let b = 1; b <= 10; b++){
+    const ch = STD6.map(o => {
+      const c = [null]; if (b <= 3 && need.has(pcOf(o))) c.push(0);
+      for (let f = b; f < b + 4; f++) if (need.has(pcOf(o + f))) c.push(f);
+      return c;
+    });
+    const cur = [];
+    const rec = i => {
+      if (i === 6){
+        const on = cur.map((f, k) => f == null ? -1 : k).filter(k => k >= 0);
+        if (on.length < minS || on[on.length - 1] - on[0] + 1 !== on.length) return;
+        if (pcOf(STD6[on[0]] + cur[on[0]]) !== pc) return;
+        const got = new Set(on.map(k => pcOf(STD6[k] + cur[k])));
+        if ([...need].some(p => !got.has(p) && p !== opt5)) return;
+        const pr = on.filter(k => cur[k] > 0); if (!pr.length) return;
+        const mn = Math.min(...pr.map(k => cur[k])), mx = Math.max(...pr.map(k => cur[k]));
+        let fingers = pr.length, barre = false;
+        if (fingers > 4){
+          const at = pr.filter(k => cur[k] === mn), lo = at[0];
+          if (on.some(k => k > lo && cur[k] === 0)) return;
+          fingers = 1 + pr.filter(k => cur[k] !== mn).length; barre = true;
+          if (fingers > 4) return;
+        }
+        const score = on.length * 3 - (mx - mn) - fingers * 0.5 - mn * 0.3 + (cur.includes(0) ? 1 : 0);
+        found.push({ fr:cur.slice(), score, mn, barre });
+        return;
+      }
+      for (const f of ch[i]){ cur[i] = f; rec(i + 1); }
+    };
+    rec(0);
+  }
+  found.sort((a, b) => b.score - a.score);
+  const out = [];
+  for (const v of found){
+    if (out.some(o => Math.abs(o.mn - v.mn) < 3)) continue;
+    const pr = v.fr.map((f, k) => f > 0 ? k : -1).filter(k => k >= 0).sort((a, b) => v.fr[a] - v.fr[b] || a - b);
+    const fi = [0,0,0,0,0,0]; let n = 1;
+    pr.forEach(k => { if (v.barre && v.fr[k] === v.mn) fi[k] = 1; else fi[k] = v.barre ? ++n : n++; });
+    out.push({ fr:v.fr, fi, kind: v.mn <= 3 && v.fr.includes(0) ? 'open' : 'gen', r:v.mn });
+    if (out.length >= 2) break;
+  }
+  return out;
+}
+const CH_VC = {};
+function chVoicings(pc, id){
+  const key = pc + ':' + id; if (CH_VC[key]) return CH_VC[key];
+  const out = [], seen = new Set();
+  const add = v => { if (!v) return; const k = v.fr.join(','); if (seen.has(k)) return; seen.add(k); out.push(v); };
+  if (CH_OPEN[key]) add(Object.assign(VO(...CH_OPEN[key]), { kind:'open' }));
+  ['E','A'].map(s => chShape(pc, id, s)).filter(Boolean).sort((a, b) => a.r - b.r).forEach(add);
+  if (out.length < 2) chSearch(pc, id).forEach(v => out.length < 3 && add(v));
+  return (CH_VC[key] = out.slice(0, 3));
+}
+// Versión fácil (sin cejilla) para los mayores y menores que no tienen forma abierta
+function chEasy(pc, id){
+  if (id !== 'M' && id !== 'm') return null;
+  if (CH_OPEN[pc + ':' + id]) return null;
+  const v = ['E','A'].map(s => chShape(pc, id, s)).filter(Boolean).sort((a, b) => a.r - b.r)[0], r = v.r, M = id === 'M';
+  if (v.shape === 'E') return { fr:[null, null, r + 2, M ? r + 1 : r, r, r], fi:[0, 0, 3, M ? 2 : 1, 1, 1], kind:'easy' };
+  return { fr:[null, r, r + 2, r + 2, M ? r + 2 : r + 1, null], fi: M ? [0,1,2,3,4,0] : [0,1,3,4,2,0], kind:'easy' };
+}
+const chBarre = v => {
+  for (let f = 1; f <= 24; f++){
+    const k = v.fr.map((x, i) => x === f && v.fi[i] === 1 ? i : -1).filter(i => i >= 0);
+    if (k.length >= 2) return { f, a:k[0], b:k[k.length - 1] };
+  }
+  return null;
+};
+function chTag(v){
+  if (v.kind === 'easy') return 'VERSIÓN FÁCIL · SIN CEJILLA';
+  if (v.kind === 'open') return 'ABIERTO';
+  const b = chBarre(v);
+  if (v.shape) return `${b ? 'CEJILLA' : 'MÓVIL'} · FORMA DE ${v.shape === 'E' ? 'MI' : 'LA'} · TRASTE ${v.r}`;
+  return `${b ? 'CEJILLA' : 'OTRA FORMA'} · TRASTE ${v.r}`;
+}
+// Diagrama: cuerdas verticales (6 a la izquierda), trastes horizontales.
+// o.lab: 'dedos' | 'notas' | 'grados'; o.st: estado por cuerda al revisar ('now' | 'ok' | 'bad')
+function chSVG(v, pc, id, o = {}){
+  const lab = o.lab || 'dedos', st = o.st || [];
+  const pr = v.fr.filter(f => f > 0), mx = pr.length ? Math.max(...pr) : 0, mn = pr.length ? Math.min(...pr) : 0;
+  const base = mx <= 4 ? 1 : mn, rows = Math.max(4, mx - base + 1);
+  const X = i => 26 + i * 21, top = 28, RH = 26, W = 26 + 5 * 21 + 18, H = top + rows * RH + 8;
+  const col = { now:'#f0a83a', ok:'#79c97b', bad:'#ef6a5e' };
+  const txt = (i, f) => { const m = STD6[i] + f; return lab === 'notas' ? nn(m) : lab === 'grados' ? chDegOf(pc, id, m) : ''; };
+  let g = `<svg class="ch-dg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (base === 1) g += `<rect x="${X(0) - 2}" y="${top - 5}" width="${5 * 21 + 4}" height="5" fill="#ece3d0"/>`;
+  else g += `<text x="${X(0) - 14}" y="${top + RH / 2 + 4}" font-size="12" fill="#a89b88" text-anchor="middle">${base}</text>`;
+  for (let r = 1; r <= rows; r++) g += `<line x1="${X(0)}" x2="${X(5)}" y1="${top + r * RH}" y2="${top + r * RH}" stroke="#7d7466" stroke-width="1.5"/>`;
+  for (let i = 0; i < 6; i++){
+    const c = col[st[i]] || '#cfc8bc';
+    g += `<line x1="${X(i)}" x2="${X(i)}" y1="${top}" y2="${top + rows * RH}" stroke="${c}" stroke-width="${st[i] ? 2.6 : 1 + (5 - i) * 0.22}"/>`;
+  }
+  const b = lab === 'dedos' ? chBarre(v) : null;
+  if (b) g += `<rect x="${X(b.a) - 9}" y="${top + (b.f - base + 0.5) * RH - 9}" width="${X(b.b) - X(b.a) + 18}" height="18" rx="9" fill="#f1e8da"/>
+    <text x="${(X(b.a) + X(b.b)) / 2}" y="${top + (b.f - base + 0.5) * RH + 4}" font-size="11" font-weight="700" fill="#17110b" text-anchor="middle">1</text>`;
+  v.fr.forEach((f, i) => {
+    const m = f == null ? null : STD6[i] + f, root = m != null && pcOf(m) === pc;
+    const fill = col[st[i]] || (root ? '#f0a83a' : '#f1e8da');
+    if (f == null){ g += `<text x="${X(i)}" y="18" font-size="12" fill="#a89b88" text-anchor="middle">✕</text>`; return; }
+    if (f === 0){
+      const t = txt(i, 0);
+      g += t ? `<circle cx="${X(i)}" cy="14" r="8.5" fill="none" stroke="${fill}" stroke-width="1.6"/><text x="${X(i)}" y="17.5" font-size="${t.length > 2 ? 8 : 9.5}" font-weight="700" fill="${fill}" text-anchor="middle">${t}</text>`
+                : `<circle cx="${X(i)}" cy="14" r="6" fill="none" stroke="${fill}" stroke-width="1.6"/>`;
+      return;
+    }
+    if (b && f === b.f && v.fi[i] === 1 && !st[i]) return;
+    const y = top + (f - base + 0.5) * RH, t = lab === 'dedos' ? (v.fi[i] || '') : txt(i, f);
+    g += `<circle cx="${X(i)}" cy="${y}" r="9.5" fill="${fill}"/>${t !== '' ? `<text x="${X(i)}" y="${y + 4}" font-size="${String(t).length > 2 ? 8.5 : 11}" font-weight="700" fill="#17110b" text-anchor="middle">${t}</text>` : ''}`;
+  });
+  return g + '</svg>';
+}
+const chMidis = v => v.fr.map((f, i) => f == null ? null : STD6[i] + f).filter(m => m != null);
+function chPlay(v, how = 'strum', d0 = 0){
+  if (!S.sound) return noSound();
+  chMidis(v).forEach((m, k) => how === 'strum' ? pluck(m, d0 + k * 0.032, 0.4) : pluck(m, d0 + k * 0.4, 0.5));
+}
+const chLink = (pc, id, txt) => `<button class="chl" data-ch="${pc}:${id}" title="Ver ${esc(chLong(pc, id))}">${txt || chSym(pc, id)}</button>`;
+const chStdOk = () => open().every((m, i) => m - open()[0] === STD[i] - STD[0]);
+
+// Mis acordes ⭐ y repaso espaciado: lo que sale bien vuelve cada vez más tarde
+const CH_DAYS = [0, 1, 3, 7, 14, 30];
+const chFavs = () => store.get('chFav', []);
+const chIsFav = (pc, id) => chFavs().includes(pc + ':' + id);
+function chToggleFav(pc, id){
+  const k = pc + ':' + id, f = chFavs(), rv = store.get('chRev', {});
+  if (f.includes(k)){ f.splice(f.indexOf(k), 1); delete rv[k]; }
+  else { f.push(k); rv[k] = { b:0, due:dkey(new Date()) }; }
+  store.set('chFav', f); store.set('chRev', rv);
+}
+const chDue = () => { const rv = store.get('chRev', {}), t = dkey(new Date()); return chFavs().filter(k => !rv[k] || rv[k].due <= t); };
+function chReviewed(k, ok){
+  const rv = store.get('chRev', {}), e = rv[k] || { b:0 };
+  e.b = ok ? Math.min(CH_DAYS.length - 1, e.b + 1) : 0;
+  const d = new Date(); d.setDate(d.getDate() + (ok ? CH_DAYS[e.b] : 1)); e.due = dkey(d);
+  rv[k] = e; store.set('chRev', rv);
+}
+
+const CH = { pc:store.get('chPc', 9), id:store.get('chId', 'm'), vi:0, lab:store.get('chLab', 'dedos'), tab:'dic',
+             more:false, easy:false, neck:false, capo:false, why:true, q:[null,null,null,null,null,null], rev:null };
+function chSet(pc, id){
+  CH.pc = pc; CH.id = id; CH.vi = 0; CH.easy = false; CH.more = !!chT(id).more || CH.more;
+  store.set('chPc', pc); store.set('chId', id);
+}
+VIEWS.chq = () => { CH.tab = 'que'; return VIEWS.chords(); };
+VIEWS.chmis = () => { CH.tab = 'mis'; CH.rev = null; return VIEWS.chords(); };
+VIEWS.chdic = () => { CH.tab = 'dic'; CH.rev = null; return VIEWS.chords(); };
+VIEWS.chrev = () => { CH.tab = 'mis'; CH.rev = { list:chDue(), i:0, shown:false, ok:0 }; return VIEWS.chords(); };
+VIEWS.chords = () => {
+  let chk = null, chkT = 0, board = null;
+  const stopChk = () => { clearTimeout(chkT); chk = null; MIC.onNote = null; MIC.expect = null; };
+  const head = () => `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>HERRAMIENTAS</small>Acordes</h2></div>
+    ${tuneNote()}${chStdOk() ? '' : `<div class="tnote">Los diagramas son para la afinación estándar. Con ${esc(TUNINGS[S.tuning].label)} algunas formas suenan distinto.</div>`}
+    <div class="tabs ch-tabs">
+      <button data-t="dic" class="${CH.tab === 'dic' ? 'on' : ''}">📖 Diccionario</button>
+      <button data-t="que" class="${CH.tab === 'que' ? 'on' : ''}">❓ ¿Qué acorde es?</button>
+      <button data-t="arma" class="${CH.tab === 'arma' ? 'on' : ''}">🧩 Cómo se arma</button>
+      <button data-t="mis" class="${CH.tab === 'mis' ? 'on' : ''}">⭐ Mis acordes${chFavs().length ? ` <small>${chFavs().length}</small>` : ''}</button>
+    </div><div id="chPane"></div>`;
+  function render(){
+    stopChk();
+    view.innerHTML = head();
+    $$('.ch-tabs button').forEach(b => b.onclick = () => { CH.tab = b.dataset.t; if (CH.tab !== 'mis') CH.rev = null; render(); });
+    ({ dic:dicR, que:queR, arma:armaR, mis:misR })[CH.tab]();
+  }
+  const pickHTML = () => {
+    const main = CHT.filter(t => !t.more && !t.hide), more = CHT.filter(t => t.more);
+    const tb = t => `<button data-id="${t.id}" class="${t.id === CH.id ? 'on' : ''}">${t.id === 'M' ? 'Mayor' : t.id === 'm' ? 'Menor' : t.sym}</button>`;
+    return `<div class="ch-pick">
+      <div class="chips ch-roots">${[...Array(12).keys()].map(p => `<button data-pc="${p}" class="${p === CH.pc ? 'on' : ''}">${chRootName(p)}</button>`).join('')}</div>
+      <div class="chips ch-types">${main.map(tb).join('')}<button id="chMore" class="ch-more ${CH.more ? 'on' : ''}">${CH.more ? 'menos' : 'más…'}</button>
+      ${CH.more ? more.map(tb).join('') : ''}</div></div>`;
+  };
+  const bindPick = again => {
+    $$('.ch-roots button').forEach(b => b.onclick = () => { chSet(+b.dataset.pc, CH.id); again(); });
+    $$('.ch-types button[data-id]').forEach(b => b.onclick = () => { chSet(CH.pc, b.dataset.id); again(); });
+    $('#chMore').onclick = () => { CH.more = !CH.more; if (!CH.more && chT(CH.id).more) chSet(CH.pc, 'M'); again(); };
+  };
+  const notesHTML = (pc, id) => chT(id).dg.map(d => `<span class="ch-nt ${d === '1' ? 'r' : ''}"><b>${chSpell(pc, d)}</b><small>${d === '1' ? 'base' : d}</small></span>`).join('');
+  const labSeg = () => `<div class="seg ch-lab">${[['dedos','Dedos'],['notas','Notas'],['grados','Grados']].map(([v, l]) => `<button data-lab="${v}" class="${CH.lab === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const bindLab = again => $$('[data-lab]').forEach(b => b.onclick = () => { CH.lab = b.dataset.lab; store.set('chLab', CH.lab); again(); });
+
+  /* --- Diccionario --- */
+  function dicR(){
+    stopChk();
+    const pc = CH.pc, id = CH.id, T = chT(id), vs = chVoicings(pc, id), easy = chEasy(pc, id);
+    const all = CH.easy && easy ? vs.concat([easy]) : vs;
+    if (CH.vi >= all.length) CH.vi = 0;
+    const v = all[CH.vi], fav = chIsFav(pc, id);
+    $('#chPane').innerHTML = pickHTML() + `
+    <div class="ch-main">
+      <div class="panel ch-info">
+        <div class="ch-name"><b>${chSym(pc, id)}</b><span>${chLong(pc, id)}</span>
+          <button class="ch-star ${fav ? 'on' : ''}" id="chStar" title="${fav ? 'Sacar de Mis acordes' : 'Guardar en Mis acordes para repasar'}">${fav ? '★' : '☆'}</button></div>
+        <div class="ch-nts">${notesHTML(pc, id)}</div>
+        <p class="ch-d">${T.d}</p>
+        <div class="ch-btns">
+          <button class="btn" id="chStrum">🔊 Rasgueado</button><button class="btn ghost" id="chArp">🔊 Nota por nota</button>
+          <button class="btn ghost" id="chChk">🎤 Revisar cuerda por cuerda</button>
+          <button class="btn ghost ${CH.neck ? 'on' : ''}" id="chNeckB">🎸 Ver en todo el mástil</button>
+          <button class="btn ghost ${CH.capo ? 'on' : ''}" id="chCapoB">Capo</button>
+        </div>
+      </div>
+      <div class="ch-right">
+        <div class="ch-vhead"><span>${all.length > 1 ? 'Formas de tocarlo · tocá una para elegirla' : 'Cómo se toca'}</span>${labSeg()}</div>
+        <div class="ch-vs">${all.map((x, k) => `<button class="ch-v ${k === CH.vi ? 'sel' : ''} ${x.kind === 'easy' ? 'easy' : ''}" data-vi="${k}">
+          <span class="ch-tag">${k === 0 && x.kind !== 'easy' ? '★ ' : ''}${chTag(x)}</span>${chSVG(x, pc, id, { lab:CH.lab })}</button>`).join('')}</div>
+        ${easy && !CH.easy ? `<button class="ch-easyb" id="chEasy">¿Te cuesta la cejilla? <b>Probá la versión fácil</b></button>` : ''}
+        ${easy && CH.easy ? `<p class="ch-easyp">🟢 <b>Versión fácil:</b> solo 4 cuerdas, sin cejilla. Suena igual de "${NAMES.lat[pc]}", un poco más liviano porque le faltan los graves. Cuando llegues a las cejillas, pasá a la completa.</p>` : ''}
+      </div>
+    </div>
+    <div id="chChkP"></div><div id="chNeckP"></div><div id="chCapoP"></div>
+    <details class="panel ch-why" ${CH.why ? 'open' : ''}><summary>¿Por qué se llama <b>${chSym(pc, id)}</b>?</summary>${whyHTML(pc, id)}</details>`;
+    bindPick(dicR); bindLab(dicR);
+    $$('.ch-v').forEach(b => b.onclick = () => { CH.vi = +b.dataset.vi; dicR(); chPlay(all[CH.vi]); });
+    $('#chStrum').onclick = () => chPlay(v);
+    $('#chArp').onclick = () => chPlay(v, 'arp');
+    $('#chStar').onclick = () => { chToggleFav(pc, id); toast(chIsFav(pc, id) ? '⭐ A Mis acordes' : 'Sacado'); dicR(); refreshTabs(); };
+    if ($('#chEasy')) $('#chEasy').onclick = () => { CH.easy = true; CH.vi = all.length; dicR(); chPlay(easy); };
+    $('#chChk').onclick = () => startChk(v, pc, id);
+    $('#chNeckB').onclick = () => { CH.neck = !CH.neck; dicR(); if (CH.neck) $('#chNeckP').scrollIntoView({ behavior:'smooth', block:'nearest' }); };
+    $('#chCapoB').onclick = () => { CH.capo = !CH.capo; dicR(); if (CH.capo) $('#chCapoP').scrollIntoView({ behavior:'smooth', block:'nearest' }); };
+    $('.ch-why').ontoggle = e => { CH.why = e.target.open; };
+    if (CH.neck) neckR(pc, id);
+    if (CH.capo) capoR(pc, id);
+  }
+  const refreshTabs = () => { const t = $('.ch-tabs [data-t="mis"]'); if (t) t.innerHTML = `⭐ Mis acordes${chFavs().length ? ` <small>${chFavs().length}</small>` : ''}`; };
+  function whyHTML(pc, id){
+    const T = chT(id);
+    const rows = T.dg.slice(1).map(d => `<li><b>${chSpell(pc, d)}</b> está a <b>${DGS[d]} trastes</b> de ${chSpell(pc, '1')}: es ${DGX[d]}.</li>`).join('');
+    return `<p><b>${chRootName(pc)}</b> porque la base (la nota principal, la que le da el nombre) es <b>${NAMES.lat[pc]}</b>${S.names === 'en' ? ` (en inglés ${NAMES.en[pc]})` : ''}.</p>
+      <p>${T.w}</p><ul class="ch-ul">${rows}</ul>
+      <p class="ch-sm">Los trastes se cuentan en una misma cuerda, subiendo desde la base. En <button class="chl" id="chToArma">Cómo se arma</button> lo ves paso a paso con sonido.</p>`;
+  }
+  document.addEventListener('click', toArma);
+  function toArma(e){ if (e.target.id === 'chToArma'){ CH.tab = 'arma'; render(); } }
+
+  /* --- Todo el mástil --- */
+  function neckR(pc, id){
+    const T = chT(id), set = new Set(T.iv.map(i => pcOf(pc + i)));
+    $('#chNeckP').innerHTML = `<div class="panel ch-neck"><div class="ch-ph"><b>${chSym(pc, id)} en todo el mástil</b>
+      <span>Todas las notas del acorde. Las naranjas son la base (${chSpell(pc, '1')}). Tocá un punto para escucharlo.</span><div class="seg ch-lab">${[['notas','Notas'],['grados','Grados']].map(([v, l]) => `<button data-lab="${v}" class="${(CH.lab === 'grados' ? 'grados' : 'notas') === v ? 'on' : ''}">${l}</button>`).join('')}</div></div><div class="boardwrap" id="chBoard"></div></div>`;
+    const bd = makeBoard($('#chBoard'), { frets:12, onClick:(s, f) => { if (set.has(pcOf(midiAt(s, f)))) pluck(midiAt(s, f)); } });
+    const mk = [];
+    for (let s = 0; s < 6; s++) for (let f = 0; f <= 12; f++){
+      const m = midiAt(s, f); if (!set.has(pcOf(m))) continue;
+      mk.push({ s, f, cls: pcOf(m) === pc ? 'root' : '', label: CH.lab === 'grados' ? chDegOf(pc, id, m) : nn(m) });
+    }
+    bd.set(mk);
+    $$('#chNeckP [data-lab]').forEach(b => b.onclick = () => { CH.lab = b.dataset.lab; store.set('chLab', CH.lab); dicR(); });
+  }
+
+  /* --- Capo --- */
+  function capoR(pc, id){
+    const c = store.get('chCapo', 2), snd = pcOf(pc + c);
+    const opts = [];
+    for (let k = 1; k <= 7; k++){ const sp = pcOf(pc - k); if (CH_OPEN[sp + ':' + id]) opts.push([k, sp]); }
+    $('#chCapoP').innerHTML = `<div class="panel ch-capo">
+      <div class="ch-cc"><div class="hm-k">CON EL CAPO PUESTO</div>
+        <p>Si ponés el capo en el traste ${chips('capo', [1,2,3,4,5,6,7].map(n => [String(n), String(n)]), String(c))}
+        y tocás la forma de <b>${chSym(pc, id)}</b>, suena ${chLink(snd, id)}.</p>
+        <p class="ch-sm">El capo sube todo: cada traste es medio tono más agudo. La forma es la misma, el nombre cambia.</p></div>
+      <div class="ch-cc"><div class="hm-k">PARA QUE SUENE ${esc(chSym(pc, id))} SIN CEJILLA</div>
+        ${CH_OPEN[pc + ':' + id] ? `<p>${chSym(pc, id)} ya tiene forma abierta: no necesitás capo.</p>` : ''}
+        ${opts.length ? `<ul class="ch-ul">${opts.slice(0, 3).map(([k, sp]) => `<li>Capo en el <b>traste ${k}</b> y tocás la forma de ${chLink(sp, id)}</li>`).join('')}</ul>`
+          : `<p>No hay una forma abierta de ${chT(id).n} que sirva con el capo: usá la cejilla.</p>`}</div></div>`;
+    bindChips($('#chCapoP'), (k, val) => { store.set('chCapo', +val); capoR(pc, id); });
+  }
+
+  /* --- Revisar cuerda por cuerda (micrófono) --- */
+  async function startChk(v, pc, id){
+    if (!MIC.on){ const ok = await micEnable(); if (!ok) return; }
+    stopChk();
+    chk = { v, pc, id, i:-1, st:v.fr.map(f => f == null ? null : ''), bad:{} };
+    nextStr();
+  }
+  function nextStr(){
+    if (!chk) return;
+    clearTimeout(chkT);
+    let i = chk.i + 1; while (i < 6 && chk.v.fr[i] == null) i++;
+    chk.i = i;
+    if (i >= 6) return chkEnd();
+    chk.st[i] = 'now';
+    const exp = STD6[i] + chk.v.fr[i];
+    MIC.expect = [exp];
+    MIC.onNote = m => {
+      if (!chk || chk.i !== i) return;
+      if (pcOf(m) === pcOf(exp)){ clearTimeout(chkT); chk.st[i] = chk.bad[i] ? 'bad' : 'ok'; chk.okNow = true; chkDraw('✓ ¡Bien!', ''); chkT = setTimeout(nextStr, 650); MIC.onNote = null; return; }
+      chk.bad[i] = (chk.bad[i] || 0) + 1;
+      const f = chk.v.fr[i], open = STD6[i];
+      const hint = f > 0 && pcOf(m) === pcOf(open) ? 'Suena al aire, como si no apretaras: apretá con la punta del dedo, bien pegado al traste.'
+        : Math.abs(pcOf(m - exp + 6) - 6) === 1 ? `Estás un traste corrido: tiene que ser el traste ${f}.`
+        : 'Puede que estés tocando otra cuerda: tocá solo la marcada.';
+      chkDraw(`Sonó ${nn(m)}, tiene que sonar ${nn(exp)}`, hint, true);
+    };
+    chk.okNow = false;
+    chkDraw('', '');
+    chkT = setTimeout(() => { if (chk && chk.i === i) chkDraw('¿No suena?', 'Puede que otro dedo la esté tocando y la apague: arqueá los dedos para que no rocen la cuerda de al lado.', true); }, 7000);
+  }
+  function chkDraw(res, hint, bad){
+    if (!chk) return;
+    const i = chk.i, f = chk.v.fr[i], exp = STD6[i] + f;
+    $('#chChkP').innerHTML = `<div class="panel ch-chk"><div class="ch-chkdg">${chSVG(chk.v, chk.pc, chk.id, { lab:'dedos', st:chk.st })}</div>
+      <div class="ch-chkt"><div class="hm-k">REVISAR ${esc(chSym(chk.pc, chk.id))} CUERDA POR CUERDA</div>
+      <div class="ch-chkq">Armá el acorde y tocá solo la <b>cuerda ${6 - i}</b></div>
+      <p class="ch-sm">${f === 0 ? 'Va al aire' : `Traste ${f}, dedo ${chk.v.fi[i] || '—'}`} · tiene que sonar <b>${nn(exp)}</b>${chk.v.fr.some(x => x == null) ? ` · las cuerdas con ✕ no se tocan` : ''}</p>
+      <div class="ch-chkr ${bad ? 'bad' : res ? 'ok' : ''}">${res || '🎤 Escuchando…'}</div>${hint ? `<p class="ch-sm">${hint}</p>` : ''}
+      <div class="ch-btns"><button class="btn ghost" id="chSkip">Saltear esta cuerda</button><button class="btn ghost" id="chChkX">Cerrar</button></div></div></div>`;
+    $('#chSkip').onclick = () => { chk.st[i] = 'bad'; chk.bad[i] = chk.bad[i] || 1; nextStr(); };
+    $('#chChkX').onclick = () => { stopChk(); $('#chChkP').innerHTML = ''; };
+    $('#chChkP').scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+  function chkEnd(){
+    const c = chk; stopChk();
+    const bads = c.st.map((s, i) => s === 'bad' ? 6 - i : 0).filter(Boolean);
+    markPracticed();
+    $('#chChkP').innerHTML = `<div class="panel ch-chk"><div class="ch-chkdg">${chSVG(c.v, c.pc, c.id, { lab:'dedos', st:c.st })}</div>
+      <div class="ch-chkt"><div class="hm-k">RESULTADO</div>
+      <div class="ch-chkq">${bads.length ? `Revisá la${bads.length > 1 ? 's' : ''} cuerda${bads.length > 1 ? 's' : ''} ${bads.join(', ')}` : '¡Suena perfecto! 🎉'}</div>
+      <p class="ch-sm">${bads.length ? 'En rojo, las que costaron. Apretá bien cerca del traste y con la punta del dedo, y volvé a probar.' : 'Todas las cuerdas suenan limpias. Ahora rasgueá el acorde completo.'}</p>
+      <div class="ch-btns"><button class="btn" id="chAgain">Otra vez</button><button class="btn ghost" id="chChkX">Cerrar</button></div></div></div>`;
+    if (!bads.length){ sfx('win'); addXP(5); }
+    $('#chAgain').onclick = () => startChk(c.v, c.pc, c.id);
+    $('#chChkX').onclick = () => { $('#chChkP').innerHTML = ''; };
+  }
+
+  /* --- ¿Qué acorde es? --- */
+  function queR(){
+    $('#chPane').innerHTML = `<p class="hm-intro">Marcá en el mástil dónde apretás cada cuerda y te digo qué acorde es. Tocá de nuevo un punto para sacarlo.
+      A la izquierda de la cejuela: <b>○</b> cuerda al aire · <b>✕</b> no se toca.</p>
+      <div class="boardwrap" id="chQB"></div>
+      <div class="ch-qbtns"><button class="btn ghost" id="chQPlay">🔊 Escuchar</button><button class="btn ghost" id="chQOpen">Todas al aire</button><button class="btn ghost" id="chQClr">Limpiar</button></div>
+      <div id="chQR"></div>`;
+    board = makeBoard($('#chQB'), { frets:12, onClick:(s, f) => {
+      const i = 5 - s, q = CH.q;
+      if (f === 0) q[i] = q[i] === 0 ? null : 0; else q[i] = q[i] === f ? null : f;
+      if (q[i] != null) pluck(midiAt(s, q[i]), 0, 0.45);
+      queDraw();
+    } });
+    $('#chQPlay').onclick = () => { if (!S.sound) return noSound(); CH.q.forEach((f, i) => f != null && pluck(midiAt(5 - i, f), i * 0.035, 0.4)); };
+    $('#chQOpen').onclick = () => { CH.q = [0,0,0,0,0,0]; queDraw(); };
+    $('#chQClr').onclick = () => { CH.q = [null,null,null,null,null,null]; queDraw(); };
+    queDraw();
+  }
+  function queDraw(){
+    const q = CH.q, midis = q.map((f, i) => f == null ? null : midiAt(5 - i, f)), on = midis.filter(m => m != null);
+    const res = on.length ? chIdentify(on) : [], top = res[0];
+    board.set(q.map((f, i) => {
+      const s = 5 - i;
+      if (f == null) return { s, f:0, label:'✕', cls:'faint' };
+      const m = midiAt(s, f);
+      return { s, f, label:nn(m), cls: top && pcOf(m) === top.r ? 'root' : '' };
+    }));
+    const box = $('#chQR');
+    const pcs = [...new Set(on.map(pcOf))];
+    const lowHigh = `<p class="ch-sm">Notas, de grave a agudo: ${on.map(m => `<b>${nn(m)}</b>`).join(' · ')}</p>`;
+    if (!on.length){ box.innerHTML = `<div class="panel ch-qr"><p class="ch-sm">Todavía no marcaste nada.</p></div>`; return; }
+    if (pcs.length === 1){ box.innerHTML = `<div class="panel ch-qr"><div class="ch-qn">Una sola nota: ${nn(on[0])}</div>${lowHigh}<p class="ch-sm">Para un acorde hacen falta al menos 2 notas distintas (base y quinta = power chord) o 3 para un acorde mayor o menor.</p></div>`; return; }
+    if (!top){
+      let msg = '';
+      if (pcs.length === 2){ const d = pcOf(pcs[1] - pcs[0]), it = INTS.find(x => x.s === d || x.s === 12 - d); msg = `Son 2 notas distintas: eso es un intervalo${it ? ` (${it.n.toLowerCase()})` : ''}, todavía no un acorde. Sumá una tercera nota.`; }
+      else {
+        const near = chNear(pcs);
+        msg = near ? `No tiene un nombre común. Se parece a ${chLink(near.r, near.T.id)}${near.extra.length ? `, pero le sobra ${near.extra.map(p => `<b>${nn(p)}</b>`).join(' y ')}` : ''}${near.miss.length ? `${near.extra.length ? ' y' : ', pero'} le falta ${near.miss.map(p => `<b>${nn(p)}</b>`).join(' y ')}` : ''}.` : 'No tiene un nombre común: probablemente hay alguna nota de más.';
+      }
+      box.innerHTML = `<div class="panel ch-qr"><div class="ch-qn">Sin nombre</div>${lowHigh}<p>${msg}</p></div>`; return;
+    }
+    const nm = x => chSym(x.r, x.T.id) + (x.slash ? '/' + chRootName(x.bass) : '');
+    const alt = [...new Set(res.slice(1).map(nm))].filter(n => n !== nm(top)).slice(0, 2);
+    const T = top.T;
+    box.innerHTML = `<div class="panel ch-qr">
+      <div class="ch-qn">${nm(top)} <span>${NAMES.lat[top.r]} ${T.n}${top.slash ? ` con ${NAMES.lat[top.bass]} en el bajo` : ''}</span></div>
+      <div class="ch-nts">${T.dg.map(d => `<span class="ch-nt ${d === '1' ? 'r' : ''} ${pcs.includes(pcOf(top.r + DGS[d])) ? '' : 'off'}"><b>${chSpell(top.r, d)}</b><small>${d === '1' ? 'base' : d}</small></span>`).join('')}</div>
+      ${lowHigh}
+      <p>${T.d}${top.no5 ? ' Le falta la quinta, pero igual vale: es la nota que menos se extraña.' : ''}</p>
+      ${top.slash ? `<p class="ch-slash">La barra quiere decir que la nota más grave no es la base: <b>${nm(top)}</b> se lee "${NAMES.lat[top.r]}${T.sym ? ' ' + T.n : ''} sobre ${NAMES.lat[top.bass]}". Es el mismo acorde, con otra nota abajo.</p>` : ''}
+      ${alt.length ? `<p class="ch-sm">También se puede llamar: ${alt.map(a => `<b>${a}</b>`).join(' · ')}</p>` : ''}
+      ${!T.hide ? `<div class="ch-btns">${chLink(top.r, T.id, `📖 Ver ${chSym(top.r, T.id)} en el diccionario`)}</div>` : ''}</div>`;
+  }
+
+  /* --- Cómo se arma --- */
+  function armaR(){
+    const pc = CH.pc, id = CH.id, T = chT(id), v = chVoicings(pc, id)[0];
+    const root = 48 + pc;
+    const steps = T.dg.map((d, k) => {
+      const s = DGS[d], m = root + s;
+      const tit = k === 0 ? 'La base' : (DGX[d].split(':')[0].replace(/^la /, 'La '));
+      const body = k === 0 ? `Todo acorde arranca de una nota: la base. Acá es <b>${chSpell(pc, d)}</b>.`
+        : `Desde ${chSpell(pc, '1')}, contá <b>${s} trastes</b> → <b>${chSpell(pc, d)}</b>. ${DGX[d].split(': ')[1] ? DGX[d].split(': ')[1][0].toUpperCase() + DGX[d].split(': ')[1].slice(1) + '.' : ''}
+          ${d === 'b3' ? `<span class="ch-sm">Con 4 trastes sería ${chSpell(pc, '3')}: mayor.</span>` : d === '3' ? `<span class="ch-sm">Con 3 trastes sería ${chSpell(pc, 'b3')}: menor.</span>` : ''}`;
+      return { d, s, m, tit, body, k };
+    });
+    const len = Math.max(13, Math.max(...T.iv) + 1);
+    $('#chPane').innerHTML = pickHTML() + `<p class="hm-intro">Un acorde son varias notas que suenan juntas. Se arma contando trastes desde la base, en una sola cuerda.</p>
+      <div class="ch-steps">${steps.map(st => `<div class="panel ch-step"><div class="hm-k">PASO ${st.k + 1}</div><h4>${st.tit}</h4><p>${st.body}</p>
+        ${stripSVG(pc, id, steps.slice(0, st.k + 1), len)}
+        <button class="btn ghost" data-step="${st.k}">🔊 ${st.k ? 'Escuchar hasta acá' : 'Escuchar'}</button></div>`).join('')}</div>
+      <div class="panel ch-asi"><div class="ch-asidg">${chSVG(v, pc, id, { lab:'grados' })}${chSVG(v, pc, id, { lab:'notas' })}</div>
+        <div><div class="hm-k">ASÍ QUEDA EN LA GUITARRA: ${esc(chSym(pc, id))}</div>
+        <p>En la guitarra las notas se repiten en varias cuerdas, más graves o más agudas, pero son siempre las mismas: ${T.dg.map(d => `<b>${chSpell(pc, d)}</b>`).join(', ')}.</p>
+        <p class="ch-sm">A la izquierda, qué papel cumple cada nota (1 = base). A la derecha, qué nota es.</p>
+        <div class="ch-btns"><button class="btn" id="chAsiP">🔊 Escuchar el acorde</button>
+        ${id === 'M' || id === 'm' ? `<button class="btn ghost" id="chMm">🔊 Mayor vs menor</button>` : ''}
+        ${chLink(pc, id, '📖 Abrir en el diccionario')}</div></div></div>`;
+    bindPick(armaR);
+    $$('[data-step]', $('#chPane')).forEach(b => b.onclick = () => {
+      if (!S.sound) return noSound();
+      const k = +b.dataset.step, ms = steps.slice(0, k + 1).map(x => x.m);
+      ms.forEach((m, j) => pluck(m, j * 0.45, 0.5));
+      if (ms.length > 1) ms.forEach(m => pluck(m, ms.length * 0.45 + 0.2, 0.36));
+    });
+    $('#chAsiP').onclick = () => chPlay(v);
+    if ($('#chMm')) $('#chMm').onclick = () => {
+      const a = chVoicings(pc, 'M')[0], b = chVoicings(pc, 'm')[0];
+      chPlay(a); setTimeout(() => toast(chSym(pc, 'M') + ' · mayor'), 30);
+      setTimeout(() => { chPlay(b); toast(chSym(pc, 'm') + ' · menor'); }, 1900);
+    };
+  }
+  function stripSVG(pc, id, steps, len){
+    const cw = 26, W = len * cw + 4, H = 64, on = {};
+    steps.forEach(s => on[s.s] = s.d);
+    let g = `<svg class="ch-strip" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    g += `<line x1="2" x2="${W - 2}" y1="40" y2="40" stroke="#cfc8bc" stroke-width="2"/>`;
+    for (let k = 0; k < len; k++){
+      const x = 2 + k * cw + cw / 2, d = on[k];
+      if (k) g += `<line x1="${2 + k * cw}" x2="${2 + k * cw}" y1="30" y2="50" stroke="#7d7466" stroke-width="1.5"/>`;
+      if (d != null) g += `<circle cx="${x}" cy="40" r="10" fill="${d === '1' ? '#f0a83a' : '#f1e8da'}"/><text x="${x}" y="44" font-size="${d.length > 1 ? 9 : 11}" font-weight="700" fill="#17110b" text-anchor="middle">${d}</text>`;
+      g += `<text x="${x}" y="62" font-size="8.5" fill="${d != null ? '#f1e8da' : '#6f6456'}" text-anchor="middle">${nn(pc + k)}</text>`;
+    }
+    const last = steps[steps.length - 1];
+    if (last.s > 0){
+      const x0 = 2 + cw / 2, x1 = 2 + last.s * cw + cw / 2;
+      g += `<path d="M${x0} 28 Q ${(x0 + x1) / 2} 2 ${x1} 28" fill="none" stroke="#f0a83a" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <text x="${(x0 + x1) / 2}" y="13" font-size="10" font-weight="700" fill="#ffcf7a" text-anchor="middle">${last.s} trastes</text>`;
+    }
+    return g + '</svg>';
+  }
+
+  /* --- Mis acordes y repaso --- */
+  function misR(){
+    if (CH.rev) return revR();
+    const favs = chFavs(), due = chDue(), rv = store.get('chRev', {});
+    const next = favs.map(k => rv[k] && rv[k].due).filter(Boolean).sort()[0];
+    const fmt = d => { const [y, m, dd] = d.split('-'); return `${+dd}/${+m}`; };
+    $('#chPane').innerHTML = !favs.length ? `<div class="panel ch-empty"><div class="ch-qn">Todavía no guardaste acordes</div>
+      <p>En el <b>Diccionario</b>, tocá la ☆ al lado del nombre de un acorde y aparece acá.</p>
+      <p class="ch-sm">Te los voy a pedir de repaso: los que te salen bien vuelven cada vez más espaciados (al día siguiente, a los 3 días, a la semana…), y los que cuestan vuelven pronto.</p>
+      <button class="btn" id="chGoDic">Ir al diccionario</button></div>` : `
+      <div class="panel ch-revbox"><div><div class="hm-k">REPASO DE ACORDES</div>
+        <div class="ch-qn">${due.length ? `${due.length} para repasar hoy` : 'Al día ✓'}</div>
+        <p class="ch-sm">${due.length ? 'Te digo el nombre, lo armás en la guitarra y después te muestro cómo era.' : `El próximo repaso es el ${next ? fmt(next) : '—'}. Lo que sale bien vuelve cada vez más espaciado.`}</p></div>
+        ${due.length ? `<button class="btn big" id="chRevGo">▶ Repasar</button>` : ''}</div>
+      <div class="ch-favs">${favs.map(k => { const [p, i] = k.split(':'), pc = +p, v = chVoicings(pc, i)[0];
+        return `<div class="ch-fav"><button class="ch-favx" data-unfav="${k}" title="Sacar de Mis acordes">✕</button>
+          <button class="ch-favb" data-ch="${k}"><b>${chSym(pc, i)}</b><span>${chLong(pc, i)}</span>${chSVG(v, pc, i, { lab:'dedos' })}</button></div>`; }).join('')}</div>`;
+    if ($('#chGoDic')) $('#chGoDic').onclick = () => { CH.tab = 'dic'; render(); };
+    if ($('#chRevGo')) $('#chRevGo').onclick = () => { CH.rev = { list:chDue(), i:0, shown:false, ok:0 }; revR(); };
+    $$('[data-unfav]').forEach(b => b.onclick = () => { const [p, i] = b.dataset.unfav.split(':'); chToggleFav(+p, i); render(); });
+  }
+  function revR(){
+    const R = CH.rev;
+    if (!R.list.length){ CH.rev = null; return misR(); }
+    if (R.i >= R.list.length){
+      const n = R.list.length; CH.rev = null;
+      if (n){ markPracticed(); addXP(3 * n); sfx('win'); }
+      $('#chPane').innerHTML = `<div class="panel result"><div class="r-title">REPASO TERMINADO</div><div class="r-big">${R.ok}/${n}<small>te salieron bien</small></div>
+        <p class="sub">${R.ok === n ? 'Esos vuelven más adelante.' : 'Los que costaron vuelven mañana.'}</p>
+        <div class="r-btns"><button class="btn big" id="chRevBack">Mis acordes</button><button class="btn ghost" data-go="home">Volver al inicio</button></div></div>`;
+      $('#chRevBack').onclick = () => { CH.tab = 'mis'; render(); };
+      return;
+    }
+    const k = R.list[R.i], [p, i] = k.split(':'), pc = +p, v = chVoicings(pc, i)[0];
+    $('#chPane').innerHTML = `<div class="panel ch-rev"><div class="hm-k">REPASO · ${R.i + 1} DE ${R.list.length}</div>
+      <div class="ch-revq">${chSym(pc, i)}<span>${chLong(pc, i)}</span></div>
+      ${R.shown ? `<div class="ch-revdg">${chSVG(v, pc, i, { lab:'dedos' })}</div>
+        <p class="ch-sm">¿Lo armaste así? Rasgueá y compará con el sonido.</p>
+        <div class="ch-btns ch-revbtns"><button class="btn ghost" id="chRevP">🔊 Otra vez</button>
+          <button class="btn ch-bad" id="chRevNo">✗ Me costó</button><button class="btn ch-ok" id="chRevOk">✓ Me salió</button></div>`
+      : `<p>Armalo en la guitarra y rasguealo. Cuando estés, mirá cómo era.</p>
+        <div class="ch-btns ch-revbtns"><button class="btn big" id="chRevShow">Ver y escuchar</button></div>`}</div>`;
+    if ($('#chRevShow')) $('#chRevShow').onclick = () => { R.shown = true; revR(); chPlay(v); };
+    if ($('#chRevP')) $('#chRevP').onclick = () => chPlay(v);
+    const ans = ok => { chReviewed(k, ok); if (ok) R.ok++; R.i++; R.shown = false; revR(); };
+    if ($('#chRevOk')) $('#chRevOk').onclick = () => ans(true);
+    if ($('#chRevNo')) $('#chRevNo').onclick = () => ans(false);
+  }
+
+  render();
+  return {
+    cleanup(){ stopChk(); document.removeEventListener('click', toArma); },
+    onMic(){}
+  };
+};
+// Reconoce el acorde a partir de las notas (de grave a aguda)
+function chIdentify(midis){
+  const pcs = [...new Set(midis.map(pcOf))], bass = pcOf(midis[0]), out = [];
+  for (const r of pcs) for (const T of CHT){
+    const tset = new Set(T.iv.map(x => pcOf(r + x)));
+    if (!pcs.every(p => tset.has(p))) continue;
+    const miss = [...tset].filter(p => !pcs.includes(p));
+    const no5 = miss.length === 1 && miss[0] === pcOf(r + 7) && T.iv.length >= 4;
+    if (miss.length && !no5) continue;
+    out.push({ r, T, bass, slash: r !== bass, no5,
+      score: (r === bass ? 10 : 0) - (no5 ? 3 : 0) - (T.hide ? 1.5 : 0) - (T.more ? 0.5 : 0) - T.iv.length * 0.1 + (T.id === 'M' || T.id === 'm' ? 1 : 0) });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+function chNear(pcs){
+  let best = null;
+  for (const r of pcs) for (const T of CHT){
+    if (T.hide) continue;
+    const tset = [...new Set(T.iv.map(x => pcOf(r + x)))];
+    const extra = pcs.filter(p => !tset.includes(p)), miss = tset.filter(p => !pcs.includes(p));
+    const sc = extra.length + miss.length;
+    if (sc <= 2 && (!best || sc < best.sc)) best = { r, T, extra, miss, sc };
+  }
+  return best;
+}
 
 /* ============ Controles del encabezado ============ */
 function syncHeader(){
