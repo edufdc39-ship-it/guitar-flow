@@ -688,13 +688,68 @@ svg.rt-svg.sm{max-height:90px;background:none;border:0}
   .rt-beats{gap:8px}
   .rt-st{font-size:16px}
 }
+/* Camino y lecciones */
+.w{border-bottom:1.5px dashed var(--amber2);color:var(--amber2);cursor:help}
+.wpop{position:absolute;z-index:70;background:#2a1d10;border:1.5px solid var(--amber);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.wpop b{color:var(--amber2);display:block;margin-bottom:2px}
+.cm-map{padding:10px 14px}
+.cm-prog{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mute);margin-bottom:6px}.cm-prog .xpbar{flex:1;max-width:none}.cm-prog .xpbar i{background:var(--ok)}
+.cm-l{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--panel2);padding:9px 2px;color:var(--ink)}
+.cm-l:last-child{border-bottom:0}
+.cm-l i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px}
+.cm-l b{display:block;font-size:15px;font-weight:600}.cm-l span{font-size:12.5px;color:var(--mute)}
+.cm-l small{margin-left:auto;font-size:12px;color:var(--mute)}
+.cm-l.ok i{background:var(--ok);color:#17110b}.cm-l.now i{background:var(--amber);color:#17110b}.cm-l.now b,.cm-l.now small{color:var(--amber2)}
+.cm-l.soon{opacity:.45;cursor:default}
+button.cm-l:not(.soon):hover b{color:var(--amber2)}
+.cm-steps{display:flex;gap:5px;margin:0 0 12px}.cm-steps i{flex:1;height:7px;border-radius:5px;background:var(--panel2)}.cm-steps i.d{background:var(--ok)}.cm-steps i.c{background:var(--amber)}
+.cm-step{padding:14px 18px;min-height:260px}
+.cm-step h3{font-family:var(--head);font-size:24px;margin:4px 0 10px;font-weight:600}
+.cm-info p,.cm-info li{font-size:15px;line-height:1.55;max-width:760px}
+.cm-ul{padding-left:20px;margin:8px 0}
+svg.cm-svg{display:block;width:100%;max-width:620px;height:auto;margin:4px 0 8px}
+svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;background:#1a1511;border-radius:10px;border:1px solid var(--line)}
+.cm-tabw{overflow-x:auto}
+.cm-nt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.cm-nt div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;width:58px;text-align:center;padding:6px 0}
+.cm-nt b{display:block;font-family:var(--head);font-size:22px}.cm-nt span{font-size:12px;color:var(--mute)}
+.cm-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.cm-row div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-align:center;min-width:72px}
+.cm-row small{display:block;font-size:11px;color:var(--mute)}.cm-row b{font-family:var(--head);font-size:17px}
+.cm-nav{display:flex;align-items:center;gap:10px;margin-top:12px}
+.cm-nav #cmNext{margin-left:auto}.cm-nav #cmNext.wait{opacity:.55}
+.cm-mic{background:var(--panel2);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cm-mic span{color:var(--mute);font-size:12px}
+.cm-list div{font-size:16px;padding:6px 0;color:var(--mute)}.cm-list div.now{color:var(--ink)}.cm-list div.ok{color:var(--ok)}
+.cm-fb{font-size:15px;min-height:24px;margin:10px 0;color:var(--amber2)}.cm-fb.ok{color:var(--ok)}.cm-fb.bad{color:#ffb4ac}
+.cm-q{font-size:16px;line-height:1.5;margin:4px 0 10px}
+.cm-qn{font-size:12px;color:var(--mute)}
+.cm-ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;max-width:760px}
+.cm-ch .ans{font-size:16px;padding:12px 10px;font-family:var(--body)}
+.cm-tune{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.cm-tune div{min-width:62px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px 4px;background:var(--panel2)}
+.cm-tune b{display:block;font-family:var(--head);font-size:20px}.cm-tune small{font-size:10.5px;color:var(--mute)}
+.cm-tune .now{border:2px solid var(--amber)}.cm-tune .ok{border-color:var(--ok);color:var(--ok);background:rgba(121,201,123,.12)}
+.cm-meter{position:relative;height:16px;border-radius:9px;background:linear-gradient(90deg,rgba(239,106,94,.45),rgba(240,168,58,.3) 40%,rgba(240,168,58,.3) 60%,rgba(239,106,94,.45));margin:22px 0 6px;max-width:520px}
+.cm-meter .z{position:absolute;left:45%;width:10%;top:-4px;bottom:-4px;border-radius:5px;background:rgba(121,201,123,.5)}
+.cm-meter .n{position:absolute;top:-12px;width:4px;height:40px;margin-left:-2px;border-radius:3px;background:var(--ink);transition:left .1s}
+.cm-meter .n.idle{opacity:.25}.cm-meter .n.good{background:var(--ok);box-shadow:0 0 10px rgba(121,201,123,.7)}
+.cm-mlab{display:flex;justify-content:space-between;max-width:520px;font-size:12px;color:var(--mute)}.cm-mlab b{font-family:var(--head);font-size:22px;color:var(--ink)}
+.hm-et.go{cursor:pointer;border-radius:8px}.hm-et.go:hover b{color:var(--amber2)}
+.hm-et.go small{color:var(--amber2)}
+@media (max-width:640px){
+  .cm-step{padding:12px 12px}.cm-step h3{font-size:20px}
+  .cm-info p,.cm-info li{font-size:14px}
+  .cm-nav{position:sticky;bottom:0;background:var(--bg);padding:8px 0;z-index:5}
+  .cm-nav #cmSkip{font-size:12px;padding:6px 8px}
+}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.30</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.31</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -751,7 +806,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.30';
+const APP_V = 'v0.31';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1286,6 +1341,7 @@ function todayGoStep(i){
   const plan = todayPlan(), x = plan[i];
   if (!x){ TODAY_RUN.on = false; go('home'); return; }
   if (x.sp){ SP.quick = null; SP.cur = x.sp; }
+  if (x.lec) CAM.cur = x.lec;
   TODAY_RUN.on = true; go(x.go);
 }
 function resultHTML(o){
@@ -1365,7 +1421,7 @@ function weekMini(){
   return `<div class="hm-k">ESTA SEMANA <span>${Math.min(n, 3)}/3 días${n >= 3 ? ' ✓' : ''}</span></div><div class="hm-wk">${h}</div>`;
 }
 // Qué cuenta como hecho en la práctica de hoy: cualquier juego del Mástil, del Oído o un ejercicio de Velocidad
-const TODAY_GROUP = { g1:'mastil', g2:'mastil', g3:'mastil', ear1:'oido', ear2:'oido', spx:'speed' };
+const TODAY_GROUP = { g1:'mastil', g2:'mastil', g3:'mastil', ear1:'oido', ear2:'oido', spx:'speed', leccion:'leccion', ritmo:'ritmo', repaso:'repaso' };
 function todayState(){
   const t = dkey(new Date()); let T = store.get('today', {});
   if (T.d !== t){ T = { d:t, done:[], sp:spQuickPick()[0] }; store.set('today', T); }
@@ -1377,7 +1433,16 @@ function todayMark(view){
 }
 function todayPlan(){
   const T = todayState(), ex = spGet(T.sp);
-  // Hasta que esté el Camino, el plan del día usa los juegos que ya existen
+  // El que arranca de cero: repaso (o Mástil) + la próxima lección + Ritmo
+  const nx = store.get('startLvl', 0) === 1 && camNext();
+  if (nx || (store.get('startLvl', 0) === 1 && T.done.includes('leccion'))){
+    const due = qDue().length + chDue().length;
+    return [
+      due ? { g:'repaso', min:2, t:'Repaso', s:`${due} cosa${due > 1 ? 's' : ''} para repasar`, go:'repaso' } : { g:'mastil', min:2, t:'Mástil', s:'¿Qué nota es? · una ronda', go:'g1' },
+      { g:'leccion', min:3, t:'Lección', s:nx ? `${nx.n}. ${nx.t}` : 'Lección de hoy hecha', go:'leccion', lec:nx && nx.id },
+      { g:'ritmo', min:5, t:'Ritmo', s:'Leé y tocá un ritmo', go:'ritmo' }
+    ].map(x => Object.assign(x, { done:T.done.includes(x.g) }));
+  }
   return [
     { g:'mastil', min:2, t:'Mástil', s:'¿Qué nota es? · una ronda', go:'g1' },
     { g:'oido', min:3, t:'Oído', s:'Intervalos y acordes', go:'ear2' },
@@ -1385,6 +1450,7 @@ function todayPlan(){
   ].map(x => Object.assign(x, { done:T.done.includes(x.g) }));
 }
 const LOGROS = [
+  ['🎓', 'Primera lección', () => Object.keys(store.get('camDone', {})).length > 0],
   ['🎯', 'Primera ronda en el Mástil', () => store.get('best1', 0) > 0 || store.get('best2', 0) > 0],
   ['📅', '3 días en una semana', () => weekCount() >= 3],
   ['⚡', 'Primer récord de velocidad', () => Object.values(store.get('spRec', {})).some(e => e && e.rec)],
@@ -1393,12 +1459,13 @@ const LOGROS = [
   ['👂', 'Oído: 6 notas', () => store.get('apLevel', 2) >= 6]
 ];
 const CAMINO = [
-  { n:1, t:'Primeros pasos', d:'De cero a tus primeros acordes y tu primera canción.' },
+  { n:1, t:'Primeros pasos', d:'De cero a tus primeros acordes y a tocar con una base.' },
   { n:2, t:'Tocar temas', d:'Power chords, cejillas, rasgueos, arpegios y capo.' },
   { n:3, t:'Entender y solear', d:'Tonalidad, escalas e improvisar sobre bases.' }
 ];
 function hmRevHTML(){
-  const favs = chFavs(), due = chDue();
+  const favs = chFavs(), due = chDue(), qd = qDue().length;
+  if (qd) return `<div class="hm-k" style="margin-top:12px">REPASO DEL DÍA <span>${qd + due.length} para hoy</span></div><button class="hm-ch hm-rev" data-go="repaso">🔁 Repasar (${qd + due.length})</button>`;
   return `<div class="hm-k" style="margin-top:12px">REPASO DE ACORDES <span>${favs.length ? (due.length ? `${due.length} para hoy` : 'al día ✓') : ''}</span></div>
     ${favs.length ? (due.length ? `<button class="hm-ch hm-rev" data-go="chrev">⭐ Repasar ${due.length} acorde${due.length > 1 ? 's' : ''}</button>`
       : `<p class="hm-p" style="margin-top:4px">Tus ${favs.length} acordes ⭐ están al día. <button class="chl" data-go="chmis">Ver</button></p>`)
@@ -1419,7 +1486,7 @@ VIEWS.home = () => {
       </div><p class="hm-p">Es solo para saber por dónde empezar: todo queda abierto igual.</p></div>` : '';
   const today = lvl ? `<div class="hm-today">
       <div class="hm-k">TU PRÁCTICA DE HOY · 10 MIN</div>
-      <div class="hm-t">${all ? '¡Listo por hoy! 🎉' : 'Mástil, oído y mano: un poco de cada uno'}</div>
+      <div class="hm-t">${all ? '¡Listo por hoy! 🎉' : plan.some(x => x.g === 'leccion') ? 'Un repaso, una lección y ritmo' : 'Mástil, oído y mano: un poco de cada uno'}</div>
       <div class="hm-steps">${plan.map((x, i) => `<button class="hm-st ${x.done ? 'done' : x === next ? 'now' : ''}" data-step="${i}">
         <span>${x.done ? '✓' : x === next ? '▶' : ''} ${i + 1} · ${x.min} min</span><b>${x.t}</b>${esc(x.s)}</button>`).join('')}</div>
       ${all ? `<p class="hm-p">Si querés más, probá la <b>Sesión rápida</b> de Velocidad o un juego que no tocaste hoy.</p>`
@@ -1437,7 +1504,9 @@ VIEWS.home = () => {
   </div>
   <div class="hm-blocks">
     <div class="hm-blk b1"><div class="hm-k">EMPEZÁ ACÁ · EL CAMINO</div><h3>De cero a solear</h3>
-      ${CAMINO.map(c => `<div class="hm-et ${c.n === lvl ? 'me' : ''}"><i>${c.n}</i><div><b>${c.t}</b><span>${c.d}</span></div><small>pronto</small></div>`).join('')}
+      ${CAMINO.map(c => c.n === 1
+        ? `<div class="hm-et go ${c.n === lvl ? 'me' : ''}" data-go="camino"><i>${c.n}</i><div><b>${c.t}</b><span>${c.d}</span></div><small>${LECC.filter(l => camDone()[l.id]).length}/11 →</small></div>`
+        : `<div class="hm-et ${c.n === lvl ? 'me' : ''}"><i>${c.n}</i><div><b>${c.t}</b><span>${c.d}</span></div><small>pronto</small></div>`).join('')}
       ${lvl ? `<button class="hm-chg" id="hmChg">Tu punto de partida: etapa ${lvl} · cambiar</button>` : ''}
     </div>
     <div class="hm-blk"><div class="hm-k">PRACTICAR · JUEGOS</div><h3>Para todos los días</h3>
@@ -1454,7 +1523,7 @@ VIEWS.home = () => {
       <div class="hm-chs">${soonChip('🎼 Leer partitura')}${soonChip('🚀 Avanzado')}</div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.30 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.31 · Tu progreso se guarda en este dispositivo.</p>`;
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
@@ -2916,7 +2985,8 @@ const SP = { cur:null, quick:null };
 // "Empezar de cero": borra el progreso, nunca las preferencias (notas, afinación, micrófono, sonido…) ni tus temas
 const SP_PROG = ['spRec','spHist','spLvl','spFav','spSess','spAdj'];
 const ALL_PROG = SP_PROG.concat(['xp','days','best1','best2','best3stars','g1zone','g1set','g2set','g3boxStars',
-  'apLevel','apRecent','apStats','chLevel','chRecent','intLevel','intRecent','melLen']);
+  'apLevel','apRecent','apStats','chLevel','chRecent','intLevel','intRecent','melLen',
+  'camDone','camStep','qRev','chFav','chRev','rtMax','rtHist','today']);
 function resetProgress(all){
   (all ? ALL_PROG : SP_PROG).forEach(k => { try { localStorage.removeItem('gtr.' + k); } catch (e){} });
   renderXP();
@@ -5016,6 +5086,436 @@ function chNear(pcs){
   }
   return best;
 }
+
+/* ============ El Camino: lecciones ============ */
+// Palabras que se explican solas: se tocan y aparece qué son
+const GLOS = {
+  traste:'Cada alambrito del mástil. Apretar en el traste 1, 2, 3… cambia la nota; cada traste sube medio tono.',
+  trastes:'Los alambritos del mástil. Cada traste sube medio tono.',
+  cejuela:'La pieza blanca donde termina el mástil, antes de las clavijas. Las cuerdas apoyan ahí.',
+  clavija:'Las perillas de la cabeza de la guitarra. Al girarlas, la cuerda se estira o se afloja y la nota sube o baja.',
+  clavijas:'Las perillas de la cabeza. Al girarlas, la nota sube o baja.',
+  'mástil':'La parte larga de la guitarra, donde apretás las cuerdas.',
+  puente:'La pieza del cuerpo donde se atan las cuerdas.',
+  'al aire':'Tocar una cuerda sin apretar ningún traste.',
+  octava:'La misma nota, más aguda o más grave. Después de Si vuelve Do, una octava más arriba.',
+  'medio tono':'La distancia más chica entre dos notas: en la guitarra, un traste.',
+  sostenido:'El #: la nota un traste más arriba. C# es un traste más que C.',
+  bemol:'La b: la nota un traste más abajo. Db es un traste menos que D.',
+  'púa':'La plaquita con la que golpeás las cuerdas.',
+  tab:'Una forma de escribir lo que se toca: 6 líneas (las cuerdas) y números (los trastes).',
+  afinar:'Ajustar las clavijas hasta que cada cuerda al aire suene en su nota.'
+};
+const gw = (w, txt) => `<span class="w" data-w="${esc(w)}">${txt || w}</span>`;
+document.addEventListener('click', e => {
+  const w = e.target.closest('[data-w]'), old = $('.wpop');
+  if (old) old.remove();
+  if (!w) return;
+  const p = document.createElement('div'); p.className = 'wpop';
+  p.innerHTML = `<b>${esc(w.dataset.w)}</b> ${esc(GLOS[w.dataset.w] || '')}`;
+  document.body.appendChild(p);
+  const r = w.getBoundingClientRect(), pw = Math.min(300, innerWidth - 20);
+  p.style.width = pw + 'px';
+  p.style.left = Math.max(10, Math.min(innerWidth - pw - 10, r.left + r.width / 2 - pw / 2)) + 'px';
+  p.style.top = (r.bottom + scrollY + 8) + 'px';
+});
+
+// Dibujos (propios y simples)
+const SVGS = {
+  partes:`<svg viewBox="0 0 660 230" class="cm-svg" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="88" width="70" height="54" rx="10" fill="#4a2c1a"/>
+    ${[0, 1, 2].map(i => `<circle cx="${34 + i * 21}" cy="80" r="7" fill="#c9c1b3"/><circle cx="${34 + i * 21}" cy="150" r="7" fill="#c9c1b3"/>`).join('')}
+    <rect x="90" y="96" width="6" height="38" fill="#ece3d0"/>
+    <rect x="96" y="98" width="260" height="34" fill="#3a2214"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<line x1="${120 + i * 30}" x2="${120 + i * 30}" y1="98" y2="132" stroke="#b3ab9e" stroke-width="2"/>`).join('')}
+    <path d="M352 115 C 360 40, 470 40, 480 80 C 490 55, 620 45, 630 115 C 620 185, 490 175, 480 150 C 470 190, 360 190, 352 115 Z" fill="#7a4a26"/>
+    <circle cx="420" cy="115" r="26" fill="#1a110a"/>
+    <rect x="560" y="102" width="14" height="26" rx="3" fill="#2a180e"/>
+    ${[0, 1, 2, 3, 4, 5].map(i => `<line x1="90" x2="568" y1="${101 + i * 5.6}" y2="${101 + i * 5.6}" stroke="#ddd5c6" stroke-width="${0.6 + i * 0.2}"/>`).join('')}
+    <g font-size="14" fill="#ffcf7a" text-anchor="middle">
+      <text x="55" y="40">clavijas</text><line x1="55" y1="45" x2="55" y2="70" stroke="#ffcf7a"/>
+      <text x="93" y="205">cejuela</text><line x1="93" y1="190" x2="93" y2="138" stroke="#ffcf7a"/>
+      <text x="225" y="40">trastes</text><line x1="225" y1="45" x2="210" y2="96" stroke="#ffcf7a"/>
+      <text x="225" y="205">mástil</text><line x1="225" y1="190" x2="225" y2="134" stroke="#ffcf7a"/>
+      <text x="420" y="215">boca</text><line x1="420" y1="200" x2="420" y2="142" stroke="#ffcf7a"/>
+      <text x="567" y="35">puente</text><line x1="567" y1="40" x2="567" y2="100" stroke="#ffcf7a"/>
+    </g></svg>`,
+  cuerdas:`<svg viewBox="0 0 560 200" class="cm-svg" xmlns="http://www.w3.org/2000/svg">
+    ${[0, 1, 2, 3, 4, 5].map(i => `<text x="30" y="${36 + i * 28}" font-size="17" font-weight="700" fill="${i === 0 || i === 5 ? '#ffcf7a' : '#f1e8da'}" text-anchor="middle">${i + 1}</text>
+      <line x1="55" x2="470" y1="${31 + i * 28}" y2="${31 + i * 28}" stroke="${i > 2 ? '#bfa98a' : '#dcd6cc'}" stroke-width="${1 + i * 0.7}"/>
+      <text x="500" y="${36 + i * 28}" font-size="15" fill="#a89b88">${['E','B','G','D','A','E'][i]}</text>`).join('')}
+    <text x="262" y="192" font-size="13" fill="#a89b88" text-anchor="middle">la 1 es la más fina (aguda) · la 6 es la más gruesa (grave)</text></svg>`,
+  donde:`<svg viewBox="0 0 520 170" class="cm-svg" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="40" width="480" height="90" fill="#3a2214" rx="4"/>
+    ${[1, 2, 3, 4, 5].map(i => `<line x1="${20 + i * 96}" x2="${20 + i * 96}" y1="40" y2="130" stroke="#b3ab9e" stroke-width="3"/><text x="${20 + i * 96 - 48}" y="155" font-size="14" fill="#a89b88" text-anchor="middle">${i}</text>`).join('')}
+    <circle cx="260" cy="85" r="7" fill="#e3d8c6" opacity=".5"/>
+    <circle cx="${20 + 3 * 96 - 18}" cy="62" r="13" fill="#79c97b"/><text x="${20 + 3 * 96 - 18}" y="30" font-size="13" fill="#79c97b" text-anchor="middle">✓ pegado al traste</text>
+    <circle cx="${20 + 2 * 96 + 22}" cy="108" r="13" fill="#ef6a5e"/><text x="${20 + 2 * 96 + 10}" y="165" font-size="13" fill="#ef6a5e" text-anchor="middle"> </text>
+    <text x="210" y="30" font-size="13" fill="#ef6a5e" text-anchor="middle">✗ lejos: trastea</text>
+    <text x="470" y="155" font-size="13" fill="#a89b88" text-anchor="end">traste →</text></svg>`,
+  piano:`<svg viewBox="0 0 470 170" class="cm-svg" xmlns="http://www.w3.org/2000/svg">
+    ${['C','D','E','F','G','A','B'].map((n, i) => `<rect x="${20 + i * 62}" y="20" width="60" height="130" rx="4" fill="#f1e8da"/><text x="${50 + i * 62}" y="138" font-size="16" font-weight="700" fill="#17110b" text-anchor="middle">${n}</text>`).join('')}
+    ${[[0, 'C#', 'Db'], [1, 'D#', 'Eb'], [3, 'F#', 'Gb'], [4, 'G#', 'Ab'], [5, 'A#', 'Bb']].map(([i, a, b]) => `<rect x="${62 + i * 62}" y="20" width="38" height="80" rx="3" fill="#17110b"/><text x="${81 + i * 62}" y="70" font-size="11" fill="#ffcf7a" text-anchor="middle">${a}</text><text x="${81 + i * 62}" y="86" font-size="11" fill="#a89b88" text-anchor="middle">${b}</text>`).join('')}
+    <text x="144" y="165" font-size="12" fill="#ef6a5e" text-anchor="middle">E y F: pegadas</text><text x="392" y="165" font-size="12" fill="#ef6a5e" text-anchor="middle">B y C: pegadas</text></svg>`,
+  pua:`<svg viewBox="0 0 420 170" class="cm-svg" xmlns="http://www.w3.org/2000/svg">
+    <path d="M150 30 Q 210 10 270 30 Q 262 95 210 150 Q 158 95 150 30 Z" fill="#f0a83a"/>
+    <path d="M140 55 h 140 v 50 h -140 z" fill="#c99a78" opacity=".55"/>
+    <text x="210" y="90" font-size="13" fill="#17110b" text-anchor="middle">pulgar e índice</text>
+    <text x="300" y="140" font-size="13" fill="#79c97b">asoma solo la punta</text><line x1="295" y1="136" x2="225" y2="138" stroke="#79c97b"/>
+    <text x="40" y="60" font-size="26" fill="#ffcf7a">⬇</text><text x="40" y="120" font-size="26" fill="#ffcf7a">⬆</text>
+    <text x="70" y="55" font-size="12" fill="#a89b88">hacia abajo</text><text x="70" y="115" font-size="12" fill="#a89b88">hacia arriba</text></svg>`,
+  postura:`<svg viewBox="0 0 460 180" class="cm-svg" xmlns="http://www.w3.org/2000/svg">
+    <g transform="rotate(-14 230 110)">
+      <rect x="40" y="96" width="60" height="30" rx="8" fill="#4a2c1a"/><rect x="100" y="102" width="170" height="18" fill="#3a2214"/>
+      <path d="M268 111 C 275 60, 345 60, 352 85 C 360 65, 440 62, 446 111 C 440 160, 360 158, 352 137 C 345 165, 275 162, 268 111 Z" fill="#7a4a26"/><circle cx="315" cy="111" r="15" fill="#1a110a"/>
+    </g>
+    <line x1="270" y1="160" x2="440" y2="160" stroke="#a89b88" stroke-width="3"/><text x="355" y="178" font-size="12" fill="#a89b88" text-anchor="middle">apoyada en la pierna</text>
+    <text x="110" y="40" font-size="13" fill="#79c97b" text-anchor="middle">el mástil un poco hacia arriba</text></svg>`
+};
+// Tab: notas [{s:cuerda 1..6, f:traste}]
+function tabSVG(notes, cur = -1){
+  const W = Math.max(300, 60 + notes.length * 44), H = 150;
+  let g = `<svg viewBox="0 0 ${W} ${H}" class="cm-tab" xmlns="http://www.w3.org/2000/svg">`;
+  ['e','B','G','D','A','E'].forEach((n, i) => {
+    g += `<text x="14" y="${24 + i * 20}" font-size="13" fill="#a89b88" text-anchor="middle">${n}</text><line x1="30" x2="${W - 10}" y1="${20 + i * 20}" y2="${20 + i * 20}" stroke="#6a5c4c" stroke-width="1.3"/>`;
+  });
+  notes.forEach((n, k) => {
+    const x = 56 + k * 44, y = 20 + (n.s - 1) * 20, c = k < cur ? '#79c97b' : k === cur ? '#f0a83a' : '#f1e8da';
+    g += `<rect x="${x - 10}" y="${y - 9}" width="20" height="18" rx="4" fill="#1a1511"/><text x="${x}" y="${y + 5}" font-size="15" font-weight="700" fill="${c}" text-anchor="middle">${n.f}</text>`;
+  });
+  return g + '</svg>';
+}
+const tabMidi = n => STD6[6 - n.s] + n.f;
+
+// Las lecciones. Pasos: info · mic (tocá y la app escucha) · ask (elegí) · seq (tocá una tab) · tune (afinar) · quiz
+const LECC = [
+  { id:'e1l1', n:1, t:'Conocé la guitarra', s:'Partes, cuerdas y trastes', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Las partes', html:() => `${SVGS.partes}<p>Las ${gw('clavijas')} afinan cada cuerda. En el ${gw('mástil')} apretás las cuerdas, entre los ${gw('trastes')}. La ${gw('cejuela')} es donde empieza el mástil. Tocá las palabras subrayadas para ver qué son.</p>` },
+    { type:'info', k:'ENTENDÉ', t:'Las 6 cuerdas', html:() => `${SVGS.cuerdas}<p>Las cuerdas se numeran de la <b>1</b> (la más fina, suena aguda) a la <b>6</b> (la más gruesa, suena grave). Con la guitarra en brazos, la <b>6</b> queda arriba, cerca tuyo.</p>`, play:[64, 59, 55, 50, 45, 40] },
+    { type:'mic', k:'PROBALO', t:'Tocá la cuerda 6 y después la 1', targets:[{ m:40, l:'la <b>cuerda 6</b> al aire (la más gruesa)' }, { m:64, l:'la <b>cuerda 1</b> al aire (la más fina)' }] },
+    { type:'info', k:'ENTENDÉ', t:'Los trastes y dónde apretar', html:() => `${SVGS.donde}<p>El traste 1 es el más cerca de la cabeza. Para tocar "en el traste 3", apretás <b>entre el traste 2 y el 3, pegado al 3</b>. Lejos del traste la cuerda zumba (trastea). Los puntitos del mástil te ayudan a ubicarte: están en el 3, 5, 7, 9 y 12.</p>` },
+    { type:'mic', k:'PROBALO', t:'Cuerda 1, traste 3', targets:[{ m:67, l:'la <b>cuerda 1</b> apretando en el <b>traste 3</b>' }] },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Cuál es la cuerda 1?', ['La más fina', 'La más gruesa', 'La del medio'], 0],
+      ['¿Dónde apretás para tocar en el traste 3?', ['Pegado al traste 3', 'Arriba del alambre del 3', 'En el medio, entre el 3 y el 4'], 0],
+      ['¿Para qué sirven las clavijas?', ['Para afinar', 'Para apoyar la mano', 'Para que no se caigan las cuerdas'], 0]] }
+  ]},
+  { id:'e1l2', n:2, t:'Las notas', s:'Do Re Mi = C D E', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Do Re Mi = C D E', html:() => `<div class="cm-nt">${['C Do','D Re','E Mi','F Fa','G Sol','A La','B Si'].map(x => { const [a, b] = x.split(' '); return `<div><b>${a}</b><span>${b}</span></div>`; }).join('')}</div>
+      <p>La música usa 7 notas. En español se dicen Do, Re, Mi…; en inglés, y en casi todas las páginas de acordes, se escriben con letras. <b>Son las mismas.</b> Arriba de todo en la app podés elegir cómo verlas.</p>`, play:[48, 50, 52, 53, 55, 57, 59, 60], playL:'Escuchar Do Re Mi' },
+    { type:'info', k:'ENTENDÉ', t:'Después de Si, vuelve Do', html:() => `<p>Después de B (Si) viene otra vez C (Do), pero más agudo. Es la misma nota "una ${gw('octava')} más arriba". Por eso las notas se repiten por todo el mástil.</p>`, play:[48, 60], playL:'Escuchar Do grave y Do agudo' },
+    { type:'info', k:'ENTENDÉ', t:'Las cuerdas al aire', html:() => `${SVGS.cuerdas}<p>Cada cuerda tocada ${gw('al aire')} es una nota. De la 6 a la 1: <b>E A D G B E</b>. Para acordártelas: <b>E</b>lefantes <b>A</b>ndan <b>D</b>espacio, <b>G</b>atos <b>B</b>ailan <b>E</b>legantes.</p>`, play:[40, 45, 50, 55, 59, 64] },
+    { type:'ask', k:'PROBALO', t:'Tocá la cuerda 5 al aire', q:'Tocala y elegí qué nota es.', ch:['C','D','E','G','A'], ok:4, m:45, after:'¡Bien! La cuerda 5 al aire es A (La).' },
+    { type:'ask', k:'PROBALO', t:'Tocá la cuerda 3 al aire', q:'¿Qué nota es?', ch:['D','E','G','B'], ok:2, m:55, after:'¡Eso! La 3 al aire es G (Sol).' },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Cómo se escribe Sol?', ['G', 'S', 'D', 'F'], 0],
+      ['La nota A es…', ['La', 'Do', 'Mi', 'Si'], 0],
+      ['¿Qué nota es la cuerda 6 al aire?', ['E (Mi)', 'A (La)', 'G (Sol)'], 0]] }
+  ]},
+  { id:'e1l3', n:3, t:'Sostenidos y bemoles', s:'El # y la b', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Las notas del medio', html:() => `${SVGS.piano}<p>Entre casi todas las notas hay una "del medio". Las teclas negras del piano son esas notas. Cada traste de la guitarra es un ${gw('medio tono')}: <b>un traste más = medio tono más agudo</b>.</p>` },
+    { type:'info', k:'ENTENDÉ', t:'# y b', html:() => `<p><b>#</b> (${gw('sostenido')}) = un traste más arriba. <b>b</b> (${gw('bemol')}) = un traste más abajo.</p>
+      <p><b>C#</b> y <b>Db</b> son la misma nota con dos nombres: es la que está entre C y D.</p>
+      <p>Ojo: entre <b>E y F</b> y entre <b>B y C</b> no hay nota del medio, están pegadas (mirá el piano).</p>`, play:[48, 49, 50], playL:'Escuchar C, C# y D' },
+    { type:'info', k:'ENTENDÉ', t:'En la cuerda 5', html:() => `<div class="cm-row">${['A','A# / Bb','B','C','C# / Db'].map((n, i) => `<div><small>traste ${i}</small><b>${n}</b></div>`).join('')}</div><p>La cuerda 5 al aire es A. Cada traste sube medio tono: traste 1 = A#, traste 2 = B, traste 3 = C… Como entre B y C no hay nota del medio, del traste 2 al 3 pasa directo.</p>`, play:[45, 46, 47, 48, 49] },
+    { type:'mic', k:'PROBALO', t:'Buscá notas en la guitarra', targets:[{ m:49, l:'<b>C#</b> en la <b>cuerda 5</b> (pista: traste 4)' }, { m:41, l:'<b>F</b> en la <b>cuerda 6</b> (pista: E y F están pegadas)' }] },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['Un traste es…', ['Medio tono', 'Un tono', 'Una octava'], 0],
+      ['C# es lo mismo que…', ['Db', 'Cb', 'D#'], 0],
+      ['¿Qué nota hay entre E y F?', ['Ninguna: están pegadas', 'E#', 'Eb'], 0]] }
+  ]},
+  { id:'e1l4', n:4, t:'Afinar', s:'Con el afinador de la app', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Por qué afinar', html:() => `<p>Si una cuerda está desafinada, todo suena raro aunque lo toques perfecto. Las cuerdas se aflojan solas, así que se ${gw('afinar', 'afina')} <b>cada vez que agarrás la guitarra</b>.</p>
+      <p>Se afina con las ${gw('clavijas')}: girando para un lado la nota sube, para el otro baja. Girá de a poquito y escuchá.</p>` },
+    { type:'tune', k:'HACELO', t:'Afiná las 6 cuerdas' },
+    { type:'info', k:'LISTO', t:'¡Afinada!', html:() => `<p>Ahora está afinada. El afinador siempre lo tenés arriba, en el ícono de la aguja, y en Herramientas. Usalo cada vez que empieces a tocar.</p>` }
+  ]},
+  { id:'e1l5', n:5, t:'Cómo agarrarla y la púa', s:'Postura sin dolor', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Cómo sentarte', html:() => `${SVGS.postura}<ul class="cm-ul"><li>Sentado, con la espalda derecha y los hombros sueltos.</li><li>La guitarra apoyada en tu pierna, pegada al cuerpo.</li><li>El mástil un poco hacia arriba, no caído.</li><li>No te inclines para ver el mástil: mirá de reojo.</li></ul>` },
+    { type:'info', k:'ENTENDÉ', t:'La mano que aprieta', html:() => `${SVGS.donde}<ul class="cm-ul"><li>El <b>pulgar detrás del mástil</b>, más o menos a la altura del dedo medio.</li><li>Los dedos <b>curvos</b>, como una garra: apretás con la <b>punta</b>.</li><li>Pegado al traste: así necesitás menos fuerza.</li><li>Si duele, aflojá: la fuerza justa es la mínima para que suene limpio.</li></ul>` },
+    { type:'info', k:'ENTENDÉ', t:'La púa', html:() => `${SVGS.pua}<ul class="cm-ul"><li>Agarrala entre el <b>pulgar y el costado del índice</b>.</li><li>Que asome <b>solo la punta</b>: si asoma mucho, se engancha.</li><li>Golpeá con la muñeca suelta, hacia abajo y hacia arriba.</li></ul><p>¿No tenés ${gw('púa')}? Podés usar el pulgar o el índice mientras tanto.</p>` },
+    { type:'seq', k:'PROBALO', t:'Un dedo por traste', q:'En la cuerda 1: traste 1 con el dedo 1, traste 2 con el dedo 2, el 3 con el 3 y el 4 con el 4. Cada nota tiene que sonar limpia.', notes:[{ s:1, f:1 }, { s:1, f:2 }, { s:1, f:3 }, { s:1, f:4 }] },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Con qué parte del dedo apretás?', ['Con la punta', 'Con la yema plana', 'Con el costado'], 0],
+      ['¿Dónde va el pulgar de esa mano?', ['Detrás del mástil', 'Arriba del mástil', 'En el cuerpo'], 0],
+      ['¿Cuánto asoma la púa?', ['Solo la punta', 'La mitad', 'Casi toda'], 0]] }
+  ]},
+  { id:'e1l6', n:6, t:'Leer una tab', s:'Números sobre 6 líneas', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Qué es una tab', html:() => `${tabSVG([{ s:2, f:3 }, { s:2, f:1 }, { s:3, f:0 }, { s:3, f:2 }])}<p>La ${gw('tab')} tiene <b>6 líneas = las 6 cuerdas</b>. La de <b>arriba es la cuerda 1</b> (la fina), como si miraras la guitarra acostada. El <b>número</b> es el traste; <b>0</b> es ${gw('al aire')}. Se lee de izquierda a derecha.</p>` },
+    { type:'ask', k:'PROBALO', t:'Leé la tab', q:() => `${tabSVG([{ s:2, f:3 }])}¿Qué hay que tocar?`, ch:['Cuerda 2, traste 3', 'Cuerda 3, traste 2', 'Cuerda 5, traste 3'], ok:0, after:'¡Bien! Segunda línea desde arriba = cuerda 2; el número es el traste.' },
+    { type:'ask', k:'PROBALO', t:'Leé la tab', q:() => `${tabSVG([{ s:6, f:0 }])}¿Y esta?`, ch:['Cuerda 1 al aire', 'Cuerda 6 al aire', 'Cuerda 6, traste 6'], ok:1, after:'¡Eso! La línea de abajo es la cuerda 6, y 0 es al aire.' },
+    { type:'seq', k:'TOCALO', t:'Tu primer riff', q:'Tocá la tab nota por nota. La que sigue está en naranja; cuando suena bien, pasa sola.', notes:[{ s:5, f:0 }, { s:5, f:3 }, { s:5, f:5 }, { s:4, f:2 }, { s:4, f:3 }, { s:4, f:2 }, { s:5, f:3 }, { s:5, f:0 }] },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['La línea de arriba de la tab es…', ['La cuerda 1 (la fina)', 'La cuerda 6 (la gruesa)'], 0],
+      ['¿Qué quiere decir 0?', ['Al aire', 'No tocar', 'Traste 10'], 0],
+      ['Los números son…', ['Los trastes', 'Los dedos', 'Las cuerdas'], 0]] }
+  ]}
+];
+const CAM_SOON = [
+  { n:7, t:'El ritmo', s:'Pulso, negra, corchea, silencio' }, { n:8, t:'Primeros acordes', s:'Em, Am, E, A, D, G, C' },
+  { n:9, t:'Cómo se arma un acorde', s:'Base, tercera y quinta' }, { n:10, t:'Cambiar y rasguear', s:'Sin cortar el ritmo' },
+  { n:11, t:'Tocá con la base', s:'Con batería y bajo' }
+];
+const camDone = () => store.get('camDone', {});
+const camNext = () => LECC.find(l => !camDone()[l.id]);
+const CAM = { cur:null };
+
+// Repaso: las preguntas de las mini pruebas vuelven espaciadas (como Mis acordes)
+function qAddLesson(l){
+  const rv = store.get('qRev', {}), d = new Date(); d.setDate(d.getDate() + 1);
+  l.steps.filter(s => s.type === 'quiz').forEach(s => s.qs.forEach((q, i) => { const k = l.id + ':' + i; if (!rv[k]) rv[k] = { b:0, due:dkey(d) }; }));
+  store.set('qRev', rv);
+}
+const qAll = () => { const out = {}; LECC.forEach(l => l.steps.filter(s => s.type === 'quiz').forEach(s => s.qs.forEach((q, i) => out[l.id + ':' + i] = q))); return out; };
+const qDue = () => { const rv = store.get('qRev', {}), t = dkey(new Date()), A = qAll(); return Object.keys(rv).filter(k => A[k] && rv[k].due <= t); };
+function qReviewed(k, ok){
+  const rv = store.get('qRev', {}), e = rv[k] || { b:0 };
+  e.b = ok ? Math.min(CH_DAYS.length - 1, e.b + 1) : 0;
+  const d = new Date(); d.setDate(d.getDate() + (ok ? CH_DAYS[e.b] : 1)); e.due = dkey(d);
+  rv[k] = e; store.set('qRev', rv);
+}
+
+VIEWS.camino = () => {
+  const done = camDone(), nx = camNext(), nDone = LECC.filter(l => done[l.id]).length;
+  const row = (l, st) => `<button class="cm-l ${st}" ${st !== 'soon' ? `data-l="${l.id}"` : ''}><i>${st === 'ok' ? '✓' : l.n}</i><div><b>${l.t}</b><span>${l.s}</span></div><small>${st === 'now' ? 'seguí acá →' : st === 'soon' ? 'pronto' : st === 'ok' ? 'repasar' : ''}</small></button>`;
+  view.innerHTML = `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>EL CAMINO · ETAPA 1</small>Primeros pasos</h2></div>
+    <p class="hm-intro">De cero a tus primeros acordes. Cada lección son unos minutos: entendés, escuchás, lo probás con la guitarra y una mini prueba.</p>
+    <div class="panel cm-map">
+      <div class="cm-prog"><span>${nDone} de 11 lecciones</span><div class="xpbar"><i style="width:${nDone / 11 * 100}%"></i></div></div>
+      ${LECC.map(l => row(l, done[l.id] ? 'ok' : l === nx ? 'now' : '')).join('')}
+      ${CAM_SOON.map(l => row(l, 'soon')).join('')}
+      <div class="cm-l soon"><i>★</i><div><b>Desafío de la etapa</b><span>O "Ya sé esto" para saltearla</span></div><small>pronto</small></div>
+    </div>`;
+  $$('[data-l]').forEach(b => b.onclick = () => { CAM.cur = b.dataset.l; go('leccion'); });
+  return {};
+};
+
+VIEWS.leccion = () => {
+  const L = LECC.find(l => l.id === CAM.cur) || camNext() || LECC[0];
+  CAM.cur = L.id;
+  let si = store.get('camStep', {})[L.id] || 0, stepDone = false, timers = [];
+  if (si >= L.steps.length) si = 0;
+  const later = (f, ms) => timers.push(setTimeout(f, ms));
+  const clearT = () => { timers.forEach(clearTimeout); timers = []; MIC.onNote = null; MIC.expect = null; MIC.onPitch = null; };
+  const playSeq = (ms, gap = 0.45) => { if (!S.sound) return noSound(); ms.forEach((m, i) => pluck(m, i * gap, 0.5)); };
+  function render(){
+    clearT();
+    const st = L.steps[si];
+    stepDone = st.type === 'info';
+    view.innerHTML = `<div class="ghead"><button class="back" data-go="camino">← Camino</button><h2><small>ETAPA 1 · LECCIÓN ${L.n} DE 11</small>${L.t}</h2><span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>
+      ${tuneNote()}
+      <div class="cm-steps">${L.steps.map((s, i) => `<i class="${i < si ? 'd' : i === si ? 'c' : ''}"></i>`).join('')}</div>
+      <div class="panel cm-step"><div class="hm-k">PASO ${si + 1} · ${st.k}</div><h3>${st.t}</h3><div id="cmBody"></div></div>
+      <div class="cm-nav"><button class="btn ghost" id="cmPrev" ${si === 0 ? 'disabled' : ''}>← Atrás</button>
+        <button class="btn ghost" id="cmSkip" hidden>Saltear este paso</button>
+        <button class="btn big" id="cmNext">${si === L.steps.length - 1 ? 'Terminar ✓' : 'Siguiente →'} <kbd>Enter</kbd></button></div>`;
+    $('#cmPrev').onclick = () => { if (si > 0){ si--; save(); render(); } };
+    $('#cmNext').onclick = next;
+    $('#cmSkip').onclick = () => { stepDone = true; next(); };
+    ({ info:infoR, mic:micR, ask:askR, seq:seqR, tune:tuneR, quiz:quizR })[st.type](st, $('#cmBody'));
+    updNext();
+  }
+  const save = () => { const c = store.get('camStep', {}); c[L.id] = si; store.set('camStep', c); };
+  function updNext(){
+    const st = L.steps[si], n = $('#cmNext'), sk = $('#cmSkip');
+    n.classList.toggle('wait', !stepDone);
+    sk.hidden = stepDone || st.type === 'quiz' || st.type === 'ask';
+  }
+  function next(){
+    if (!stepDone){ toast(L.steps[si].type === 'quiz' || L.steps[si].type === 'ask' ? 'Respondé primero' : 'Probalo primero (o salteá el paso)'); return; }
+    if (si < L.steps.length - 1){ si++; save(); render(); return; }
+    finish();
+  }
+  function finish(){
+    clearT();
+    const first = !camDone()[L.id];
+    const d = camDone(); d[L.id] = true; store.set('camDone', d);
+    const c = store.get('camStep', {}); delete c[L.id]; store.set('camStep', c);
+    qAddLesson(L); markPracticed();
+    if (first){ addXP(25); confetti(); sfx('win'); }
+    const nx = camNext();
+    view.innerHTML = `<div class="ghead"><button class="back" data-go="camino">← Camino</button><h2><small>ETAPA 1 · LECCIÓN ${L.n} DE 11</small>${L.t}</h2></div>
+      <div class="panel result"><div class="r-title">¡LECCIÓN TERMINADA!</div><div class="r-big">✓<small>${L.t}</small></div>
+      <p class="sub">Lo de la mini prueba entra a tu repaso: te lo voy a preguntar de nuevo en unos días.</p>
+      <div class="r-btns">${todayNextBtn()}${nx ? `<button class="btn big" id="cmNx">Siguiente: ${esc(nx.t)} →</button>` : ''}<button class="btn ghost" data-go="camino">Ver el Camino</button><button class="btn ghost" data-go="home">Inicio</button></div></div>`;
+    if ($('#cmNx')) $('#cmNx').onclick = () => { CAM.cur = nx.id; go('leccion'); };
+  }
+  // --- tipos de paso ---
+  function infoR(st, b){
+    b.innerHTML = `<div class="cm-info">${st.html()}</div>${st.play ? `<button class="btn ghost" id="cmPlay">🔊 ${st.playL || 'Escuchar'}</button>` : ''}`;
+    if (st.play) $('#cmPlay').onclick = () => playSeq(st.play);
+  }
+  // La app escucha: la nota exacta (o una octava corrida, que es lo que a veces lee el micrófono)
+  function hearHint(m, exp){
+    const pc = pcOf(m), e = pcOf(exp);
+    if (pc === e) return '';
+    const open = STD6.find(o => o === m);
+    if (Math.abs(pcOf(m - exp + 6) - 6) === 1) return `Sonó ${nn(m)}: estás a un traste. Fijate el traste.`;
+    if (open != null) return `Sonó ${nn(m)}, que es una cuerda al aire. ¿Estás apretando? ¿Es la cuerda correcta?`;
+    return `Sonó ${nn(m)}. ¿Es la cuerda correcta?`;
+  }
+  function micBox(){ return MIC.on ? '' : `<div class="cm-mic">🎤 Para que la app te escuche, activá el micrófono. <button class="btn" id="cmMicOn">Activar</button> <span>o tocá y salteá el paso</span></div>`; }
+  function bindMic(again){ const b = $('#cmMicOn'); if (b) b.onclick = async () => { if (await micEnable()) again(); }; }
+  function micR(st, b){
+    let k = 0;
+    const draw = (msg, cls) => {
+      const t = st.targets[k];
+      b.innerHTML = `${micBox()}<div class="cm-list">${st.targets.map((x, i) => `<div class="${i < k ? 'ok' : i === k ? 'now' : ''}">${i < k ? '✓' : i === k ? '▶' : '·'} Tocá ${x.l}</div>`).join('')}</div>
+        <div class="cm-fb ${cls || ''}">${msg || (MIC.on ? '🎤 Te escucho…' : '')}</div>
+        <button class="btn ghost" id="cmHear">🔊 ¿Cómo suena?</button>`;
+      $('#cmHear').onclick = () => playSeq([t.m]);
+      bindMic(() => draw());
+    };
+    const listen = () => {
+      const t = st.targets[k]; MIC.expect = [t.m];
+      MIC.onNote = (m, c, info) => {
+        if (!info.attack) return;
+        if (m === t.m || Math.abs(m - t.m) === 12){
+          sfx('ok'); k++;
+          if (k >= st.targets.length){ stepDone = true; updNext(); MIC.onNote = null; draw('✓ ¡Perfecto! Tocá Siguiente.', 'ok'); }
+          else { draw('✓ ¡Bien!', 'ok'); listen(); }
+        } else draw(hearHint(m, t.m) || `Sonó ${nn(m)} pero más ${m < t.m ? 'grave' : 'agudo'}: ¿es la cuerda correcta?`, 'bad');
+      };
+    };
+    draw(); listen();
+  }
+  function askR(st, b){
+    const q = typeof st.q === 'function' ? st.q() : st.q;
+    b.innerHTML = `${st.m != null ? micBox() : ''}<div class="cm-q">${q}</div>
+      <div class="cm-ch">${st.ch.map((c, i) => `<button class="ans wide" data-i="${i}">${c}<kbd>${i + 1}</kbd></button>`).join('')}</div>
+      <div class="cm-fb" id="cmFb">${st.m != null && MIC.on ? '🎤 Te escucho… (lo que suena aparece arriba a la derecha)' : ''}</div>
+      ${st.m != null ? `<button class="btn ghost" id="cmHear">🔊 ¿Cómo suena?</button>` : ''}`;
+    if (st.m != null){ $('#cmHear').onclick = () => playSeq([st.m]); bindMic(() => askR(st, b)); MIC.expect = [st.m]; }
+    $$('.cm-ch .ans').forEach(x => x.onclick = () => answer(+x.dataset.i, x));
+    function answer(i, x){
+      if (stepDone) return;
+      if (i === st.ok){ stepDone = true; x.classList.add('ok'); sfx('ok'); $('#cmFb').innerHTML = '✓ ' + st.after; $('#cmFb').className = 'cm-fb ok'; updNext(); }
+      else { x.classList.add('bad'); sfx('bad'); $('#cmFb').innerHTML = 'Mmm, no. Probá de nuevo' + (st.m != null ? ' (o escuchá cómo suena).' : '.'); $('#cmFb').className = 'cm-fb bad'; }
+    }
+    ASK = answer;
+  }
+  let ASK = null;
+  function seqR(st, b){
+    let k = 0;
+    const draw = (msg, cls) => {
+      b.innerHTML = `${micBox()}<p class="cm-q">${st.q}</p><div class="cm-tabw">${tabSVG(st.notes, k)}</div>
+        <div class="cm-fb ${cls || ''}">${msg || (MIC.on ? `🎤 Te escucho… tocá cuerda ${st.notes[Math.min(k, st.notes.length - 1)].s}, traste ${st.notes[Math.min(k, st.notes.length - 1)].f}` : '')}</div>
+        <button class="btn ghost" id="cmHear">🔊 Escuchar cómo suena</button>`;
+      $('#cmHear').onclick = () => playSeq(st.notes.map(tabMidi), 0.5);
+      bindMic(() => draw());
+    };
+    const listen = () => {
+      const exp = tabMidi(st.notes[k]); MIC.expect = [exp];
+      MIC.onNote = m => {
+        if (m === exp || Math.abs(m - exp) === 12){
+          k++;
+          if (k >= st.notes.length){ sfx('win'); stepDone = true; updNext(); MIC.onNote = null; draw('✓ ¡Lo tocaste entero! Tocá Siguiente.', 'ok'); }
+          else { draw('✓', 'ok'); listen(); }
+        } else if (Math.abs(m - exp) <= 2 || STD6.includes(m)) draw(hearHint(m, exp) || 'Casi: fijate la cuerda y el traste.', 'bad');
+      };
+    };
+    draw(); listen();
+  }
+  // Afinar guiado: de la cuerda 6 a la 1 (se dibuja una vez por cuerda; la aguja se mueve sola)
+  function tuneR(st, b){
+    let s = 6, hist = [], okSince = 0;
+    const target = () => open()[s - 1] + tshift();
+    const draw = () => {
+      const done = s < 1, nm = done ? '' : nn(open()[s - 1]);
+      b.innerHTML = `${micBox()}<div class="cm-tune">${[6, 5, 4, 3, 2, 1].map(x => `<div class="${x > s ? 'ok' : x === s ? 'now' : ''}"><b>${nn(open()[x - 1])}</b><small>cuerda ${x}</small></div>`).join('')}</div>
+        ${done ? `<div class="cm-fb ok">✓ ¡Las 6 cuerdas afinadas! Tocá Siguiente.</div>` : `
+        <div class="cm-q">Tocá la <b>cuerda ${s}</b> al aire y girá su clavija despacio hasta que la aguja quede en el medio, en verde.</div>
+        <div class="cm-meter"><div class="z"></div><div class="n idle" id="cmN"></div></div>
+        <div class="cm-mlab"><span>baja</span><b>${nm}</b><span>alta</span></div>
+        <div class="cm-fb" id="cmTF">${MIC.on ? '🎤 Te escucho…' : ''}</div>
+        <button class="btn ghost" id="cmTS">Esta ya está afinada →</button>`}`;
+      if ($('#cmTS')) $('#cmTS').onclick = () => advance();
+      bindMic(() => draw());
+    };
+    const show = (cents, mf) => {
+      const n = $('#cmN'), f = $('#cmTF'); if (!n || !f) return;
+      n.classList.toggle('idle', cents == null); n.classList.toggle('good', cents != null && Math.abs(cents) <= 5);
+      n.style.left = (cents == null ? 50 : 50 + Math.max(-50, Math.min(50, cents))) + '%';
+      if (cents == null){ f.innerHTML = `Suena ${nnOct(Math.round(mf - tshift()))}: muy lejos de ${nn(open()[s - 1])}. ¿Es la cuerda ${s}? Si está muy floja, girá hasta acercarte.`; f.className = 'cm-fb'; }
+      else if (Math.abs(cents) <= 5){ f.innerHTML = '✓ Afinada… mantenela un segundo'; f.className = 'cm-fb ok'; }
+      else { f.innerHTML = cents < 0 ? `Está baja (${cents}): girá la clavija para que <b>suba</b>` : `Está alta (+${cents}): girá para que <b>baje</b>`; f.className = 'cm-fb'; }
+    };
+    const advance = () => { s--; hist = []; okSince = 0; if (s < 1){ stepDone = true; updNext(); sfx('win'); MIC.onPitch = null; } else sfx('ok'); draw(); };
+    MIC.onPitch = mf => {
+      if (s < 1) return;
+      hist.push(mf); if (hist.length > 5) hist.shift();
+      const med = hist.slice().sort((x, y) => x - y)[Math.floor(hist.length / 2)], tg = target();
+      const c = Math.abs(med - tg) < 2.5 ? Math.round((med - tg) * 100) : null;
+      if (c != null && Math.abs(c) <= 5){ if (!okSince) okSince = performance.now(); else if (performance.now() - okSince > 800){ advance(); return; } }
+      else okSince = 0;
+      show(c, med);
+    };
+    draw();
+  }
+  function quizR(st, b){
+    let qi = 0, ok = 0, lock = false;
+    const draw = () => {
+      if (qi >= st.qs.length){
+        stepDone = true; updNext();
+        b.innerHTML = `<div class="cm-fb ok">${ok === st.qs.length ? '¡Todas bien! 🎉' : `${ok} de ${st.qs.length} bien.`} Tocá Terminar.</div>`;
+        return;
+      }
+      const [q, ch] = st.qs[qi], order = ch.map((c, i) => i).sort(() => Math.random() - 0.5);
+      b.innerHTML = `<div class="cm-qn">Pregunta ${qi + 1} de ${st.qs.length}</div><div class="cm-q">${q}</div>
+        <div class="cm-ch">${order.map((i, j) => `<button class="ans wide" data-i="${i}">${ch[i]}<kbd>${j + 1}</kbd></button>`).join('')}</div><div class="cm-fb" id="cmFb"></div>`;
+      lock = false;
+      $$('.cm-ch .ans').forEach(x => x.onclick = () => pick(+x.dataset.i, x));
+    };
+    const pick = (i, x) => {
+      if (lock) return; lock = true;
+      const good = i === st.qs[qi][2];
+      if (good){ ok++; sfx('ok'); x.classList.add('ok'); } else { sfx('bad'); x.classList.add('bad'); $$('.cm-ch .ans').find(y => +y.dataset.i === st.qs[qi][2]).classList.add('reveal'); }
+      later(() => { qi++; draw(); }, good ? 700 : 1600);
+    };
+    ASK = (j) => { const btn = $$('.cm-ch .ans')[j]; if (btn) btn.click(); };
+    draw();
+  }
+  render();
+  return {
+    cleanup(){ clearT(); const w = $('.wpop'); if (w) w.remove(); },
+    onMic(){ const h = $('#hear'); if (h && !MIC.on) h.textContent = ''; },
+    key(e){
+      if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'ArrowRight'){ next(); return true; }
+      if (e.code === 'ArrowLeft'){ $('#cmPrev').click(); return true; }
+      if (/^Digit[1-6]$/.test(e.code)){ const j = +e.code.slice(-1) - 1, btn = $$('.cm-ch .ans')[j]; if (btn){ btn.click(); return true; } }
+      return false;
+    }
+  };
+};
+
+// Repaso del día: preguntas de las lecciones (y después los acordes ⭐)
+VIEWS.repaso = () => {
+  const list = qDue().sort(() => Math.random() - 0.5).slice(0, 8), A = qAll();
+  let i = 0, ok = 0, lock = false;
+  const head = `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>REPASO DEL DÍA</small>Lo que ya aprendiste</h2></div>`;
+  const draw = () => {
+    if (i >= list.length){
+      const ch = chDue().length;
+      if (list.length) markPracticed();
+      view.innerHTML = head + `<div class="panel result"><div class="r-title">REPASO LISTO</div><div class="r-big">${ok}/${list.length}<small>preguntas bien</small></div>
+        <p class="sub">Lo que salió bien vuelve más adelante; lo que costó, vuelve mañana.</p>
+        <div class="r-btns">${todayNextBtn()}${ch ? `<button class="btn big" data-go="chrev">Seguir con tus acordes ⭐ (${ch})</button>` : ''}<button class="btn ghost" data-go="home">Inicio</button></div></div>`;
+      return;
+    }
+    const k = list[i], [q, chs, good] = A[k], order = chs.map((c, j) => j).sort(() => Math.random() - 0.5);
+    view.innerHTML = head + `<div class="panel cm-step"><div class="hm-k">PREGUNTA ${i + 1} DE ${list.length}</div><div class="cm-q">${q}</div>
+      <div class="cm-ch">${order.map((j, n) => `<button class="ans wide" data-j="${j}">${chs[j]}<kbd>${n + 1}</kbd></button>`).join('')}</div><div class="cm-fb" id="cmFb"></div></div>`;
+    lock = false;
+    $$('.cm-ch .ans').forEach(x => x.onclick = () => {
+      if (lock) return; lock = true;
+      const g = +x.dataset.j === good; qReviewed(k, g);
+      if (g){ ok++; sfx('ok'); x.classList.add('ok'); } else { sfx('bad'); x.classList.add('bad'); $$('.cm-ch .ans').find(y => +y.dataset.j === good).classList.add('reveal'); }
+      setTimeout(() => { i++; draw(); }, g ? 700 : 1600);
+    });
+  };
+  draw();
+  return { key(e){ if (/^Digit[1-6]$/.test(e.code)){ const b = $$('.cm-ch .ans')[+e.code.slice(-1) - 1]; if (b){ b.click(); return true; } } return false; } };
+};
 
 /* ============ Controles del encabezado ============ */
 function syncHeader(){
