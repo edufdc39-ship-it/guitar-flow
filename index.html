@@ -641,13 +641,17 @@ svg.ch-strip{display:block;width:100%;height:auto;max-height:80px}
   .ch-qn{font-size:28px}
   .ch-asidg svg.ch-dg{width:130px}
 }
+.dbg{position:fixed;left:10px;bottom:10px;z-index:60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 20px);background:#2a1d10;border:1.5px solid var(--amber);border-radius:12px;padding:7px 10px;font-size:12.5px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.dbg b{color:var(--amber2);font-size:12px;letter-spacing:.06em}.dbg span{color:var(--mute)}
+.dbg .btn{padding:5px 10px;font-size:12.5px}
+body.docked .dbg{bottom:80px}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.23</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.24</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -704,6 +708,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
+const APP_V = 'v0.24';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -877,10 +882,11 @@ async function micStart(){
   MIC.buf = new Float32Array(4096);
   MIC.on = true; MIC.released = true; MIC.lastFired = null;
   MIC.timer = setInterval(micTick, 40);
+  dbgRec();
   micUI();
 }
 function micStop(){
-  clearInterval(MIC.timer); MIC.timer = 0;
+  clearInterval(MIC.timer); MIC.timer = 0; dbg('mic apagado');
   if (MIC.stream) MIC.stream.getTracks().forEach(t => t.stop());
   MIC.stream = null; MIC.an = null; MIC.on = false;
   showHeard(null); micUI();
@@ -938,7 +944,7 @@ function micTick(){
   rms = Math.sqrt(rms / MIC.buf.length);
   if (MIC.onFlux){
     FX.prev = FX.cur; FX.cur = fxSpec(MIC.buf);
-    if (FX.pend && --FX.pend === 0 && FX.before){ const m = fxNew(FX.before, FX.cur, AC.sampleRate); if (m != null) MIC.onFlux(m - tshift()); }
+    if (FX.pend && --FX.pend === 0 && FX.before){ const m = fxNew(FX.before, FX.cur, AC.sampleRate); dbg('nota nueva', { m:m == null ? null : m - tshift(), n:m == null ? '-' : nnOct(m - tshift()) }); if (m != null) MIC.onFlux(m - tshift()); }
   }
   $('#mpLvl').style.width = Math.min(100, Math.sqrt(rms / 0.25) * 100) + '%';
   if (MIC.onLevel) MIC.onLevel(rms);
@@ -953,6 +959,7 @@ function micTick(){
   if ((eNew > eOld * 1.35 + 0.002 || rms > MIC.prevRms * 1.6 + 0.003) && now - (MIC.onsetAt || 0) > 120){
     MIC.onsetAt = now; MIC.released = true; MIC.stable = 0; MIC.last = null;   // nota nueva: se empieza a contar de cero
     if (MIC.onFlux && FX.prev){ FX.before = FX.prev; FX.pend = 2; }
+    dbg('ataque', { rms:+rms.toFixed(4) });
   }
   MIC.prevRms = rms;
   if (MIC.paused) return;   // el afinador usa su propia lectura, más larga
@@ -974,7 +981,7 @@ function micTick(){
   showHeard(m, cents);
   if (m === MIC.last) MIC.stable++; else { MIC.last = m; MIC.stable = 1; }
   if (performance.now() <= MIC.ignoreUntil) return;
-  const fire = attack => { MIC.lastFired = m; MIC.released = false; if (MIC.onNote) MIC.onNote(m, cents, { attack }); };
+  const fire = attack => { MIC.lastFired = m; MIC.released = false; dbg('nota', { m, n:nnOct(m), cents, pua:attack }); if (MIC.onNote) MIC.onNote(m, cents, { attack }); };
   // 1) Nota con púa nueva: la misma nota firme durante ~120 ms después del ataque
   if (MIC.released && MIC.stable >= 3) return fire(true);
   // 2) Nota ligada (hammer-on, slide), sin púa: tiene que quedar firme ~240 ms y no ser
@@ -1012,6 +1019,70 @@ async function fillDevices(){
         .map(d => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Entrada de audio')}</option>`).join('');
     sel.value = MIC.dev || '';
   } catch (e){}
+}
+
+
+/* ============ Modo prueba (solo si el link termina en ?prueba) ============ */
+// Graba lo que entra por el micrófono (últimos 3 minutos) y anota todo lo que la app detecta y decide,
+// para revisarlo después con el mismo código. Se guarda todo junto en un .wav.
+const DBG = { on:/[?&]prueba\b/.test(location.search), ev:[], chunks:[], n:0, sr:48000, proc:null, max:180, ui:0 };
+function dbg(type, o){
+  if (!DBG.on) return;
+  DBG.ev.push(Object.assign({ t:+(DBG.n / DBG.sr).toFixed(3), type, vista:CUR }, o || {}));
+  if (DBG.ev.length > 6000) DBG.ev.shift();
+  dbgUI();
+}
+function dbgRec(){
+  if (!DBG.on || !MIC.src) return;
+  const ctx = ac(); DBG.sr = ctx.sampleRate;
+  if (DBG.proc){ try { DBG.proc.disconnect(); } catch (e){} }
+  const p = ctx.createScriptProcessor(4096, 1, 1), g = ctx.createGain(); g.gain.value = 0;
+  p.onaudioprocess = e => {
+    const d = e.inputBuffer.getChannelData(0); DBG.chunks.push(new Float32Array(d)); DBG.n += d.length;
+    while (DBG.chunks.length * 4096 > DBG.max * DBG.sr) DBG.chunks.shift();
+    if (++DBG.ui % 6 === 0) dbgUI();
+  };
+  MIC.src.connect(p); p.connect(g).connect(ctx.destination); DBG.proc = p;
+  dbg('mic', { sr:DBG.sr, gate:MIC.gate });
+}
+function dbgUI(){
+  if (!DBG.on) return;
+  let b = $('#dbgBox');
+  if (!b){
+    b = document.createElement('div'); b.id = 'dbgBox'; b.className = 'dbg';
+    b.innerHTML = `<b>🧪 MODO PRUEBA</b><span id="dbgSt"></span><button class="btn" id="dbgSave">Guardar prueba</button><button class="btn ghost" id="dbgClr">Borrar</button>`;
+    document.body.appendChild(b);
+    $('#dbgSave').onclick = dbgSave;
+    $('#dbgClr').onclick = () => { DBG.chunks = []; DBG.ev = []; dbg('borrado'); toast('Borrado: empezá la prueba'); };
+  }
+  const secs = Math.round(DBG.chunks.length * 4096 / DBG.sr);
+  $('#dbgSt').textContent = MIC.on ? `🎤 grabando ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} · ${DBG.ev.length} eventos` : 'activá el micrófono 🎤 para grabar';
+}
+async function dbgSave(){
+  const sr = DBG.sr, kept = DBG.chunks.reduce((a, c) => a + c.length, 0);
+  if (!kept){ toast('Todavía no hay audio'); return; }
+  const start = (DBG.n - kept) / sr;
+  const meta = { app:APP_V, fecha:new Date().toISOString(), sr, start, afinacion:S.tuning, gate:MIC.gate, nombres:S.names,
+                 navegador:navigator.userAgent, ev:DBG.ev.filter(e => e.t >= start - 0.5) };
+  const js = new TextEncoder().encode(JSON.stringify(meta)), jl = js.length + (js.length & 1), dl = kept * 2;
+  const buf = new ArrayBuffer(44 + dl + 8 + jl), v = new DataView(buf);
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + dl + 8 + jl, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, dl, true);
+  let o = 44;
+  for (const c of DBG.chunks) for (let i = 0; i < c.length; i++){ v.setInt16(o, Math.max(-1, Math.min(1, c[i])) * 32767, true); o += 2; }
+  w(o, 'gflg'); v.setUint32(o + 4, js.length, true); new Uint8Array(buf, o + 8, js.length).set(js);
+  const blob = new Blob([buf], { type:'audio/wav' }), d = new Date();
+  const name = `prueba ${dkey(d)} ${String(d.getHours()).padStart(2, '0')}-${String(d.getMinutes()).padStart(2, '0')}.wav`;
+  if (window.showSaveFilePicker){
+    try {
+      const h = await showSaveFilePicker({ suggestedName:name, startIn:'documents', types:[{ description:'Audio WAV', accept:{ 'audio/wav':['.wav'] } }] });
+      const wr = await h.createWritable(); await wr.write(blob); await wr.close(); toast('Prueba guardada ✓'); return;
+    } catch (e){ if (e && e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  toast('Prueba guardada ✓');
 }
 
 /* ============ Mástil (SVG) ============ */
@@ -1200,6 +1271,7 @@ let VIEW = null, CUR = 'home';
 const VIEWS = {};
 function go(name){
   if (VIEW && VIEW.cleanup) VIEW.cleanup();
+  dbg('pantalla', { a:name });
   MIC.onNote = null; MIC.expect = null; MIC.onLevel = null; MIC.onPitch = null; MIC.onFlux = null; CUR = name;
   if (name === 'home') TODAY_RUN.on = false;
   VIEW = VIEWS[name]() || {};
@@ -1331,7 +1403,7 @@ VIEWS.home = () => {
       <div class="hm-chs">${soonChip('🎼 Leer partitura')}${soonChip('🚀 Avanzado')}</div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.23 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.24 · Tu progreso se guarda en este dispositivo.</p>`;
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
@@ -4142,6 +4214,7 @@ VIEWS.chords = () => {
     if (i >= 6) return chkEnd();
     chk.st[i] = 'now';
     const exp = STD6[i] + chk.v.fr[i];
+    dbg('pide', { acorde:chSym(chk.pc, chk.id), forma:chk.v.fr.map(f => f == null ? 'x' : f).join(' '), cuerda:6 - i, m:exp, n:nnOct(exp) });
     MIC.expect = [exp];
     // Dos oídos: el de siempre (bueno para notas solas y graves) y el de "nota nueva" (bueno con las otras cuerdas sonando).
     // Con que uno de los dos escuche la nota correcta, está bien. Error solo si el de "nota nueva" escucha otra y el otro no la confirma.
@@ -4149,6 +4222,7 @@ VIEWS.chords = () => {
     const good = () => {
       if (!chk || chk.i !== i) return;
       clearTimeout(wrongT); clearTimeout(chkT);
+      dbg('bien', { cuerda:6 - i });
       chk.st[i] = chk.bad[i] >= 2 ? 'bad' : 'ok';
       const prevDone = i; nextStr();
       if (chk && chk.i < 6) chkDraw(`✓ Cuerda ${6 - prevDone} bien`, '');
@@ -4156,6 +4230,7 @@ VIEWS.chords = () => {
     const wrong = m => {
       if (!chk || chk.i !== i) return;
       chk.bad[i] = (chk.bad[i] || 0) + 1;
+      dbg('error', { cuerda:6 - i, m, n:nnOct(m) });
       const f = chk.v.fr[i], openM = STD6[i];
       const hint = f > 0 && pcOf(m) === pcOf(openM) ? 'Suena al aire, como si no apretaras: apretá con la punta del dedo, bien pegado al traste.'
         : Math.abs(pcOf(m - exp + 6) - 6) === 1 ? `Estás un traste corrido: tiene que ser el traste ${f}.`
@@ -4172,11 +4247,11 @@ VIEWS.chords = () => {
       if (!chk || chk.i !== i) return;
       if (m === exp || (exp < 57 && m === exp + 12)) return good();
       const airOpen = chk.v.fr[i] > 0 && pcOf(m) === pcOf(STD6[i]);   // la cuerda suena al aire: eso sí es un error
-      if (!airOpen && (pcOf(m) === pcOf(exp) || tones.has(pcOf(m)) || near.has(pcOf(m)))) return;
+      if (!airOpen && (pcOf(m) === pcOf(exp) || tones.has(pcOf(m)) || near.has(pcOf(m)))){ dbg('ignora', { cuerda:6 - i, m, n:nnOct(m) }); return; }
       clearTimeout(wrongT); wrongT = setTimeout(() => wrong(m), 600);
     };
     chkDraw('', '');
-    chkT = setTimeout(() => { if (chk && chk.i === i) chkDraw('¿No suena?', 'Puede que otro dedo la esté tocando y la apague: arqueá los dedos para que no rocen la cuerda de al lado.', true); }, 7000);
+    chkT = setTimeout(() => { if (chk && chk.i === i){ dbg('no suena', { cuerda:6 - i }); } if (chk && chk.i === i) chkDraw('¿No suena?', 'Puede que otro dedo la esté tocando y la apague: arqueá los dedos para que no rocen la cuerda de al lado.', true); }, 7000);
   }
   function chkDraw(res, hint, bad){
     if (!chk) return;
@@ -4187,13 +4262,14 @@ VIEWS.chords = () => {
       <p class="ch-sm">${f === 0 ? 'Va al aire' : `Traste ${f}, dedo ${chk.v.fi[i] || '—'}`} · tiene que sonar <b>${nn(exp)}</b>${chk.v.fr.some(x => x == null) ? ` · las cuerdas con ✕ no se tocan` : ''}</p>
       <div class="ch-chkr ${bad ? 'bad' : res ? 'ok' : ''}">${res || '🎤 Escuchando…'}</div>${hint ? `<p class="ch-sm">${hint}</p>` : ''}
       <div class="ch-btns"><button class="btn ghost" id="chSkip">Saltear esta cuerda</button><button class="btn ghost" id="chChkX">Cerrar</button></div></div></div>`;
-    $('#chSkip').onclick = () => { chk.bad[i] = 9; chk.st[i] = 'bad'; nextStr(); };
+    $('#chSkip').onclick = () => { dbg('saltea', { cuerda:6 - i }); chk.bad[i] = 9; chk.st[i] = 'bad'; nextStr(); };
     $('#chChkX').onclick = () => { stopChk(); $('#chChkP').innerHTML = ''; };
     $('#chChkP').scrollIntoView({ behavior:'smooth', block:'nearest' });
   }
   function chkEnd(){
     const c = chk; stopChk();
     const bads = c.st.map((s, i) => s === 'bad' ? 6 - i : 0).filter(Boolean);
+    dbg('fin', { acorde:chSym(c.pc, c.id), malas:bads });
     markPracticed();
     $('#chChkP').innerHTML = `<div class="panel ch-chk"><div class="ch-chkdg">${chSVG(c.v, c.pc, c.id, { lab:'dedos', st:c.st })}</div>
       <div class="ch-chkt"><div class="hm-k">RESULTADO</div>
@@ -4446,7 +4522,7 @@ addEventListener('resize', () => {
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-syncHeader(); renderXP(); micUI(); go('home');
+syncHeader(); renderXP(); micUI(); go('home'); dbgUI();
 </script>
 </body>
 </html>
