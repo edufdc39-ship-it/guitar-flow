@@ -701,6 +701,20 @@ svg.rt-svg.sm{max-height:90px;background:none;border:0}
 .cm-l small{margin-left:auto;font-size:12px;color:var(--mute)}
 .cm-l.ok i{background:var(--ok);color:#17110b}.cm-l.now i{background:var(--amber);color:#17110b}.cm-l.now b,.cm-l.now small{color:var(--amber2)}
 .cm-l.soon{opacity:.45;cursor:default}
+.cm-l.des i{background:#5a4320;color:var(--amber2)}.cm-l.des.ok i{background:var(--ok);color:#17110b}
+.cm-know{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 2px;font-size:13px;color:var(--mute)}
+.t-guide{padding:10px 14px;font-size:15px;line-height:1.6}.t-guide small{color:var(--mute);margin-left:8px}.t-guide .btn{margin-left:10px}
+.cm-strip{width:100%;max-width:420px;display:block;margin:6px 0}
+.cm-chord{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.cm-chdg{width:170px;flex:none}.cm-chdg svg{width:100%}
+.cm-chord>div:last-child{flex:1;min-width:220px}.cm-chn b{font-family:var(--head);font-size:34px}.cm-chn span{color:var(--mute);margin-left:6px}
+.cm-pair{display:flex;gap:16px}.cm-pair>div{width:130px;text-align:center}.cm-pair svg{width:100%}.cm-pair b{font-family:var(--head);font-size:20px}
+.cm-opts .chips{margin-bottom:8px}
+.cp-main{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.cp-now{width:170px;flex:none;text-align:center}.cp-now>b{display:block;font-family:var(--head);font-size:44px;line-height:1}.cp-now>span{display:block;font-size:13px;color:var(--mute);margin:2px 0 6px}.cp-now svg{width:100%}
+.cp-side{flex:1;min-width:230px}
+.cp-chart{display:flex;gap:6px;margin-bottom:10px}.cp-chart div{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 0;font-family:var(--head);font-size:20px;background:var(--panel2)}
+.cp-chart div.now{border:2px solid var(--amber);color:var(--amber2)}
+.cp-bpm{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--mute)}.cp-bpm b{font-family:var(--head);font-size:22px;color:var(--ink)}
 button.cm-l:not(.soon):hover b{color:var(--amber2)}
 .cm-steps{display:flex;gap:5px;margin:0 0 12px}.cm-steps i{flex:1;height:7px;border-radius:5px;background:var(--panel2)}.cm-steps i.d{background:var(--ok)}.cm-steps i.c{background:var(--amber)}
 .cm-step{padding:14px 18px;min-height:260px}
@@ -749,7 +763,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.32</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.33</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -806,7 +820,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.32';
+const APP_V = 'v0.33';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1505,7 +1519,7 @@ VIEWS.home = () => {
   <div class="hm-blocks">
     <div class="hm-blk b1"><div class="hm-k">EMPEZÁ ACÁ · EL CAMINO</div><h3>De cero a solear</h3>
       ${CAMINO.map(c => c.n === 1
-        ? `<div class="hm-et go ${c.n === lvl ? 'me' : ''}" data-go="camino"><i>${c.n}</i><div><b>${c.t}</b><span>${c.d}</span></div><small>${LECC.filter(l => camDone()[l.id]).length}/11 →</small></div>`
+        ? `<div class="hm-et go ${c.n === lvl ? 'me' : ''}" data-go="camino"><i>${c.n}</i><div><b>${c.t}</b><span>${c.d}</span></div><small>${LECC.filter(l => !l.des && camDone()[l.id]).length}/${CAM_N} →</small></div>`
         : `<div class="hm-et ${c.n === lvl ? 'me' : ''}"><i>${c.n}</i><div><b>${c.t}</b><span>${c.d}</span></div><small>pronto</small></div>`).join('')}
       ${lvl ? `<button class="hm-chg" id="hmChg">Tu punto de partida: etapa ${lvl} · cambiar</button>` : ''}
     </div>
@@ -1523,7 +1537,7 @@ VIEWS.home = () => {
       <div class="hm-chs">${soonChip('🎼 Leer partitura')}${soonChip('🚀 Avanzado')}</div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.32 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.33 · Tu progreso se guarda en este dispositivo.</p>`;
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
@@ -2534,8 +2548,14 @@ VIEWS.tuner = () => {
   // Lo que tiene que sonar cada cuerda (de la 6, grave, a la 1, aguda)
   const targets = () => tk === 'crom' ? null : TUNINGS[tk].open.map(m => m + (TUNINGS[tk].shift || 0)).reverse();
 
-  view.innerHTML = `<div class="ghead"><button class="back" data-go="home">← Inicio</button>
-    <h2><small>HERRAMIENTA</small>Afinador</h2><span class="hear" id="hear"></span></div>
+  const G = CAM_RET.on && CAM_RET.kind === 'tune'; CAM_RET.on = false;
+  if (G){ tk = TUNINGS[S.tuning].noTuner ? 'half' : S.tuning; lock = 0; }
+  const guide = () => { const g = $('#tGuide'); if (!g) return;
+    g.innerHTML = okStr.size >= 6 ? `✓ ¡Las 6 cuerdas afinadas! <button class="btn big" data-go="leccion">Volver a la lección →</button>`
+      : `Afiná las 6 cuerdas: tocá la <b>cuerda ${6 - lock}</b> al aire y girá su clavija despacio hasta que quede en verde. <small>${okStr.size} de 6</small>`; };
+  view.innerHTML = `<div class="ghead">${G ? '<button class="back" data-go="leccion">← Volver a la lección</button>' : '<button class="back" data-go="home">← Inicio</button>'}
+    <h2><small>${G ? 'LECCIÓN 4 · AFINAR' : 'HERRAMIENTA'}</small>Afinador</h2><span class="hear" id="hear"></span></div>
+  ${G ? '<div class="panel t-guide" id="tGuide"></div>' : ''}
   <div class="panel tuner">
     <div class="t-top">
       <label class="t-sel">Afinación <select id="tSel">${keys.map(k => `<option value="${k}">${TUNINGS[k].label}</option>`).join('')}<option value="crom">Cromático (cualquier nota)</option></select></label>
@@ -2697,11 +2717,21 @@ VIEWS.tuner = () => {
     if (i !== lastTarget){ win = []; lastTarget = i; }
     const cents = (smooth - t[i]) * 100;
     const state = judge(cents);
-    if (state === 'ok' && !okStr.has(i)){ okStr.add(i); drawStrings(); sfx('ok'); if (okStr.size === 6) setTimeout(() => toast('¡Guitarra afinada! 🎸'), 300); }
+    if (state === 'ok' && !okStr.has(i)){
+      okStr.add(i); sfx('ok');
+      if (okStr.size === 6) setTimeout(() => toast('¡Guitarra afinada! 🎸'), 300);
+      if (G){
+        dbg('afinada', { cuerda:6 - i });
+        if (okStr.size >= 6){ CAM_RET.ok = CAM_RET.done = true; lock = null; sfx('win'); }
+        else { const nx = [0, 1, 2, 3, 4, 5].find(k => !okStr.has(k)); setTimeout(() => { lock = nx; hist = []; smooth = null; win = []; drawStrings(); guide(); }, 700); }
+        guide();
+      }
+      drawStrings();
+    }
     show(name(t[i]), `Cuerda ${6 - i}` + (lock != null ? ' (fijada)' : ''), cents, hz, state);
   }
 
-  drawStrings(); offCheck(); show('—', 'Tocá una cuerda', null);
+  drawStrings(); offCheck(); show('—', 'Tocá una cuerda', null); guide();
   MIC.paused = true;
   timer = setInterval(tick, 60);
   return {
@@ -4092,8 +4122,10 @@ function rtMicStop(){ if (RTM.proc){ try { RTM.proc.disconnect(); } catch (e){} 
 
 VIEWS.ritmo = () => {
   let inp = store.get('rtIn', 'gtr'), tab = store.get('rtTab', 'leer');
-  let lv = store.get('rtLv', 0), maxLv = store.get('rtMax', 0), pat = rtPattern(lv);
-  let run = null, timer = 0, raf = 0;
+  let lv = store.get('rtLv', 0), maxLv = store.get('rtMax', 0);
+  const G = CAM_RET.on && CAM_RET.kind === 'ritmo'; CAM_RET.on = false;
+  if (G){ lv = Math.min(CAM_RET.lv, maxLv + 1); tab = 'leer'; }
+  let pat = rtPattern(lv), run = null, timer = 0, raf = 0;
   const lat = () => store.get('rtLat_' + inp, null);
   const outLat = () => (AC && (AC.outputLatency || AC.baseLatency)) || 0;
   const bpmGet = () => store.get('rtBpm' + lv, RT_LV[lv].bpm);
@@ -4113,7 +4145,7 @@ VIEWS.ritmo = () => {
       if (k >= evs.length && ctx.currentTime > evs[evs.length - 1].t + 0.6){ clearInterval(timer); timer = 0; if (onEnd) onEnd(); }
     }, 25);
   }
-  const head = () => `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>PRACTICAR</small>Ritmo</h2>
+  const head = () => `<div class="ghead">${G ? '<button class="back" data-go="leccion">← Volver a la lección</button>' : '<button class="back" data-go="home">← Inicio</button>'}<h2><small>${G ? 'DESDE LA LECCIÓN' : 'PRACTICAR'}</small>Ritmo</h2>
     <div class="seg rt-in"><button data-in="gtr" class="${inp === 'gtr' ? 'on' : ''}">🎸 Con la guitarra</button><button data-in="kbd" class="${inp === 'kbd' ? 'on' : ''}">⌨ Con el teclado</button></div></div>
     <div class="tabs"><button data-t="leer" class="${tab === 'leer' ? 'on' : ''}">Leer y tocar</button><button data-t="dict" class="${tab === 'dict' ? 'on' : ''}">Dictado</button></div><div id="rtPane"></div>`;
   function render(){
@@ -4344,6 +4376,11 @@ VIEWS.ritmo = () => {
       <div class="r-btns">${todayNextBtn()}<button class="btn big" id="rtAgain">Otra vez <small>(sin ejemplo)</small></button><button class="btn ghost" id="rtNext">Otro ritmo</button>
       ${up ? `<button class="btn ghost" id="rtLvUp">Ir al nivel ${maxLv + 1}</button>` : ''}</div></div>`;
     sign('Terminado ✓', 'go');
+    if (G){
+      CAM_RET.done = true; CAM_RET.ok = CAM_RET.ok || pct >= 60;
+      $('#rtRes .r-btns').insertAdjacentHTML('afterbegin', `<button class="btn big" data-go="leccion">${pct >= 60 ? '✓ Volver a la lección' : 'Volver a la lección'}</button>`);
+      if (pct < 60) $('#rtRes .r-btns').insertAdjacentHTML('afterend', '<p class="rt-tip">Para pasar el paso necesitás 60% o más: tocá "Otra vez" (podés bajar el tempo).</p>');
+    }
     $('#rtAgain').onclick = () => play(false);
     $('#rtNext').onclick = () => { pat = rtPattern(lv, pat); leerR(); };
     if ($('#rtLvUp')) $('#rtLvUp').onclick = () => { lv = maxLv; store.set('rtLv', lv); pat = rtPattern(lv); leerR(); };
@@ -4651,6 +4688,95 @@ function chPlay(v, how = 'strum', d0 = 0){
   chMidis(v).forEach((m, k) => how === 'strum' ? pluck(m, d0 + k * 0.032, 0.4) : pluck(m, d0 + k * 0.4, 0.5));
 }
 const chLink = (pc, id, txt) => `<button class="chl" data-ch="${pc}:${id}" title="Ver ${esc(chLong(pc, id))}">${txt || chSym(pc, id)}</button>`;
+// Revisar un acorde cuerda por cuerda con el micrófono. Lo usan el Diccionario y las lecciones.
+// o.sub: texto de ayuda · o.onEnd(malas) al terminar · o.onClose() al cerrar
+function chCheck(host, v, pc, id, o = {}){
+  let chk = { v, pc, id, i:-1, st:v.fr.map(f => f == null ? null : ''), bad:{} }, chkT = 0;
+  const stop = () => { clearTimeout(chkT); chk = null; MIC.onNote = null; MIC.onFlux = null; MIC.expect = null; };
+  function nextStr(){
+    if (!chk) return;
+    clearTimeout(chkT);
+    let i = chk.i + 1; while (i < 6 && chk.v.fr[i] == null) i++;
+    chk.i = i;
+    if (i >= 6) return chkEnd();
+    chk.st[i] = 'now';
+    const exp = STD6[i] + chk.v.fr[i];
+    dbg('pide', { acorde:chSym(chk.pc, chk.id), forma:chk.v.fr.map(f => f == null ? 'x' : f).join(' '), cuerda:6 - i, m:exp, n:nnOct(exp) });
+    MIC.expect = null;   // acá no conviene "ayudar" al oído con la nota esperada: escondía los errores de traste
+    // Dos oídos: el de siempre (bueno para notas solas y graves) y el de "nota nueva" (bueno con las otras cuerdas sonando).
+    let wrongT = 0;
+    const good = () => {
+      if (!chk || chk.i !== i) return;
+      clearTimeout(wrongT); clearTimeout(chkT);
+      dbg('bien', { cuerda:6 - i });
+      chk.st[i] = chk.bad[i] >= 2 ? 'bad' : 'ok';
+      const prevDone = i; nextStr();
+      if (chk && chk.i < 6) chkDraw(`✓ Cuerda ${6 - prevDone} bien`, '');
+    };
+    const wrong = m => {
+      if (!chk || chk.i !== i) return;
+      chk.bad[i] = (chk.bad[i] || 0) + 1;
+      dbg('error', { cuerda:6 - i, m, n:nnOct(m) });
+      const f = chk.v.fr[i], openM = STD6[i];
+      const hint = f > 0 && m === openM ? 'Suena al aire, como si no apretaras: apretá con la punta del dedo, bien pegado al traste.'
+        : Math.abs(pcOf(m - exp + 6) - 6) === 1 ? `Estás un traste corrido: tiene que ser el traste ${f}.`
+        : 'Puede que estés tocando otra cuerda: tocá solo la marcada.';
+      chkDraw(`Sonó ${nn(m)}, tiene que sonar ${nn(exp)}`, hint, true);
+    };
+    // Notas de las cuerdas que ya pasaste (siguen sonando): una octava de la esperada vale, salvo que sea justo una de esas
+    const done = chk.v.fr.map((f, k) => f != null && k < i ? STD6[k] + f : null).filter(x => x != null);
+    const octOk = m => !done.includes(m);
+    MIC.onNote = (m, c, info) => { if (info && info.attack && (m === exp || (Math.abs(m - exp) === 12 && octOk(m)))) good(); };
+    // Otra nota del mismo acorde, o pegada a una cuerda que ya tocaste = esa cuerda vuelta a tocar: no es error
+    const tones = new Set(chMidis(chk.v).map(pcOf)), near = m => done.some(d => Math.abs(m - d) === 1);
+    let dead = 0;
+    const deadOne = () => {
+      if (++dead === 4 && chk && chk.i === i){ dbg('apagada', { cuerda:6 - i }); chkDraw('¿Suena apagada?', 'La cuerda casi no suena: puede que otro dedo la esté tocando. Arqueá los dedos y apretá con la punta, bien pegado al traste.', true); }
+    };
+    MIC.onFlux = (m, src) => {
+      if (!chk || chk.i !== i) return;
+      if (m === exp || (exp < 57 && m === exp + 12 && octOk(m))) return good();
+      if (src === 'cambio'){ deadOne(); return; }   // los ataques suaves solo sirven para confirmar, no para marcar errores
+      const airOpen = chk.v.fr[i] > 0 && m === STD6[i];   // la cuerda suena al aire: eso sí es un error
+      if (!airOpen && (pcOf(m) === pcOf(exp) || tones.has(pcOf(m)) || near(m))){ dbg('ignora', { cuerda:6 - i, m, n:nnOct(m) }); deadOne(); return; }
+      clearTimeout(wrongT); wrongT = setTimeout(() => wrong(m), 600);
+    };
+    chkDraw('', '');
+    chkT = setTimeout(() => { if (chk && chk.i === i){ dbg('no suena', { cuerda:6 - i }); chkDraw('¿No suena?', 'Puede que otro dedo la esté tocando y la apague: arqueá los dedos para que no rocen la cuerda de al lado.', true); } }, 7000);
+  }
+  function chkDraw(res, hint, bad){
+    if (!chk) return;
+    const i = chk.i, f = chk.v.fr[i], exp = STD6[i] + f;
+    host.innerHTML = `<div class="panel ch-chk"><div class="ch-chkdg">${chSVG(chk.v, chk.pc, chk.id, { lab:'dedos', st:chk.st })}</div>
+      <div class="ch-chkt"><div class="hm-k">REVISAR ${esc(chSym(chk.pc, chk.id))} CUERDA POR CUERDA</div>
+      <div class="ch-chkq">Armá el acorde y tocá solo la <b>cuerda ${6 - i}</b></div>
+      ${o.sub ? `<p class="ch-sm">${o.sub}</p>` : ''}
+      <p class="ch-sm">${f === 0 ? 'Va al aire' : `Traste ${f}, dedo ${chk.v.fi[i] || '—'}`} · tiene que sonar <b>${nn(exp)}</b>${chk.v.fr.some(x => x == null) ? ` · las cuerdas con ✕ no se tocan` : ''}</p>
+      <div class="ch-chkr ${bad ? 'bad' : res ? 'ok' : ''}">${res || '🎤 Escuchando…'}</div>${hint ? `<p class="ch-sm">${hint}</p>` : ''}
+      <div class="ch-btns"><button class="btn ghost" data-ck="skip">Saltear esta cuerda</button><button class="btn ghost" data-ck="x">Cerrar</button></div></div></div>`;
+    host.querySelector('[data-ck="skip"]').onclick = () => { dbg('saltea', { cuerda:6 - i }); chk.bad[i] = 9; chk.st[i] = 'bad'; nextStr(); };
+    host.querySelector('[data-ck="x"]').onclick = () => { stop(); host.innerHTML = ''; if (o.onClose) o.onClose(); };
+    host.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+  function chkEnd(){
+    const c = chk; stop();
+    const bads = c.st.map((s, i) => s === 'bad' ? 6 - i : 0).filter(Boolean);
+    dbg('fin', { acorde:chSym(c.pc, c.id), malas:bads });
+    markPracticed();
+    host.innerHTML = `<div class="panel ch-chk"><div class="ch-chkdg">${chSVG(c.v, c.pc, c.id, { lab:'dedos', st:c.st })}</div>
+      <div class="ch-chkt"><div class="hm-k">RESULTADO</div>
+      <div class="ch-chkq">${bads.length ? `Revisá la${bads.length > 1 ? 's' : ''} cuerda${bads.length > 1 ? 's' : ''} ${bads.join(', ')}` : '¡Suena perfecto! 🎉'}</div>
+      <p class="ch-sm">${bads.length ? 'En rojo, las que costaron. Apretá bien cerca del traste y con la punta del dedo, y volvé a probar.' : 'Todas las cuerdas suenan limpias. Ahora rasgueá el acorde completo.'}</p>
+      <div class="ch-btns"><button class="btn" data-ck="again">Otra vez</button><button class="btn ghost" data-ck="x">Cerrar</button></div></div></div>`;
+    if (!bads.length){ sfx('win'); addXP(5); }
+    host.querySelector('[data-ck="again"]').onclick = () => { const n = chCheck(host, c.v, c.pc, c.id, o); api.stop = n.stop; };
+    host.querySelector('[data-ck="x"]').onclick = () => { host.innerHTML = ''; if (o.onClose) o.onClose(); };
+    if (o.onEnd) o.onEnd(bads);
+  }
+  const api = { stop };
+  nextStr();
+  return api;
+}
 const chStdOk = () => open().every((m, i) => m - open()[0] === STD[i] - STD[0]);
 
 // Mis acordes ⭐ y repaso espaciado: lo que sale bien vuelve cada vez más tarde
@@ -4682,8 +4808,8 @@ VIEWS.chmis = () => { CH.tab = 'mis'; CH.rev = null; return VIEWS.chords(); };
 VIEWS.chdic = () => { CH.tab = 'dic'; CH.rev = null; return VIEWS.chords(); };
 VIEWS.chrev = () => { CH.tab = 'mis'; CH.rev = { list:chDue(), i:0, shown:false, ok:0 }; return VIEWS.chords(); };
 VIEWS.chords = () => {
-  let chk = null, chkT = 0, board = null;
-  const stopChk = () => { clearTimeout(chkT); chk = null; MIC.onNote = null; MIC.onFlux = null; MIC.expect = null; };
+  let CK = null, board = null;
+  const stopChk = () => { if (CK){ CK.stop(); CK = null; } };
   const head = () => `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>HERRAMIENTAS</small>Acordes</h2></div>
     ${tuneNote()}${chStdOk() ? '' : `<div class="tnote">Los diagramas son para la afinación estándar. Con ${esc(TUNINGS[S.tuning].label)} algunas formas suenan distinto.</div>`}
     <div class="tabs ch-tabs">
@@ -4803,95 +4929,12 @@ VIEWS.chords = () => {
     bindChips($('#chCapoP'), (k, val) => { store.set('chCapo', +val); capoR(pc, id); });
   }
 
-  /* --- Revisar cuerda por cuerda (micrófono) --- */
+  /* --- Revisar cuerda por cuerda (micrófono): usa el motor común chCheck --- */
   async function startChk(v, pc, id){
     if (!MIC.on){ const ok = await micEnable(); if (!ok) return; }
     stopChk(); CH.chkOn = true;
-    chk = { v, pc, id, i:-1, st:v.fr.map(f => f == null ? null : ''), bad:{} };
-    nextStr();
-  }
-  function nextStr(){
-    if (!chk) return;
-    clearTimeout(chkT);
-    let i = chk.i + 1; while (i < 6 && chk.v.fr[i] == null) i++;
-    chk.i = i;
-    if (i >= 6) return chkEnd();
-    chk.st[i] = 'now';
-    const exp = STD6[i] + chk.v.fr[i];
-    dbg('pide', { acorde:chSym(chk.pc, chk.id), forma:chk.v.fr.map(f => f == null ? 'x' : f).join(' '), cuerda:6 - i, m:exp, n:nnOct(exp) });
-    MIC.expect = null;   // acá no conviene "ayudar" al oído con la nota esperada: escondía los errores de traste
-    // Dos oídos: el de siempre (bueno para notas solas y graves) y el de "nota nueva" (bueno con las otras cuerdas sonando).
-    // Con que uno de los dos escuche la nota correcta, está bien. Error solo si el de "nota nueva" escucha otra y el otro no la confirma.
-    let wrongT = 0;
-    const good = () => {
-      if (!chk || chk.i !== i) return;
-      clearTimeout(wrongT); clearTimeout(chkT);
-      dbg('bien', { cuerda:6 - i });
-      chk.st[i] = chk.bad[i] >= 2 ? 'bad' : 'ok';
-      const prevDone = i; nextStr();
-      if (chk && chk.i < 6) chkDraw(`✓ Cuerda ${6 - prevDone} bien`, '');
-    };
-    const wrong = m => {
-      if (!chk || chk.i !== i) return;
-      chk.bad[i] = (chk.bad[i] || 0) + 1;
-      dbg('error', { cuerda:6 - i, m, n:nnOct(m) });
-      const f = chk.v.fr[i], openM = STD6[i];
-      const hint = f > 0 && m === openM ? 'Suena al aire, como si no apretaras: apretá con la punta del dedo, bien pegado al traste.'
-        : Math.abs(pcOf(m - exp + 6) - 6) === 1 ? `Estás un traste corrido: tiene que ser el traste ${f}.`
-        : 'Puede que estés tocando otra cuerda: tocá solo la marcada.';
-      chkDraw(`Sonó ${nn(m)}, tiene que sonar ${nn(exp)}`, hint, true);
-    };
-    // El de siempre: la nota exacta, una octava corrida, o más grave con el mismo nombre (lo que lee cuando suenan varias cuerdas)
-    // Notas de las cuerdas que ya pasaste (siguen sonando): una octava de la esperada vale, salvo que sea justo una de esas
-    const done = chk.v.fr.map((f, k) => f != null && k < i ? STD6[k] + f : null).filter(x => x != null);
-    const octOk = m => !done.includes(m);
-    MIC.onNote = (m, c, info) => { if (info && info.attack && (m === exp || (Math.abs(m - exp) === 12 && octOk(m)))) good(); };
-    // Otra nota del mismo acorde = casi siempre una cuerda que se volvió a tocar o que sigue sonando: no se cuenta como error
-    // y una nota pegada (a un traste) de una cuerda que ya tocaste es esa misma cuerda vuelta a tocar
-    const tones = new Set(chMidis(chk.v).map(pcOf)), near = m => done.some(d => Math.abs(m - d) === 1);
-    // Varios ataques sin una nota clara = la cuerda suena apagada (un dedo la toca)
-    let dead = 0;
-    const deadOne = () => {
-      if (++dead === 4 && chk && chk.i === i){ dbg('apagada', { cuerda:6 - i }); chkDraw('¿Suena apagada?', 'La cuerda casi no suena: puede que otro dedo la esté tocando. Arqueá los dedos y apretá con la punta, bien pegado al traste.', true); }
-    };
-    MIC.onFlux = (m, src) => {
-      if (!chk || chk.i !== i) return;
-      if (m === exp || (exp < 57 && m === exp + 12 && octOk(m))) return good();
-      if (src === 'cambio'){ deadOne(); return; }   // los ataques suaves solo sirven para confirmar, no para marcar errores
-      const airOpen = chk.v.fr[i] > 0 && m === STD6[i];   // la cuerda suena al aire: eso sí es un error
-      if (!airOpen && (pcOf(m) === pcOf(exp) || tones.has(pcOf(m)) || near(m))){ dbg('ignora', { cuerda:6 - i, m, n:nnOct(m) }); deadOne(); return; }
-      clearTimeout(wrongT); wrongT = setTimeout(() => wrong(m), 600);
-    };
-    chkDraw('', '');
-    chkT = setTimeout(() => { if (chk && chk.i === i){ dbg('no suena', { cuerda:6 - i }); } if (chk && chk.i === i) chkDraw('¿No suena?', 'Puede que otro dedo la esté tocando y la apague: arqueá los dedos para que no rocen la cuerda de al lado.', true); }, 7000);
-  }
-  function chkDraw(res, hint, bad){
-    if (!chk) return;
-    const i = chk.i, f = chk.v.fr[i], exp = STD6[i] + f;
-    $('#chChkP').innerHTML = `<div class="panel ch-chk"><div class="ch-chkdg">${chSVG(chk.v, chk.pc, chk.id, { lab:'dedos', st:chk.st })}</div>
-      <div class="ch-chkt"><div class="hm-k">REVISAR ${esc(chSym(chk.pc, chk.id))} CUERDA POR CUERDA</div>
-      <div class="ch-chkq">Armá el acorde y tocá solo la <b>cuerda ${6 - i}</b></div>
-      <p class="ch-sm">Podés elegir otro acorde arriba: la revisión sigue con el nuevo.</p>
-      <p class="ch-sm">${f === 0 ? 'Va al aire' : `Traste ${f}, dedo ${chk.v.fi[i] || '—'}`} · tiene que sonar <b>${nn(exp)}</b>${chk.v.fr.some(x => x == null) ? ` · las cuerdas con ✕ no se tocan` : ''}</p>
-      <div class="ch-chkr ${bad ? 'bad' : res ? 'ok' : ''}">${res || '🎤 Escuchando…'}</div>${hint ? `<p class="ch-sm">${hint}</p>` : ''}
-      <div class="ch-btns"><button class="btn ghost" id="chSkip">Saltear esta cuerda</button><button class="btn ghost" id="chChkX">Cerrar</button></div></div></div>`;
-    $('#chSkip').onclick = () => { dbg('saltea', { cuerda:6 - i }); chk.bad[i] = 9; chk.st[i] = 'bad'; nextStr(); };
-    $('#chChkX').onclick = () => { stopChk(); CH.chkOn = false; $('#chChkP').innerHTML = ''; };
-    $('#chChkP').scrollIntoView({ behavior:'smooth', block:'nearest' });
-  }
-  function chkEnd(){
-    const c = chk; stopChk();
-    const bads = c.st.map((s, i) => s === 'bad' ? 6 - i : 0).filter(Boolean);
-    dbg('fin', { acorde:chSym(c.pc, c.id), malas:bads });
-    markPracticed();
-    $('#chChkP').innerHTML = `<div class="panel ch-chk"><div class="ch-chkdg">${chSVG(c.v, c.pc, c.id, { lab:'dedos', st:c.st })}</div>
-      <div class="ch-chkt"><div class="hm-k">RESULTADO</div>
-      <div class="ch-chkq">${bads.length ? `Revisá la${bads.length > 1 ? 's' : ''} cuerda${bads.length > 1 ? 's' : ''} ${bads.join(', ')}` : '¡Suena perfecto! 🎉'}</div>
-      <p class="ch-sm">${bads.length ? 'En rojo, las que costaron. Apretá bien cerca del traste y con la punta del dedo, y volvé a probar.' : 'Todas las cuerdas suenan limpias. Ahora rasgueá el acorde completo.'}</p>
-      <div class="ch-btns"><button class="btn" id="chAgain">Otra vez</button><button class="btn ghost" id="chChkX">Cerrar</button></div></div></div>`;
-    if (!bads.length){ sfx('win'); addXP(5); }
-    $('#chAgain').onclick = () => startChk(c.v, c.pc, c.id);
-    $('#chChkX').onclick = () => { CH.chkOn = false; $('#chChkP').innerHTML = ''; };
+    CK = chCheck($('#chChkP'), v, pc, id, { sub:'Podés elegir otro acorde arriba: la revisión sigue con el nuevo.',
+      onClose(){ CH.chkOn = false; } });
   }
 
   /* --- ¿Qué acorde es? --- */
@@ -5187,6 +5230,314 @@ function tabSVG(notes, cur = -1){
 }
 const tabMidi = n => STD6[6 - n.s] + n.f;
 
+/* ============ El Camino: lecciones 7 a 11, desafío y pasos nuevos ============ */
+// Volver a la lección después de usar el juego de Ritmo o el Afinador desde una lección
+const CAM_RET = { on:false };
+const CHN = { Em:[4,'m'], Am:[9,'m'], E:[4,'M'], A:[9,'M'], D:[2,'M'], G:[7,'M'], C:[0,'M'], F:[5,'M'], Dm:[2,'m'] };
+const camVo = sym => { const [pc, id] = CHN[sym]; return (sym === 'F' ? chEasy(pc, id) : null) || chVoicings(pc, id)[0]; };
+// Tira de 13 casilleros (una cuerda, contando trastes desde la base) para explicar cómo se arma un acorde
+function camStrip(rpc, marks){
+  const cw = 30, W = 13 * cw + 4;
+  let g = `<svg viewBox="0 0 ${W} 66" class="cm-strip" xmlns="http://www.w3.org/2000/svg"><line x1="2" x2="${W - 2}" y1="34" y2="34" stroke="#cfc8bc" stroke-width="2"/>`;
+  for (let k = 0; k < 13; k++){
+    const x = 2 + k * cw + cw / 2, d = marks[k];
+    if (k) g += `<line x1="${2 + k * cw}" x2="${2 + k * cw}" y1="24" y2="44" stroke="#7d7466" stroke-width="1.5"/>`;
+    if (d) g += `<circle cx="${x}" cy="34" r="11" fill="${d === '1' ? '#f0a83a' : '#f1e8da'}"/><text x="${x}" y="38" font-size="${d.length > 1 ? 9 : 11}" font-weight="700" fill="#17110b" text-anchor="middle">${d}</text>`;
+    g += `<text x="${x}" y="62" font-size="10" fill="${d ? '#f1e8da' : '#6f6456'}" text-anchor="middle">${nn(rpc + k)}</text>`;
+  }
+  return g + '</svg>';
+}
+function camPlayRhythm(p, bpm){
+  if (!S.sound) return noSound();
+  const ctx = ac(), spb = 60 / bpm, t0 = ctx.currentTime + 0.2;
+  for (let b = 0; b < 8; b++) dClick(t0 + b * spb, b % 4 === 0);
+  rtHits(p).forEach(h => rtHitSound(t0 + (4 + h) * spb));
+}
+function camClicks(n, bpm){ if (!S.sound) return noSound(); const ctx = ac(), spb = 60 / bpm, t0 = ctx.currentTime + 0.2; for (let b = 0; b < n; b++) dClick(t0 + b * spb, b % 4 === 0); }
+
+// Base: batería y bajo por estilo (8 corcheas por compás)
+const BASES = {
+  rock:{ n:'Rock', bpm:85, k:[0, 4], s:[2, 6], h:[0, 1, 2, 3, 4, 5, 6, 7], b:[0, 1, 2, 3, 4, 5, 6, 7] },
+  pop:{ n:'Pop', bpm:90, k:[0, 3, 4], s:[2, 6], h:[0, 1, 2, 3, 4, 5, 6, 7], b:[0, 3, 4, 6], fifth:[3] },
+  balada:{ n:'Balada', bpm:66, k:[0, 5], s:[4], h:[0, 2, 4, 6], b:[0, 4] },
+  grunge:{ n:'Grunge', bpm:80, k:[0, 1, 4], s:[2, 6], ho:[0, 2, 4, 6], b:[0, 1, 2, 3, 4, 5, 6, 7], oct:[6] }
+};
+const PROGS = [['Em','C','G','D'], ['G','D','Em','C'], ['Am','F','C','G'], ['A','D','E','A']];
+// Tocar acompañado (con click o con la base): la app escucha si el rasgueo del tiempo 1 llega a tiempo en cada cambio
+function camPlay(host, cfg, onEnd){
+  let run = null, timer = 0, raf = 0;
+  const stop = () => { clearInterval(timer); cancelAnimationFrame(raf); timer = 0; rtMicStop(); run = null; };
+  const draw = () => {
+    const ch = cfg.chords, bpm = cfg.bpm;
+    host.innerHTML = `${cfg.base ? `<div class="cm-opts">
+        <div class="chips" id="cpProg">${PROGS.map((p, i) => `<button data-i="${i}" class="${p.join() === ch.join() ? 'on' : ''}">${p.join(' – ')}</button>`).join('')}</div>
+        <div class="chips" id="cpSty">${Object.entries(BASES).map(([k, b]) => `<button data-k="${k}" class="${cfg.style === k ? 'on' : ''}">${b.n}</button>`).join('')}</div></div>` : ''}
+      <div class="cp-main">
+        <div class="cp-now"><b id="cpNow">${ch[0]}</b><span id="cpNext">después: ${ch[1 % ch.length]}</span><div id="cpDg">${chSVG(camVo(ch[0]), CHN[ch[0]][0], CHN[ch[0]][1], { lab:'dedos' })}</div></div>
+        <div class="cp-side">
+          <div class="cp-chart" id="cpChart">${ch.map((c, i) => `<div data-i="${i}">${c}</div>`).join('')}</div>
+          <div class="rt-beats" id="cpBeats"><i>1</i><i>2</i><i>3</i><i>4</i></div>
+          <div class="rt-sign" id="cpSign">${cfg.strum === 'du' ? 'Rasgueo: ↓ ↑ ↓ ↑ ↓ ↑ ↓ ↑' : 'Rasgueo: ↓ en cada tiempo'}</div>
+          <div class="cp-bpm"><button class="btn ghost" id="cpS">−</button><b id="cpBpm">${bpm}</b> BPM<button class="btn ghost" id="cpF">+</button></div>
+          <div class="rt-btns"><button class="btn big" id="cpGo">▶ Empezar</button></div>
+        </div></div>
+      <p class="rt-tip">${cfg.base ? '💡 Mejor con auriculares: así el micrófono escucha tu guitarra y no la batería. ' : ''}Cada acorde dura 4 tiempos. Cambiá en el <b>1</b>: usá el 3 y el 4 para ir preparando los dedos.${MIC.on ? '' : ' Con el micrófono activado, la app te dice si llegás justo al 1 en cada cambio.'}</p>
+      <div id="cpRes"></div>`;
+    $('#cpGo').onclick = () => run ? (stop(), draw()) : start();
+    $('#cpS').onclick = () => { cfg.bpm = Math.max(40, cfg.bpm - 5); $('#cpBpm').textContent = cfg.bpm; };
+    $('#cpF').onclick = () => { cfg.bpm = Math.min(140, cfg.bpm + 5); $('#cpBpm').textContent = cfg.bpm; };
+    if (cfg.base){
+      $$('#cpProg button').forEach(b => b.onclick = () => { cfg.chords = PROGS[+b.dataset.i].slice(); draw(); });
+      $$('#cpSty button').forEach(b => b.onclick = () => { cfg.style = b.dataset.k; cfg.bpm = BASES[cfg.style].bpm; draw(); });
+    }
+  };
+  async function start(){
+    stop();
+    if (!S.sound) return noSound();
+    if (!MIC.on) await micEnable();
+    const ctx = ac(), spb = 60 / cfg.bpm, t0 = ctx.currentTime + 0.4, B = cfg.bars, ch = cfg.chords, st = BASES[cfg.style || 'rock'];
+    const L = store.get('rtLat_gtr', 0.15), evs = [], hits = [], bars = [];
+    // compás 0 = cuenta (con la base ya sonando, para medir cuánto se cuela en el micrófono)
+    for (let bar = 0; bar <= B; bar++){
+      const tb = t0 + bar * 4 * spb, sym = ch[(bar - 1 + ch.length) % ch.length], root = CHN[bar ? sym : ch[0]][0];
+      if (bar) bars.push({ t:tb, sym, hit:null });
+      if (!cfg.base || bar === 0) for (let b = 0; b < 4; b++) evs.push({ t:tb + b * spb, c:b === 0 });
+      if (cfg.base){
+        const bm = 28 + pcOf(root - 4);
+        for (let e = 0; e < 8; e++){
+          const t = tb + e * spb / 2;
+          if (st.k.includes(e)) evs.push({ t, f:dKick });
+          if (st.s.includes(e)) evs.push({ t, f:dSnare });
+          if (st.h && st.h.includes(e)) evs.push({ t, f:x => dHat(x) });
+          if (st.ho && st.ho.includes(e)) evs.push({ t, f:x => dHat(x, true) });
+          if (bar && st.b.includes(e)) evs.push({ t, m:bm + (st.fifth && st.fifth.includes(e) ? 7 : 0) + (st.oct && st.oct.includes(e) ? 12 : 0) });
+        }
+      }
+    }
+    evs.sort((a, b) => a.t - b.t);
+    let k = 0, bleed = 0;
+    run = { t0, spb };
+    if (MIC.on && rtMicStart((t, en) => {
+      const th = t - L;
+      if (th < t0 + 3.6 * spb){ bleed = Math.max(bleed, en); const hE = store.get('rtHitE', null); RTM.thr = hE ? Math.max(MIC.gate * MIC.gate * 2, Math.min(bleed * 2.2, hE * 0.3)) : Math.max(MIC.gate * MIC.gate * 2, bleed * 2.2); return; }
+      hits.push(th);
+      const bi = bars.findIndex(x => x.hit == null && Math.abs(th - x.t) <= 0.2);
+      if (bi >= 0){ bars[bi].hit = th - bars[bi].t; }
+    })) RTM.refr = 0.12;
+    timer = setInterval(() => {
+      while (k < evs.length && evs[k].t < ctx.currentTime + 0.15){
+        const e = evs[k++];
+        if (e.c != null) dClick(e.t, e.c);
+        if (e.f) e.f(e.t);
+        if (e.m) pluck(e.m, Math.max(0, e.t - ctx.currentTime), 0.55);
+      }
+      if (k >= evs.length && ctx.currentTime > t0 + (B + 1) * 4 * spb + 0.3) finish();
+    }, 25);
+    $('#cpGo').textContent = '■ Parar';
+    const f = () => {
+      if (!run) return;
+      const b = (ctx.currentTime - t0) / spb, bar = Math.floor(b / 4), beat = Math.floor(b) % 4;
+      const sym = bar >= 1 ? ch[(bar - 1) % ch.length] : ch[0], nx = bar >= 1 ? ch[bar % ch.length] : ch[0];
+      const now = $('#cpNow');
+      if (now && now.textContent !== sym){ now.textContent = sym; $('#cpDg').innerHTML = chSVG(camVo(sym), CHN[sym][0], CHN[sym][1], { lab:'dedos' }); }
+      const nxt = $('#cpNext'); if (nxt) nxt.innerHTML = bar < 1 ? `arrancás con <b>${ch[0]}</b>` : `después: <b>${nx}</b>`;
+      $$('#cpBeats i').forEach((el, i) => el.className = b >= 0 && beat === i ? (bar < 1 ? 'on cnt' : 'on') : '');
+      $$('#cpChart div').forEach((el, i) => el.className = bar >= 1 && (bar - 1) % ch.length === i ? 'now' : '');
+      const sg = $('#cpSign');
+      if (sg) sg.textContent = bar < 1 ? `Preparate… ${beat + 1}` : beat >= 2 ? `Prepará ${nx} →` : `Compás ${bar} de ${B}`;
+      raf = requestAnimationFrame(f);
+    };
+    raf = requestAnimationFrame(f);
+    function finish(){
+      const counted = bars.slice(1), ok = counted.filter(x => x.hit != null).length, heard = MIC.on;
+      stop(); draw();
+      markPracticed();
+      const msg = !heard ? '¡Listo! (sin micrófono no puedo decirte si cambiaste a tiempo)'
+        : ok >= counted.length * 0.8 ? `¡Muy bien! Llegaste justo al 1 en ${ok} de ${counted.length} cambios: no cortaste el ritmo.`
+        : ok >= counted.length * 0.5 ? `Bien: llegaste justo al 1 en ${ok} de ${counted.length} cambios. Probá más lento si querés.`
+        : `Llegaste justo al 1 en ${ok} de ${counted.length} cambios. Bajá el tempo con − y probá de nuevo: lo importante es no cortar, aunque el acorde suene sucio.`;
+      $('#cpRes').innerHTML = `<div class="cm-fb ${ok >= counted.length * 0.5 || !heard ? 'ok' : 'bad'}">${msg}</div>`;
+      dbg('tocar con base', { acordes:ch.join(' '), base:cfg.base ? cfg.style : 'click', bpm:cfg.bpm, aTiempo:ok, total:counted.length, desvio:counted.map(x => x.hit == null ? null : Math.round(x.hit * 1000)) });
+      if (onEnd) onEnd(ok, counted.length, heard);
+    }
+  }
+  draw();
+  return { stop };
+}
+
+// Pasos nuevos de las lecciones (se agregan a los que ya tiene el motor de lecciones)
+const CAM_STEPS = {
+  // Ir al juego de Ritmo o al Afinador y volver
+  go(st, b, api){
+    const back = CAM_RET.lesson === api.L.id && CAM_RET.step === api.si && CAM_RET.done;
+    b.innerHTML = `<div class="cm-info">${st.html()}</div>
+      ${back ? `<div class="cm-fb ${CAM_RET.ok ? 'ok' : 'bad'}">${CAM_RET.ok ? '✓ ¡Listo! Tocá Siguiente.' : 'Casi: si querés, probá otra vez (o salteá el paso).'}</div>` : ''}
+      <button class="btn big" id="cmGo">${st.btn}</button>`;
+    if (back && CAM_RET.ok) api.done();
+    CAM_RET.done = false;
+    $('#cmGo').onclick = () => {
+      Object.assign(CAM_RET, { on:true, kind:st.kind, lesson:api.L.id, step:api.si, lv:st.lv || 0, ok:false, done:false });
+      api.save(); go(st.kind === 'tune' ? 'tuner' : 'ritmo');
+    };
+  },
+  // Marcar el pulso (teclado o cuerdas apagadas)
+  pulse(st, b, api){
+    const inp = store.get('rtIn', 'gtr');
+    b.innerHTML = `<div class="cm-info">${st.html ? st.html() : ''}</div>
+      <div class="rt-beats" id="cmPB">${'<i></i>'.repeat(8)}</div>
+      <div class="cm-fb" id="cmPF">Vas a escuchar 4 clicks de cuenta y después 8 más: marcá cada uno ${inp === 'gtr' ? 'golpeando las cuerdas apagadas' : 'con <b>Espacio</b> o el botón grande'}.</div>
+      <div class="rt-btns"><button class="btn big" id="cmPGo">▶ Empezar</button>
+      <button class="btn ghost" id="cmPIn">${inp === 'gtr' ? '⌨ Prefiero el teclado' : '🎸 Prefiero la guitarra'}</button></div>
+      ${inp === 'kbd' ? '<button class="rt-pad" id="cmPad">Tocá acá en cada click · o Espacio</button>' : ''}`;
+    $('#cmPIn').onclick = () => { store.set('rtIn', inp === 'gtr' ? 'kbd' : 'gtr'); CAM_STEPS.pulse(st, b, api); };
+    let P = null;
+    const hit = t => {
+      if (!P) return;
+      const th = t - P.L, k = Math.round((th - P.t0) / P.spb) - 4;
+      if (k >= 0 && k < 8 && Math.abs(th - (P.t0 + (k + 4) * P.spb)) <= 0.14 && !P.got.has(k)){ P.got.add(k); const d = $$('#cmPB i')[k]; if (d) d.className = 'on'; }
+    };
+    const kb = e => { if (!P) return; hit(ac().currentTime - Math.max(0, performance.now() - e.timeStamp) / 1000); const p = $('#cmPad'); if (p){ p.classList.add('on'); setTimeout(() => p.classList.remove('on'), 90); } };
+    api.key = e => { if (inp === 'kbd' && P && e.code === 'Space'){ kb(e); return true; } return false; };
+    if ($('#cmPad')) $('#cmPad').onpointerdown = e => { e.preventDefault(); kb(e); };
+    $('#cmPGo').onclick = async () => {
+      if (inp === 'gtr' && !MIC.on && !(await micEnable())) return;
+      if (!S.sound) return noSound();
+      const ctx = ac(), spb = 60 / (st.bpm || 80), t0 = ctx.currentTime + 0.4;
+      P = { t0, spb, got:new Set(), L:store.get('rtLat_' + inp, inp === 'gtr' ? 0.15 : 0.03) };
+      $$('#cmPB i').forEach(i => i.className = '');
+      for (let k = 0; k < 12; k++) dClick(t0 + k * spb, k % 4 === 0);
+      if (inp === 'gtr'){ RTM.refr = 0.2; rtMicStart(t => hit(t)); }
+      $('#cmPF').textContent = 'Escuchá la cuenta… y marcá los 8 clicks';
+      api.later(() => {
+        rtMicStop();
+        const n = P.got.size; P = null;
+        if (n >= 6){ $('#cmPF').innerHTML = `✓ ¡Bien! Marcaste ${n} de 8 a tiempo.`; $('#cmPF').className = 'cm-fb ok'; api.done(); sfx('ok'); }
+        else { $('#cmPF').innerHTML = `${n} de 8 a tiempo. Probá de nuevo: no reacciones al click, acompañalo.`; $('#cmPF').className = 'cm-fb bad'; }
+      }, (12 * spb + 0.9) * 1000);
+    };
+    api.onStop = () => { rtMicStop(); P = null; };
+  },
+  // Un acorde: diagrama, sonido y revisión cuerda por cuerda (queda en Mis acordes ⭐)
+  chord(st, b, api){
+    const [pc, id] = CHN[st.ch], v = camVo(st.ch);
+    if (!chIsFav(pc, id)) chToggleFav(pc, id);
+    b.innerHTML = `<div class="cm-chord"><div class="cm-chdg">${chSVG(v, pc, id, { lab:'dedos' })}</div>
+      <div><div class="cm-chn"><b>${chSym(pc, id)}</b> <span>${chLong(pc, id)}</span></div><p class="cm-q">${st.tip}</p>
+      <div class="rt-btns"><button class="btn" id="cmStr">🔊 Escuchar</button><button class="btn ghost" id="cmArp">Nota por nota</button><button class="btn big" id="cmChk">🎤 Revisar cuerda por cuerda</button></div>
+      <p class="ch-sm">Se guardó en tus acordes ⭐ para repasarlo.</p></div></div>
+      <div id="cmChkP"></div>`;
+    $('#cmStr').onclick = () => chPlay(v); $('#cmArp').onclick = () => chPlay(v, 'arp');
+    let CK = null;
+    $('#cmChk').onclick = async () => {
+      if (!MIC.on && !(await micEnable())) return;
+      if (CK) CK.stop();
+      CK = chCheck($('#cmChkP'), v, pc, id, { onEnd(bads){ if (bads.length <= 1){ api.done(); } } });
+    };
+    api.onStop = () => { if (CK) CK.stop(); };
+  },
+  // ¿Mayor o menor? de oído
+  ear(st, b, api){
+    let n = 0, ok = 0, cur = null;
+    const R = [0, 2, 4, 7, 9];
+    const ask = () => {
+      if (n >= 6){
+        if (ok >= 4){ b.innerHTML = `<div class="cm-fb ok">✓ ${ok} de 6. ¡Tenés buen oído! Tocá Siguiente.</div>`; api.done(); }
+        else { b.innerHTML = `<div class="cm-fb bad">${ok} de 6. Escuchá otra vez la diferencia en el paso anterior y probá de nuevo.</div><button class="btn" id="cmEarR">Otra vez</button>`; $('#cmEarR').onclick = () => { n = 0; ok = 0; ask(); }; }
+        return;
+      }
+      cur = { pc:R[rnd(R.length)], id:Math.random() < 0.5 ? 'M' : 'm' };
+      b.innerHTML = `<div class="cm-qn">${n + 1} de 6</div><div class="cm-q">¿Este acorde suena <b>mayor</b> (alegre) o <b>menor</b> (triste)?</div>
+        <div class="cm-ch"><button class="ans wide" data-v="M">Mayor<kbd>1</kbd></button><button class="ans wide" data-v="m">Menor<kbd>2</kbd></button></div>
+        <div class="cm-fb" id="cmFb"></div><button class="btn ghost" id="cmEarP">🔊 Escuchar otra vez</button>`;
+      const pl = () => chPlay(chVoicings(cur.pc, cur.id)[0]);
+      $('#cmEarP').onclick = pl; pl();
+      let lock = false;
+      $$('.cm-ch .ans').forEach(x => x.onclick = () => {
+        if (lock) return; lock = true;
+        const g = x.dataset.v === cur.id; if (g) ok++;
+        sfx(g ? 'ok' : 'bad'); x.classList.add(g ? 'ok' : 'bad');
+        $('#cmFb').textContent = g ? '✓' : `Era ${cur.id === 'M' ? 'mayor' : 'menor'}: ${chSym(cur.pc, cur.id)}.`;
+        api.later(() => { n++; ask(); }, g ? 700 : 1500);
+      });
+    };
+    ask();
+  },
+  // Tocar con click o con la base
+  play(st, b, api){
+    const cfg = Object.assign({ bars:8, bpm:65, strum:'d', base:false, style:'rock' }, st.cfg, { chords:st.cfg.chords.slice() });
+    const P = camPlay(b, cfg, () => api.done());
+    api.onStop = () => P.stop();
+  }
+};
+
+const LECC2 = [
+  { id:'e1l7', n:7, t:'El ritmo', s:'Pulso, negra, corchea, silencio', steps:[
+    { type:'info', k:'ENTENDÉ', t:'El pulso', html:() => `<p>El <b>pulso</b> es el latido de la música: lo que marcás con el pie sin pensar. Es parejo, como un reloj. El click de la app es eso: el pulso.</p>`, btns:[['🔊 Escuchar el pulso', () => camClicks(8, 80)]] },
+    { type:'pulse', k:'PROBALO', t:'Marcá el pulso', bpm:80, html:() => `<p>Acompañá el click: no reacciones cuando suena, tocá <b>junto</b> con él.</p>` },
+    { type:'info', k:'ENTENDÉ', t:'El compás de 4', html:() => `<p>Los pulsos se agrupan de a <b>4</b>: 1, 2, 3, 4… 1, 2, 3, 4. Cada grupo es un <b>compás</b>. El <b>1</b> se siente más fuerte: ahí suelen cambiar los acordes.</p>`, btns:[['🔊 Escuchar 2 compases', () => camClicks(8, 80)]] },
+    { type:'info', k:'ENTENDÉ', t:'Negra, corchea y silencio', html:() => `${rtSVG(rtMk(['n', 'cc', 'r', 'n'], 4, '4/4', 2))}<p><b>Negra</b>: un golpe por tiempo. <b>Corcheas</b>: dos golpes por tiempo, "1 y". <b>Silencio</b>: ese tiempo no se toca, pero se cuenta. Abajo de cada nota está cómo se cuenta.</p>`, btns:[['🔊 Escuchar este ritmo', () => camPlayRhythm(rtMk(['n', 'cc', 'r', 'n'], 4, '4/4', 2), 70)]] },
+    { type:'go', kind:'ritmo', lv:0, k:'PROBALO', t:'Una ronda del juego de Ritmo', btn:'🥁 Ir al juego de Ritmo (nivel 1)', html:() => `<p>Vas al juego de Ritmo en el nivel 1. Hacé una ronda: con <b>60% o más</b> pasás, y volvés a la lección con el botón "Volver a la lección".</p>` },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Cuántos golpes es una negra?', ['Uno por tiempo', 'Dos por tiempo', 'Ninguno'], 0],
+      ['Dos corcheas se cuentan…', ['"1 y"', '"1 2"', '"1 i y a"'], 0],
+      ['En un silencio…', ['No tocás, pero seguís contando', 'Parás de contar', 'Tocás más suave'], 0]] }
+  ]},
+  { id:'e1l8', n:8, t:'Primeros acordes', s:'Em, Am, E, A, D, G, C', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Tus primeros 7 acordes', html:() => `<p>Con estos 7 acordes se tocan miles de canciones. Vamos de a uno: primero lo mirás y lo escuchás, después lo armás y la app lo <b>revisa cuerda por cuerda</b>.</p><ul class="cm-ul"><li>Los números son los dedos: 1 índice, 2 medio, 3 anular, 4 meñique.</li><li>○ = cuerda al aire · ✕ = esa cuerda no se toca.</li><li>No hace falta hacerlos todos hoy: la lección se acuerda dónde quedaste.</li></ul>` },
+    { type:'chord', k:'ACORDE 1 DE 7', t:'Em · Mi menor', ch:'Em', tip:'El más fácil: dedos 2 y 3 en el traste 2, cuerdas 5 y 4. Suenan las 6 cuerdas.' },
+    { type:'chord', k:'ACORDE 2 DE 7', t:'Am · La menor', ch:'Am', tip:'Como Em pero una cuerda más abajo, y el dedo 1 en la cuerda 2, traste 1. La cuerda 6 no se toca.' },
+    { type:'chord', k:'ACORDE 3 DE 7', t:'E · Mi mayor', ch:'E', tip:'Es Em + el dedo 1 en la cuerda 3, traste 1. Escuchá cómo cambia: de triste a alegre con un solo dedo.' },
+    { type:'chord', k:'ACORDE 4 DE 7', t:'A · La mayor', ch:'A', tip:'Tres dedos juntos en el traste 2 (cuerdas 4, 3 y 2). Si no entran, apretalos bien pegados al traste. La 6 no se toca.' },
+    { type:'chord', k:'ACORDE 5 DE 7', t:'D · Re mayor', ch:'D', tip:'Un triangulito en las 3 cuerdas finas. Se tocan solo 4 cuerdas: de la 4 para abajo.' },
+    { type:'chord', k:'ACORDE 6 DE 7', t:'G · Sol mayor', ch:'G', tip:'Dedo 2 en la cuerda 6 traste 3, dedo 1 en la 5 traste 2, dedo 3 en la 1 traste 3. Suenan las 6.' },
+    { type:'chord', k:'ACORDE 7 DE 7', t:'C · Do mayor', ch:'C', tip:'La escalerita: dedo 3 en la 5 (traste 3), dedo 2 en la 4 (traste 2), dedo 1 en la 2 (traste 1). La 6 no se toca.' },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Cuál se arma con solo 2 dedos?', ['Em', 'C', 'G'], 0],
+      ['¿Qué tiene de diferente E con Em?', ['Un dedo más en la cuerda 3', 'Otra cuerda grave', 'Nada'], 0],
+      ['En el D, ¿cuántas cuerdas se tocan?', ['4', '6', '5'], 0]] }
+  ]},
+  { id:'e1l9', n:9, t:'Cómo se arma un acorde', s:'Base, tercera y quinta', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Tres notas juntas', html:() => `${camStrip(9, { 0:'1', 3:'b3', 7:'5' })}<p>Un acorde son (por lo menos) 3 notas que suenan juntas: la <b>base</b> (le da el nombre), la <b>tercera</b> y la <b>quinta</b>. Contando trastes en una sola cuerda desde La: base A, 3 trastes → C, 7 trastes → E. Eso es <b>Am</b>.</p>`, btns:[['🔊 Escuchar A, C, E y juntas', () => { if (!S.sound) return noSound(); [57, 60, 64].forEach((m, i) => pluck(m, i * 0.45, 0.5)); [57, 60, 64].forEach(m => pluck(m, 1.6, 0.36)); }]] },
+    { type:'info', k:'ENTENDÉ', t:'Mayor o menor: la tercera', html:() => `${camStrip(0, { 0:'1', 4:'3', 7:'5' })}${camStrip(0, { 0:'1', 3:'b3', 7:'5' })}<p>La diferencia está en la <b>tercera</b>: a <b>4 trastes</b> de la base es <b>mayor</b> (suena alegre); a <b>3 trastes</b>, <b>menor</b> (suena triste). Arriba C mayor (C, E, G), abajo C menor (C, Eb, G).</p>`, btns:[['🔊 Mayor', () => chPlay(chVoicings(0, 'M')[0])], ['🔊 Menor', () => chPlay(chVoicings(0, 'm')[1] || chVoicings(0, 'm')[0])]] },
+    { type:'ear', k:'PROBALO', t:'¿Mayor o menor?' },
+    { type:'info', k:'LISTO', t:'Por eso se llaman así', html:() => `<p><b>Am</b> = La menor: base A, tercera menor C, quinta E. <b>C</b> = Do mayor: base C, tercera mayor E, quinta G.</p><p>Cualquier acorde lo podés ver armado paso a paso en Herramientas → Acordes → <b>Cómo se arma</b>.</p>` },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Qué nota decide si un acorde es mayor o menor?', ['La tercera', 'La quinta', 'La base'], 0],
+      ['Tercera a 3 trastes de la base es…', ['Menor', 'Mayor'], 0],
+      ['Am tiene las notas…', ['A, C, E', 'A, C#, E', 'A, D, E'], 0]] }
+  ]},
+  { id:'e1l10', n:10, t:'Cambiar y rasguear', s:'Sin cortar el ritmo', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Cómo cambiar rápido', html:() => `<div class="cm-pair">${['Em', 'Am'].map(c => `<div>${chSVG(camVo(c), CHN[c][0], CHN[c][1], { lab:'dedos' })}<b>${c}</b></div>`).join('')}</div><ul class="cm-ul"><li>Mové los dedos <b>todos juntos</b>, como una forma, no de a uno.</li><li>Mirá el próximo acorde <b>antes</b>: en los tiempos 3 y 4 ya vas preparando.</li><li>Si algún dedo no cambia de lugar, dejalo apoyado: te guía.</li><li>Más vale llegar a tiempo con algo sucio que llegar tarde y limpio: el ritmo no se corta.</li></ul>` },
+    { type:'play', k:'TOCALO', t:'Em ↔ Am', cfg:{ chords:['Em', 'Am'], bars:8, bpm:60 } },
+    { type:'play', k:'TOCALO', t:'G ↔ C', cfg:{ chords:['G', 'C'], bars:8, bpm:60 } },
+    { type:'info', k:'ENTENDÉ', t:'Rasgueo abajo-arriba', html:() => `${rtSVG(rtMk(['cc', 'cc', 'cc', 'cc'], 4, '4/4', 2))}<p><b>↓</b> en cada tiempo (1, 2, 3, 4) y <b>↑</b> en cada "y". La mano no para nunca: sube y baja como un péndulo, aunque a veces no toques las cuerdas.</p>`, btns:[['🔊 Escuchar', () => camPlayRhythm(rtMk(['cc', 'cc', 'cc', 'cc'], 4, '4/4', 2), 70)]] },
+    { type:'play', k:'TOCALO', t:'Em – C – G – D con ↓ ↑', cfg:{ chords:['Em', 'C', 'G', 'D'], bars:8, bpm:65, strum:'du' } },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Cuándo preparás el próximo acorde?', ['En los tiempos 3 y 4', 'Cuando termina el compás', 'En el 1'], 0],
+      ['En ↓ ↑ ↓ ↑, el ↑ va en…', ['El "y"', 'El tiempo', 'Cualquier lado'], 0],
+      ['Si un cambio te cuesta…', ['Mejor llegar a tiempo aunque suene sucio', 'Pará hasta que salga limpio'], 0]] }
+  ]},
+  { id:'e1l11', n:11, t:'Tocá con la base', s:'Con batería y bajo', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Tu banda', html:() => `<p>Ahora tocás con una banda: la app pone <b>batería y bajo</b> y vos los acordes. Elegí la progresión (los acordes que se repiten) y el estilo. Arrancá lento: lo importante es cambiar en el <b>1</b> sin cortar.</p><p>Consejo: con auriculares la app te escucha mejor.</p>` },
+    { type:'play', k:'TOCALO', t:'Tocá un minuto con la base', cfg:{ chords:['Em', 'C', 'G', 'D'], bars:16, bpm:85, base:true, style:'rock' } },
+    { type:'info', k:'LISTO', t:'¡Lo hiciste!', html:() => `<p>Ya tocás acordes con una banda. Con estas progresiones se tocan muchísimas canciones: cuando quieras sacar un tema, buscá sus acordes y practicá los cambios acá.</p><p>Te queda el <b>desafío de la etapa</b> para cerrarla.</p>` }
+  ]}
+];
+const DESAF = { id:'e1des', n:12, des:true, t:'Desafío de la etapa', s:'Un poco de todo', steps:[
+  { type:'info', k:'DESAFÍO', t:'¿Listo para cerrar la etapa?', html:() => `<p>Cuatro pruebas cortas con lo que aprendiste: preguntas, dos acordes y el pulso. Si te sale, completás la <b>Etapa 1</b>. 🏆</p>` },
+  { type:'quiz', k:'PREGUNTAS', t:'Lo que sabés', qs:[
+    ['¿Qué nota es la cuerda 5 al aire?', ['A (La)', 'E (Mi)', 'D (Re)'], 0],
+    ['Un traste es…', ['Medio tono', 'Un tono', 'Una octava'], 0],
+    ['En una tab, el 0 es…', ['Al aire', 'No tocar', 'Traste 10'], 0],
+    ['Am se llama…', ['La menor', 'La mayor', 'A mayor'], 0],
+    ['Una corchea dura…', ['Medio tiempo', 'Un tiempo', 'Dos tiempos'], 0],
+    ['¿Qué hace que un acorde sea menor?', ['La tercera a 3 trastes de la base', 'La quinta', 'Tener 4 notas'], 0]] },
+  { type:'chord', k:'ACORDE', t:'Armá Am', ch:'Am', tip:'Armalo y revisalo cuerda por cuerda.' },
+  { type:'chord', k:'ACORDE', t:'Armá C', ch:'C', tip:'Armalo y revisalo cuerda por cuerda.' },
+  { type:'pulse', k:'RITMO', t:'Marcá el pulso', bpm:90 },
+  { type:'info', k:'🏆', t:'¡Etapa 1 completa!', html:() => `<p>Ya conocés la guitarra, las notas, leés tabs, armás tus primeros acordes y tocás con una base. Lo que sigue es la <b>Etapa 2: Tocar temas</b> (power chords, cejillas, rasgueos y arpegios).</p>` }
+]};
+
 // Las lecciones. Pasos: info · mic (tocá y la app escucha) · ask (elegí) · seq (tocá una tab) · tune (afinar) · quiz
 const LECC = [
   { id:'e1l1', n:1, t:'Conocé la guitarra', s:'Partes, cuerdas y trastes', steps:[
@@ -5227,7 +5578,7 @@ const LECC = [
   { id:'e1l4', n:4, t:'Afinar', s:'Con el afinador de la app', steps:[
     { type:'info', k:'ENTENDÉ', t:'Por qué afinar', html:() => `<p>Si una cuerda está desafinada, todo suena raro aunque lo toques perfecto. Las cuerdas se aflojan solas, así que se ${gw('afinar', 'afina')} <b>cada vez que agarrás la guitarra</b>.</p>
       <p>Se afina con las ${gw('clavijas')}: girando para un lado la nota sube, para el otro baja. Girá de a poquito y escuchá.</p>` },
-    { type:'tune', k:'HACELO', t:'Afiná las 6 cuerdas' },
+    { type:'go', kind:'tune', k:'HACELO', t:'Afiná las 6 cuerdas', btn:'🎯 Abrir el Afinador', html:() => `<p>Vas al <b>Afinador</b>: te va pidiendo de la cuerda 6 a la 1. Tocá la cuerda al aire y girá su clavija despacio hasta que la aguja quede en verde. Cuando estén las 6, volvés acá con "Volver a la lección".</p>` },
     { type:'info', k:'LISTO', t:'¡Afinada!', html:() => `<p>Ahora está afinada. El afinador siempre lo tenés arriba, en el ícono de la aguja, y en Herramientas. Usalo cada vez que empieces a tocar.</p>` }
   ]},
   { id:'e1l5', n:5, t:'Cómo agarrarla y la púa', s:'Postura sin dolor', steps:[
@@ -5251,11 +5602,8 @@ const LECC = [
       ['Los números son…', ['Los trastes', 'Los dedos', 'Las cuerdas'], 0]] }
   ]}
 ];
-const CAM_SOON = [
-  { n:7, t:'El ritmo', s:'Pulso, negra, corchea, silencio' }, { n:8, t:'Primeros acordes', s:'Em, Am, E, A, D, G, C' },
-  { n:9, t:'Cómo se arma un acorde', s:'Base, tercera y quinta' }, { n:10, t:'Cambiar y rasguear', s:'Sin cortar el ritmo' },
-  { n:11, t:'Tocá con la base', s:'Con batería y bajo' }
-];
+LECC.push(...LECC2, DESAF);
+const CAM_N = LECC.filter(l => !l.des).length;
 const camDone = () => store.get('camDone', {});
 const camNext = () => LECC.find(l => !camDone()[l.id]);
 const CAM = { cur:null };
@@ -5276,34 +5624,41 @@ function qReviewed(k, ok){
 }
 
 VIEWS.camino = () => {
-  const done = camDone(), nx = camNext(), nDone = LECC.filter(l => done[l.id]).length;
-  const row = (l, st) => `<button class="cm-l ${st}" ${st !== 'soon' ? `data-l="${l.id}"` : ''}><i>${st === 'ok' ? '✓' : l.n}</i><div><b>${l.t}</b><span>${l.s}</span></div><small>${st === 'now' ? 'seguí acá →' : st === 'soon' ? 'pronto' : st === 'ok' ? 'repasar' : ''}</small></button>`;
+  const done = camDone(), nx = camNext(), nDone = LECC.filter(l => !l.des && done[l.id]).length, all = LECC.every(l => done[l.id]);
+  const row = (l, st) => `<button class="cm-l ${st} ${l.des ? 'des' : ''}" data-l="${l.id}"><i>${st === 'ok' ? '✓' : l.des ? '★' : l.n}</i><div><b>${l.t}</b><span>${l.s}</span></div><small>${st === 'now' ? 'seguí acá →' : st === 'ok' ? 'repasar' : ''}</small></button>`;
   view.innerHTML = `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>EL CAMINO · ETAPA 1</small>Primeros pasos</h2></div>
     <p class="hm-intro">De cero a tus primeros acordes. Cada lección son unos minutos: entendés, escuchás, lo probás con la guitarra y una mini prueba.</p>
     <div class="panel cm-map">
-      <div class="cm-prog"><span>${nDone} de 11 lecciones</span><div class="xpbar"><i style="width:${nDone / 11 * 100}%"></i></div></div>
+      <div class="cm-prog"><span>${nDone} de ${CAM_N} lecciones</span><div class="xpbar"><i style="width:${nDone / CAM_N * 100}%"></i></div></div>
       ${LECC.map(l => row(l, done[l.id] ? 'ok' : l === nx ? 'now' : '')).join('')}
-      ${CAM_SOON.map(l => row(l, 'soon')).join('')}
-      <div class="cm-l soon"><i>★</i><div><b>Desafío de la etapa</b><span>O "Ya sé esto" para saltearla</span></div><small>pronto</small></div>
-    </div>`;
+    </div>
+    ${all ? `<p class="hm-intro">🏆 Etapa 1 completa. La Etapa 2 (Tocar temas) viene pronto.</p>` : `<div class="cm-know"><span>¿Ya tocás y sabés todo esto?</span><button class="btn ghost" id="cmKnow">Ya sé esto: saltear la etapa</button></div>`}`;
   $$('[data-l]').forEach(b => b.onclick = () => { CAM.cur = b.dataset.l; go('leccion'); });
+  let sure = false;
+  if ($('#cmKnow')) $('#cmKnow').onclick = () => {
+    if (!sure){ sure = true; $('#cmKnow').textContent = '¿Seguro? Tocá de nuevo para marcar la etapa como hecha'; return; }
+    const d = camDone(); LECC.forEach(l => d[l.id] = true); store.set('camDone', d);
+    LECC.filter(l => l.n === 8).forEach(l => l.steps.filter(x => x.ch).forEach(x => { const [pc, id] = CHN[x.ch]; if (!chIsFav(pc, id)) chToggleFav(pc, id); }));
+    dbg('ya sé esto', {}); toast('Etapa 1 marcada como hecha ✓'); VIEWS.camino();
+  };
   return {};
 };
 
 VIEWS.leccion = () => {
   const L = LECC.find(l => l.id === CAM.cur) || camNext() || LECC[0];
   CAM.cur = L.id;
-  let si = store.get('camStep', {})[L.id] || 0, stepDone = false, timers = [];
+  let si = store.get('camStep', {})[L.id] || 0, stepDone = false, timers = [], SA = null;
+  const lTag = L.des ? 'ETAPA 1 · DESAFÍO' : `ETAPA 1 · LECCIÓN ${L.n} DE ${CAM_N}`;
   if (si >= L.steps.length) si = 0;
   const later = (f, ms) => timers.push(setTimeout(f, ms));
-  const clearT = () => { timers.forEach(clearTimeout); timers = []; MIC.onNote = null; MIC.expect = null; MIC.onPitch = null; };
+  const clearT = () => { timers.forEach(clearTimeout); timers = []; if (SA && SA.onStop) SA.onStop(); SA = null; MIC.onNote = null; MIC.expect = null; MIC.onPitch = null; };
   const playSeq = (ms, gap = 0.45) => { if (!S.sound) return noSound(); ms.forEach((m, i) => pluck(m, i * gap, 0.5)); };
   function render(){
     clearT();
     const st = L.steps[si];
     dbg('lección paso', { leccion:L.n, paso:si + 1, tipo:st.type });
     stepDone = st.type === 'info';
-    view.innerHTML = `<div class="ghead"><button class="back" data-go="camino">← Camino</button><h2><small>ETAPA 1 · LECCIÓN ${L.n} DE 11</small>${L.t}</h2><span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>
+    view.innerHTML = `<div class="ghead"><button class="back" data-go="camino">← Camino</button><h2><small>${lTag}</small>${L.t}</h2><span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>
       ${tuneNote()}
       <div class="cm-steps">${L.steps.map((s, i) => `<i class="${i < si ? 'd' : i === si ? 'c' : ''}"></i>`).join('')}</div>
       <div class="panel cm-step"><div class="hm-k">PASO ${si + 1} · ${st.k}</div><h3>${st.t}</h3><div id="cmBody"></div></div>
@@ -5313,14 +5668,17 @@ VIEWS.leccion = () => {
     $('#cmPrev').onclick = () => { if (si > 0){ si--; save(); render(); } };
     $('#cmNext').onclick = next;
     $('#cmSkip').onclick = () => { stepDone = true; next(); };
-    ({ info:infoR, mic:micR, ask:askR, seq:seqR, tune:tuneR, quiz:quizR })[st.type](st, $('#cmBody'));
+    if (CAM_STEPS[st.type]){
+      SA = { L, si, later, save, done(){ if (!stepDone){ stepDone = true; updNext(); } } };
+      CAM_STEPS[st.type](st, $('#cmBody'), SA);
+    } else ({ info:infoR, mic:micR, ask:askR, seq:seqR, tune:tuneR, quiz:quizR })[st.type](st, $('#cmBody'));
     updNext();
   }
   const save = () => { const c = store.get('camStep', {}); c[L.id] = si; store.set('camStep', c); };
   function updNext(){
     const st = L.steps[si], n = $('#cmNext'), sk = $('#cmSkip');
     n.classList.toggle('wait', !stepDone);
-    sk.hidden = stepDone || st.type === 'quiz' || st.type === 'ask';
+    sk.hidden = stepDone || st.type === 'quiz' || st.type === 'ask' || st.type === 'ear';
   }
   function next(){
     if (!stepDone){ toast(L.steps[si].type === 'quiz' || L.steps[si].type === 'ask' ? 'Respondé primero' : 'Probalo primero (o salteá el paso)'); return; }
@@ -5335,16 +5693,18 @@ VIEWS.leccion = () => {
     qAddLesson(L); markPracticed();
     if (first){ addXP(25); confetti(); sfx('win'); }
     const nx = camNext();
-    view.innerHTML = `<div class="ghead"><button class="back" data-go="camino">← Camino</button><h2><small>ETAPA 1 · LECCIÓN ${L.n} DE 11</small>${L.t}</h2></div>
-      <div class="panel result"><div class="r-title">¡LECCIÓN TERMINADA!</div><div class="r-big">✓<small>${L.t}</small></div>
-      <p class="sub">Lo de la mini prueba entra a tu repaso: te lo voy a preguntar de nuevo en unos días.</p>
+    view.innerHTML = `<div class="ghead"><button class="back" data-go="camino">← Camino</button><h2><small>${lTag}</small>${L.t}</h2></div>
+      <div class="panel result"><div class="r-title">${L.des ? '¡ETAPA 1 COMPLETA! 🏆' : '¡LECCIÓN TERMINADA!'}</div><div class="r-big">✓<small>${L.t}</small></div>
+      <p class="sub">${L.des ? 'Cerraste la etapa de primeros pasos. La Etapa 2 viene pronto.' : 'Lo de la mini prueba entra a tu repaso: te lo voy a preguntar de nuevo en unos días.'}</p>
       <div class="r-btns">${todayNextBtn()}${nx ? `<button class="btn big" id="cmNx">Siguiente: ${esc(nx.t)} →</button>` : ''}<button class="btn ghost" data-go="camino">Ver el Camino</button><button class="btn ghost" data-go="home">Inicio</button></div></div>`;
     if ($('#cmNx')) $('#cmNx').onclick = () => { CAM.cur = nx.id; go('leccion'); };
   }
   // --- tipos de paso ---
   function infoR(st, b){
-    b.innerHTML = `<div class="cm-info">${st.html()}</div>${st.play ? `<button class="btn ghost" id="cmPlay">🔊 ${st.playL || 'Escuchar'}</button>` : ''}`;
+    b.innerHTML = `<div class="cm-info">${st.html()}</div>${st.play ? `<button class="btn ghost" id="cmPlay">🔊 ${st.playL || 'Escuchar'}</button>` : ''}
+      ${st.btns ? `<div class="rt-btns">${st.btns.map((x, i) => `<button class="btn ghost" data-ib="${i}">${x[0]}</button>`).join('')}</div>` : ''}`;
     if (st.play) $('#cmPlay').onclick = () => playSeq(st.play);
+    $$('[data-ib]').forEach(x => x.onclick = () => st.btns[+x.dataset.ib][1]());
   }
   // La app escucha: la nota exacta (o una octava corrida, que es lo que a veces lee el micrófono)
   function hearHint(m, exp){
@@ -5486,6 +5846,7 @@ VIEWS.leccion = () => {
     cleanup(){ clearT(); const w = $('.wpop'); if (w) w.remove(); },
     onMic(){ const h = $('#hear'); if (h && !MIC.on) h.textContent = ''; },
     key(e){
+      if (SA && SA.key && SA.key(e)) return true;
       if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'ArrowRight'){ next(); return true; }
       if (e.code === 'ArrowLeft'){ $('#cmPrev').click(); return true; }
       if (/^Digit[1-6]$/.test(e.code)){ const j = +e.code.slice(-1) - 1, btn = $$('.cm-ch .ans')[j]; if (btn){ btn.click(); return true; } }
