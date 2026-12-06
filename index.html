@@ -654,6 +654,7 @@ body.docked .dbg{bottom:80px}
 .rt-st{text-align:center;font-size:14px;color:var(--amber2);min-height:20px;margin-top:2px}
 .rt-sign{text-align:center;font-family:var(--head);font-size:30px;font-weight:600;color:var(--mute);margin:2px 0 8px;min-height:40px}
 .rt-sign.demo{color:#7fd3ff}.rt-sign.count{color:var(--amber2)}.rt-sign.go{color:var(--ok)}.rt-sign.bad{color:#ffb4ac}
+.rt-beats.six{gap:8px}.rt-beats.six i{width:28px;height:28px;font-size:14px}
 .rt-beats i.cnt{background:var(--amber2);border-color:var(--amber2)}
 .rt-mic{display:inline-flex;align-items:center;gap:6px;font-size:14px}.rt-mic i{display:block;width:70px;height:8px;border-radius:5px;background:var(--panel2);overflow:hidden}
 .rt-mic b{display:block;height:100%;width:0;background:var(--ok);transition:width .06s}.rt-mic.off{opacity:.4}
@@ -693,7 +694,7 @@ svg.rt-svg.sm{max-height:90px;background:none;border:0}
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.28</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.29</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -750,7 +751,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.28';
+const APP_V = 'v0.29';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1453,7 +1454,7 @@ VIEWS.home = () => {
       <div class="hm-chs">${soonChip('🎼 Leer partitura')}${soonChip('🚀 Avanzado')}</div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.28 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.29 · Tu progreso se guarda en este dispositivo.</p>`;
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
@@ -3884,67 +3885,114 @@ VIEWS.spx = () => {
 
 /* ============ Ritmo: leer y tocar, dictado ============ */
 // Cada tiempo es una "celda": dónde cae cada golpe dentro del tiempo (0 = en el tiempo, .5 = en el "y")
-const RT_CELLS = { n:[0], r:[], cc:[0, .5], cr:[0], rc:[.5], ssss:[0, .25, .5, .75], css:[0, .5, .75], ssc:[0, .25, .5] };
+const RT_CELLS = {
+  n:[0], r:[], cc:[0, .5], cr:[0], rc:[.5], ssss:[0, .25, .5, .75], css:[0, .5, .75], ssc:[0, .25, .5],
+  dq:[0, .75],                                   // corchea con puntillo + semicorchea
+  'cc~':[0, .5], 'rc~':[.5], '~c':[.5], '~n':[], // síncopa: la última nota se liga con el tiempo siguiente (ese golpe no se toca)
+  t3:[0, 1 / 3, 2 / 3], sh:[0, 2 / 3],           // tresillo y shuffle
+  e:[0], er:[], ss:[0, .5]                       // 6/8: cada "tiempo" es una corchea
+};
 const RT_LV = [
   { n:'Negras y silencios', cells:['n','n','n','r'], nw:[], d:'Un golpe por tiempo, o nada.', bpm:70, sub:1 },
   { n:'Corcheas', cells:['n','cc','cc','r'], nw:['cc'], d:'Dos golpes por tiempo: "1 y, 2 y".', bpm:70, sub:2 },
   { n:'Contratiempos', cells:['n','cc','cr','rc','r'], nw:['cr','rc'], d:'Golpes en el "y", entre los tiempos.', bpm:65, sub:2 },
-  { n:'Semicorcheas', cells:['n','cc','ssss','css','ssc','rc'], nw:['ssss','css','ssc'], d:'Cuatro golpes por tiempo: "1 i y a".', bpm:60, sub:4 }
+  { n:'Semicorcheas', cells:['n','cc','ssss','css','ssc','rc'], nw:['ssss','css','ssc'], d:'Cuatro golpes por tiempo: "1 i y a".', bpm:60, sub:4 },
+  { n:'Puntillo', cells:['n','cc','dq','dq','css'], nw:['dq'], d:'Corchea con puntillo y semicorchea: un golpe largo y uno cortito, "taaa-ta".', bpm:60, sub:4 },
+  { n:'Síncopas', sync:true, d:'El golpe cae en el "y" y se sostiene: la nota ligada (la curvita) no se vuelve a tocar.', bpm:65, sub:2 },
+  { n:'Tresillos y shuffle', cells:['n','t3','t3','sh','sh','r'], nw:['t3','sh'], d:'Tres golpes por tiempo: "1 tri ple". El shuffle es el swing del blues: "taa-ta".', bpm:65, sub:3 },
+  { n:'3/4 y 6/8', meters:true, d:'Otros compases: el vals (3/4, de a 3 tiempos) y las baladas lentas (6/8, de a 6 corcheas).', bpm:70, sub:2 }
 ];
-function rtPattern(lv, prev){
-  const L = RT_LV[lv];
-  for (let k = 0; k < 80; k++){
-    const p = [0, 1, 2, 3].map(() => L.cells[rnd(L.cells.length)]);
-    const hits = p.reduce((a, c) => a + RT_CELLS[c].length, 0);
-    if (hits < 2 || p[0] === 'r' || p[0] === 'rc') continue;
-    if (L.nw.length && !p.some(c => L.nw.includes(c))) continue;
-    if (prev && p.join() === prev.join()) continue;
+const rtB = p => p.beats || 4;
+const rtMk = (cells, beats, meter, sub) => Object.assign(cells, { beats, meter, sub });
+function rtPattern(lv, prev, meter){
+  const L = RT_LV[lv], same = q => prev && q.join() === prev.join() && q.meter === prev.meter;
+  for (let k = 0; k < 120; k++){
+    let p;
+    if (L.sync){
+      // síncopas: al menos una nota ligada al tiempo siguiente
+      p = []; for (let j = 0; j < 4; j++){
+        const tied = j && p[j - 1].endsWith('~');
+        if (tied) p.push(['~c','~n'][rnd(2)]);
+        else p.push(j === 3 ? ['n','cc'][rnd(2)] : (j === 0 ? ['n','cc','cc~'] : ['n','cc','cc~','rc~'])[rnd(j === 0 ? 3 : 4)]);
+      }
+      if (!p.some(c => c.endsWith('~'))) continue;
+      p = rtMk(p, 4, '4/4', 2);
+    } else if (L.meters){
+      const m = meter || ['3/4','6/8'][rnd(2)];
+      if (m === '3/4'){ const C = ['n','cc','cc','r','cr']; p = rtMk([0, 1, 2].map(() => C[rnd(C.length)]), 3, '3/4', 2); if (p[0] === 'r') continue; }
+      else { const C = ['e','e','e','er','ss']; p = rtMk([0, 1, 2, 3, 4, 5].map(() => C[rnd(C.length)]), 6, '6/8', 1); if (p[0] !== 'e' || p[3] === 'er') continue; }
+    } else {
+      p = rtMk([0, 1, 2, 3].map(() => L.cells[rnd(L.cells.length)]), 4, '4/4', L.sub);
+      if (p[0] === 'r' || p[0] === 'rc') continue;
+      if (L.nw.length && !p.some(c => L.nw.includes(c))) continue;
+    }
+    if (rtHits(p).length < 2 || same(p)) continue;
     return p;
   }
-  return ['n', 'n', 'n', 'n'];
+  return rtMk(['n', 'n', 'n', 'n'], 4, '4/4', 1);
 }
 const rtHits = p => p.flatMap((c, j) => RT_CELLS[c].map(h => j + h));   // en tiempos, desde el comienzo del compás
+const rtGeo = B => ({ X0:46, BW:B > 4 ? 74 : 112, pad:B > 4 ? 16 : 22 });
+const rtX = (B, j, h) => { const G = rtGeo(B); return G.X0 + j * G.BW + G.pad + h * (G.BW - 2 * G.pad); };
+const rtCurX = (b, B = 4) => rtX(B, Math.floor(b), b - Math.floor(b));
 
-// Partitura de un compás (una sola línea, como la de batería) y cómo se cuenta abajo
+// Partitura de un compás (una sola línea, como la de batería), con el compás (4/4, 3/4, 6/8) y cómo se cuenta abajo
 function rtSVG(p, o = {}){
-  const BW = 112, X0 = 18, W = X0 * 2 + 4 * BW, Y = 58, st = o.st || {}, sub = o.sub || 4, small = o.small;
-  const X = (j, h) => X0 + j * BW + 22 + h * (BW - 44);
+  const B = rtB(p), G = rtGeo(B), W = G.X0 + B * G.BW + 18, Y = 58, st = o.st || {}, sub = p.sub || o.sub || 4, small = o.small;
+  const X = (j, h) => rtX(B, j, h);
   const col = s => s === 'ok' ? '#79c97b' : s === 'early' || s === 'late' ? '#f0a83a' : s === 'miss' ? '#ef6a5e' : '#f1e8da';
   let g = `<svg class="rt-svg ${small ? 'sm' : ''}" viewBox="0 0 ${W} ${small ? 74 : 104}" xmlns="http://www.w3.org/2000/svg">`;
-  g += `<line x1="${X0 - 8}" x2="${W - X0 + 8}" y1="${Y}" y2="${Y}" stroke="#5a4c3e" stroke-width="1.5"/>`;
-  g += `<line x1="${X0 - 8}" x2="${X0 - 8}" y1="${Y - 22}" y2="${Y + 22}" stroke="#5a4c3e" stroke-width="2"/><line x1="${W - X0 + 8}" x2="${W - X0 + 8}" y1="${Y - 22}" y2="${Y + 22}" stroke="#5a4c3e" stroke-width="2"/>`;
-  let hi = 0;
-  const head = (x, k) => `<ellipse cx="${x}" cy="${Y}" rx="7.5" ry="5.6" transform="rotate(-20 ${x} ${Y})" fill="${col(st[k])}"/><line x1="${x + 6.6}" x2="${x + 6.6}" y1="${Y - 2}" y2="${Y - 40}" stroke="${col(st[k])}" stroke-width="2"/>`;
+  const [mt, mb] = (p.meter || '4/4').split('/');
+  g += `<text x="22" y="${Y - 4}" text-anchor="middle" font-size="19" font-weight="700" fill="#a89b88">${mt}</text><text x="22" y="${Y + 16}" text-anchor="middle" font-size="19" font-weight="700" fill="#a89b88">${mb}</text>`;
+  g += `<line x1="${G.X0 - 8}" x2="${W - 10}" y1="${Y}" y2="${Y}" stroke="#5a4c3e" stroke-width="1.5"/>`;
+  g += `<line x1="${G.X0 - 8}" x2="${G.X0 - 8}" y1="${Y - 22}" y2="${Y + 22}" stroke="#5a4c3e" stroke-width="2"/><line x1="${W - 10}" x2="${W - 10}" y1="${Y - 22}" y2="${Y + 22}" stroke="#5a4c3e" stroke-width="2"/>`;
+  let hi = 0, lastX = null;
+  const head = (x, k) => { const c = col(k == null ? null : st[k]); return `<ellipse cx="${x}" cy="${Y}" rx="7.5" ry="5.6" transform="rotate(-20 ${x} ${Y})" fill="${c}"/><line x1="${x + 6.6}" x2="${x + 6.6}" y1="${Y - 2}" y2="${Y - 40}" stroke="${c}" stroke-width="2"/>`; };
   const flag = x => `<path d="M${x + 6.6} ${Y - 40} q 12 10 5 24" fill="none" stroke="#f1e8da" stroke-width="2"/>`;
   const beam = (x1, x2, y) => `<rect x="${x1 + 5.6}" y="${y}" width="${x2 - x1 + 2}" height="5" fill="#f1e8da"/>`;
   const qrest = x => `<path d="M${x - 3} ${Y - 18} l 7 9 l -6 7 l 7 9 q -9 -4 -4 9" fill="none" stroke="#a89b88" stroke-width="2.6" stroke-linejoin="round"/>`;
   const erest = x => `<circle cx="${x - 2}" cy="${Y - 8}" r="3" fill="#a89b88"/><path d="M${x - 2} ${Y - 6} q 4 1 7 -3 l -6 18" fill="none" stroke="#a89b88" stroke-width="2"/>`;
+  const tie = (x1, x2) => `<path d="M${x1 + 4} ${Y + 9} Q ${(x1 + x2) / 2} ${Y + 22} ${x2 - 4} ${Y + 9}" fill="none" stroke="#ffcf7a" stroke-width="2"/>`;
+  const three = (x1, x2) => `<path d="M${x1 + 2} ${Y - 43} v -4 h ${x2 - x1 + 9} v 4" fill="none" stroke="#a89b88" stroke-width="1.4"/><rect x="${(x1 + x2) / 2 + 1}" y="${Y - 52}" width="10" height="10" fill="#1a1511"/><text x="${(x1 + x2) / 2 + 6}" y="${Y - 43}" text-anchor="middle" font-size="11" font-weight="700" fill="#a89b88">3</text>`;
   p.forEach((c, j) => {
     const hs = RT_CELLS[c], xs = hs.map(h => X(j, h));
     if (c === 'r') g += qrest(X(j, .35));
-    else if (c === 'n') g += head(xs[0], hi);
+    else if (c === 'n' || c === 'e' && !(B === 6)) g += head(xs[0], hi);
     else if (c === 'cr'){ g += head(xs[0], hi) + flag(xs[0]) + erest(X(j, .5)); }
     else if (c === 'rc'){ g += erest(X(j, 0)) + head(xs[0], hi) + flag(xs[0]); }
+    else if (c === 'dq'){ g += head(xs[0], hi) + head(xs[1], hi + 1) + `<circle cx="${xs[0] + 13}" cy="${Y - 3}" r="2.4" fill="#f1e8da"/>` + beam(xs[0], xs[1], Y - 42) + `<rect x="${xs[1] - 6}" y="${Y - 33}" width="14" height="5" fill="#f1e8da"/>`; }
+    else if (c === 'cc~'){ xs.forEach((x, k) => g += head(x, hi + k)); g += beam(xs[0], xs[1], Y - 42); lastX = xs[1]; }
+    else if (c === 'rc~'){ g += erest(X(j, 0)) + head(xs[0], hi) + flag(xs[0]); lastX = xs[0]; }
+    else if (c === '~c'){ const x0 = X(j, 0); g += head(x0, null) + head(xs[0], hi) + beam(x0, xs[0], Y - 42) + tie(lastX, x0); }
+    else if (c === '~n'){ const x0 = X(j, 0); g += head(x0, null) + tie(lastX, x0); }
+    else if (c === 't3'){ xs.forEach((x, k) => g += head(x, hi + k)); g += beam(xs[0], xs[2], Y - 42) + three(xs[0], xs[2]); }
+    else if (c === 'sh'){ g += head(xs[0], hi) + head(xs[1], hi + 1) + flag(xs[1]) + three(xs[0], xs[1]); }
+    else if (c === 'er') g += erest(X(j, .3));
+    else if (c === 'e'){
+      // 6/8: las corcheas se agrupan de a 3 (1-2-3 y 4-5-6)
+      const grp = Math.floor(j / 3), nx = j + 1 < B && Math.floor((j + 1) / 3) === grp && p[j + 1] === 'e', pv = j && Math.floor((j - 1) / 3) === grp && p[j - 1] === 'e';
+      g += head(xs[0], hi);
+      if (nx) g += beam(xs[0], X(j + 1, 0), Y - 42); else if (!pv) g += flag(xs[0]);
+    }
     else {
       xs.forEach((x, k) => g += head(x, hi + k));
       g += beam(xs[0], xs[xs.length - 1], Y - 42);
-      if (c === 'ssss') g += beam(xs[0], xs[3], Y - 33);
+      if (c === 'ssss' || c === 'ss') g += beam(xs[0], xs[xs.length - 1], Y - 33);
       if (c === 'css') g += beam(xs[1], xs[2], Y - 33);
       if (c === 'ssc') g += beam(xs[0], xs[1], Y - 33);
     }
     hi += hs.length;
     if (!small){
-      const subs = sub === 4 ? [0, .25, .5, .75] : sub === 2 ? [0, .5] : [0];
+      const subs = B === 6 ? (c === 'ss' ? [0, .5] : [0]) : sub === 4 ? [0, .25, .5, .75] : sub === 3 ? [0, 1 / 3, 2 / 3] : sub === 2 ? [0, .5] : [0];
       subs.forEach(h => {
-        const lab = h === 0 ? j + 1 : h === .5 ? 'y' : h === .25 ? 'i' : 'a', on = hs.includes(h);
-        g += `<text x="${X(j, h)}" y="${Y + 40}" text-anchor="middle" font-size="${h === 0 ? 17 : 14}" font-weight="${on ? 700 : 400}" fill="${on ? '#ffcf7a' : '#6f6456'}">${lab}</text>`;
+        const lab = h === 0 ? j + 1 : h === .5 ? 'y' : h === .25 ? 'i' : h === .75 ? 'a' : h < .5 ? 'tri' : 'ple', on = hs.includes(h);
+        g += `<text x="${X(j, h)}" y="${Y + 40}" text-anchor="middle" font-size="${h === 0 ? 17 : 13}" font-weight="${on ? 700 : 400}" fill="${on ? '#ffcf7a' : '#6f6456'}">${lab}</text>`;
       });
     }
   });
   if (o.cursor) g += `<line id="rtCur" x1="-10" x2="-10" y1="${Y - 48}" y2="${Y + 26}" stroke="#7fd3ff" stroke-width="3" opacity="0"/>`;
   return g + '</svg>';
 }
-const rtCurX = b => { const BW = 112, X0 = 18, j = Math.floor(b), h = b - j; return X0 + j * BW + 22 + h * (BW - 44); };
 
 // Sonidos: el golpe es un rasgueo apagado (ruido corto)
 function rtHitSound(t, v = 1){ dNoise(t, 'bandpass', 1600, 0.5 * v, 0.07); dNoise(t, 'highpass', 4500, 0.14 * v, 0.03); }
@@ -3979,6 +4027,7 @@ VIEWS.ritmo = () => {
   const lat = () => store.get('rtLat_' + inp, null);
   const outLat = () => (AC && (AC.outputLatency || AC.baseLatency)) || 0;
   const bpmGet = () => store.get('rtBpm' + lv, RT_LV[lv].bpm);
+  const spbOf = q => 60 / bpmGet() / ((q || pat).meter === '6/8' ? 2 : 1);   // en 6/8 el click va en cada corchea
   function stop(){
     clearInterval(timer); cancelAnimationFrame(raf); timer = 0; raf = 0; rtMicStop();
     if (run && run.onStop) run.onStop(); run = null;
@@ -4023,10 +4072,10 @@ VIEWS.ritmo = () => {
       <div class="panel rt-card" id="rtCard">
         <div class="rt-top"><span class="rt-reps" id="rtReps"></span>
           ${inp === 'gtr' ? `<span class="rt-mic" id="rtMic" title="Lo que escucha el micrófono">🎤<i><b id="rtMicL"></b></i></span>` : ''}
-          <span class="rt-bpm"><button class="btn ghost" id="rtSlow">−</button><b id="rtBpm">${bpm}</b> BPM<button class="btn ghost" id="rtFast">+</button></span></div>
+          <span class="rt-bpm"><button class="btn ghost" id="rtSlow">−</button><b id="rtBpm">${bpm}</b> BPM${pat.meter === '6/8' ? ' <small>(×2 en corcheas)</small>' : ''}<button class="btn ghost" id="rtFast">+</button></span></div>
         <div class="rt-sign" id="rtSign">Listo cuando quieras</div>
         <div id="rtSheet">${rtSVG(pat, { sub:L.sub, cursor:true })}</div>
-        <div class="rt-beats" id="rtBeats">${[1, 2, 3, 4].map(n => `<i>${n}</i>`).join('')}</div>
+        <div class="rt-beats ${rtB(pat) > 4 ? 'six' : ''}" id="rtBeats">${[...Array(rtB(pat)).keys()].map(n => `<i>${n + 1}</i>`).join('')}</div>
         <div class="rt-st" id="rtSt"></div>
         <div class="rt-btns"><button class="btn big" id="rtGo">▶ Empezar <kbd>Espacio</kbd></button><button class="btn ghost" id="rtHear">🔊 Solo escuchar</button><button class="btn ghost" id="rtNew">Otro ritmo</button></div>
         ${inp === 'kbd' ? `<button class="rt-pad" id="rtPad">Tocá acá en cada golpe · o Espacio</button>` : ''}
@@ -4060,28 +4109,28 @@ VIEWS.ritmo = () => {
   function sign(t, cls){ const s = $('#rtSign'); if (s && s.textContent !== t){ s.textContent = t; s.className = 'rt-sign ' + (cls || ''); } }
   function hear(){
     stop(); if (!S.sound) return noSound();
-    const ctx = ac(), spb = 60 / bpmGet(), t0 = ctx.currentTime + 0.25, evs = [];
-    for (let b = 0; b < 4; b++) evs.push({ t:t0 + b * spb, c:b === 0 });
+    const ctx = ac(), spb = spbOf(), B = rtB(pat), t0 = ctx.currentTime + 0.25, evs = [];
+    for (let b = 0; b < B; b++) evs.push({ t:t0 + b * spb, c:b === 0 });
     rtHits(pat).forEach(h => evs.push({ t:t0 + h * spb, h:true }));
     evs.sort((a, b) => a.t - b.t);
     run = { onStop:() => sign('Listo cuando quieras') };
     schedule(evs, () => { run = null; sign('Listo cuando quieras'); });
-    cursorLoop(t0, spb, { demo:true, count:0, bars:0 });
+    cursorLoop(t0, spb, { demo:true, count:0, bars:0, B });
   }
   // Muestra en qué parte vas: ejemplo, cuenta o tu turno (cartel grande, cursor y los 4 tiempos)
   function cursorLoop(t0, spb, o){
-    const D = o.demo ? 4 : 0, C = o.count, P = o.bars * 4;
+    const B = o.B || 4, D = o.demo ? B : 0, C = o.count, P = o.bars * B;
     const f = () => {
       if (!AC) return;
       const b = (AC.currentTime - outLat() - t0) / spb, bi = Math.floor(b), c = $('#rtCur');
       let inBar = null;
       if (b >= 0 && b < D){ inBar = b; sign('🔊 Escuchá', 'demo'); }
       else if (b >= D && b < D + C){ sign(o.cal ? `Escuchá… ${bi - D + 1}` : `Preparate… ${bi - D + 1}`, 'count'); }
-      else if (b >= D + C && b < D + C + P){ inBar = (b - D - C) % 4; if (!o.cal) sign(`¡Tocá! · vuelta ${Math.floor((b - D - C) / 4) + 1} de ${o.bars}`, 'go'); }
-      if (c){ if (inBar != null){ const x = rtCurX(inBar); c.setAttribute('x1', x); c.setAttribute('x2', x); c.setAttribute('opacity', .85); } else c.setAttribute('opacity', 0); }
+      else if (b >= D + C && b < D + C + P){ inBar = (b - D - C) % B; if (!o.cal) sign(`¡Tocá! · vuelta ${Math.floor((b - D - C) / B) + 1} de ${o.bars}`, 'go'); }
+      if (c){ if (inBar != null){ const x = rtCurX(inBar, B); c.setAttribute('x1', x); c.setAttribute('x2', x); c.setAttribute('opacity', .85); } else c.setAttribute('opacity', 0); }
       $$('#rtBeats i').forEach((el, i) => {
         const inCount = b >= D && b < D + C;
-        el.className = bi >= 0 && bi % 4 === i ? (inCount ? 'on cnt' : 'on') : '';
+        el.className = bi >= 0 && bi % B === i ? (inCount ? 'on cnt' : 'on') : '';
       });
       if (run) raf = requestAnimationFrame(f);
       else { $$('#rtBeats i').forEach(el => el.className = ''); if (c) c.setAttribute('opacity', 0); }
@@ -4137,13 +4186,13 @@ VIEWS.ritmo = () => {
     stop(); if (!(await needMic())) return;
     if (!S.sound){ noSound(); return; }
     micMeter();
-    const ctx = ac(), bpm = bpmGet(), spb = 60 / bpm, t0 = ctx.currentTime + 0.35, BARS = 4, D = demo ? 4 : 0, C = 4, S0 = D + C, evs = [];
-    for (let b = 0; b < S0 + BARS * 4; b++) evs.push({ t:t0 + b * spb, c:b % 4 === 0 });
+    const ctx = ac(), bpm = bpmGet(), spb = spbOf(), B = rtB(pat), t0 = ctx.currentTime + 0.35, BARS = 4, D = demo ? B : 0, C = B, S0 = D + C, evs = [];
+    for (let b = 0; b < S0 + BARS * B; b++) evs.push({ t:t0 + b * spb, c:b % B === 0 });
     const hs = rtHits(pat), exp = [];
     if (demo) hs.forEach(h => evs.push({ t:t0 + h * spb, h:true }));
     evs.sort((a, b) => a.t - b.t);
-    for (let r = 0; r < BARS; r++) hs.forEach((h, k) => exp.push({ t:t0 + (S0 + r * 4 + h) * spb, r, k, d:null }));
-    const gaps = hs.map((h, i) => i ? h - hs[i - 1] : 4).concat([4 - hs[hs.length - 1] + hs[0]]);
+    for (let r = 0; r < BARS; r++) hs.forEach((h, k) => exp.push({ t:t0 + (S0 + r * B + h) * spb, r, k, d:null }));
+    const gaps = hs.map((h, i) => i ? h - hs[i - 1] : B).concat([B - hs[hs.length - 1] + hs[0]]);
     const step = Math.min(...gaps) * spb, W = Math.min(0.16, step * 0.48), OK = Math.min(0.055, step * 0.3);
     const L = lat() || 0, extra = [], tStart = t0 + (S0 - 0.4) * spb;
     let bleed = 0;
@@ -4178,11 +4227,11 @@ VIEWS.ritmo = () => {
       if (!run) return clearInterval(tick);
       const now = ctx.currentTime - outLat();
       exp.forEach(e => { if (e.d == null && !e.s && now > e.t + W + 0.05){ e.s = 'miss'; paintRep(e.r); } });
-      const rep = Math.floor((now - t0) / spb / 4) - S0 / 4;
+      const rep = Math.floor((now - t0) / spb / B) - S0 / B;
       if (rep !== curRep && rep >= 0 && rep < BARS){ curRep = rep; $('#rtReps').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i < rep ? 'd' : i === rep ? 'c' : ''}"></i>`).join(''); paintRep(rep); }
     }, 50);
     schedule(evs, () => { clearInterval(tick); rtMicStop(); const r = run; run = null; finish(r, bleed); });
-    cursorLoop(t0, spb, { demo, count:C, bars:BARS });
+    cursorLoop(t0, spb, { demo, count:C, bars:BARS, B });
   }
   function paintRep(r){
     if (!run) return;
@@ -4231,7 +4280,7 @@ VIEWS.ritmo = () => {
   let dq = null;
   function dictR(){
     $('#rtPane').innerHTML = `${lvChips()}
-      <p class="rt-d">Suena un compás (después de 4 clicks de cuenta) y elegís cuál de los tres es. Así aprendés a reconocer los ritmos de oído y a leerlos.</p>
+      <p class="rt-d">Suena un compás (después de un compás de cuenta) y elegís cuál de los tres es. Así aprendés a reconocer los ritmos de oído y a leerlos.</p>
       <div class="panel rt-card"><div class="rt-top"><span class="rt-st" id="rtSt">8 preguntas</span><span class="rt-reps" id="rtQn"></span></div>
       <div id="rtQ"><div class="rt-btns"><button class="btn big" id="rtDGo">▶ Empezar</button></div></div></div>`;
     bindLv(dictR);
@@ -4242,13 +4291,15 @@ VIEWS.ritmo = () => {
     if (dq.i >= dq.N) return dEnd();
     const right = rtPattern(lv), opts = [right];
     let guard = 0;
-    while (opts.length < 3 && guard++ < 100){
-      const o = right.slice(), j = rnd(4), c = RT_LV[lv].cells[rnd(RT_LV[lv].cells.length)];
-      o[j] = c;
-      if (o[0] === 'r' || rtHits(o).length < 2) continue;
+    while (opts.length < 3 && guard++ < 200){
+      // las opciones falsas son del mismo compás y nivel, cambiando un solo tiempo cuando se puede
+      let o = rtMk(right.slice(), right.beats, right.meter, right.sub);
+      const C = RT_LV[lv].cells;
+      if (C && guard < 120){ o[rnd(rtB(o))] = C[rnd(C.length)]; if (o[0] === 'r' || o[0] === 'rc') continue; }
+      else o = rtPattern(lv, right, right.meter);
+      if (rtHits(o).length < 2) continue;
       if (!opts.some(x => x.join() === o.join())) opts.push(o);
     }
-    while (opts.length < 3) opts.push(rtPattern(lv, right));
     opts.sort(() => Math.random() - 0.5);
     dq.cur = { right, opts, done:false };
     $('#rtQn').textContent = `${dq.i + 1} de ${dq.N}`;
@@ -4260,9 +4311,9 @@ VIEWS.ritmo = () => {
   }
   function dPlay(p){
     stop(); if (!S.sound) return noSound();
-    const ctx = ac(), spb = 60 / Math.min(bpmGet(), 80), t0 = ctx.currentTime + 0.3, evs = [];
-    for (let b = 0; b < 8; b++) evs.push({ t:t0 + b * spb, c:b % 4 === 0 });
-    rtHits(p).forEach(h => evs.push({ t:t0 + (4 + h) * spb, h:true }));
+    const ctx = ac(), B = rtB(p), spb = 60 / Math.min(bpmGet(), 80) / (p.meter === '6/8' ? 2 : 1), t0 = ctx.currentTime + 0.3, evs = [];
+    for (let b = 0; b < 2 * B; b++) evs.push({ t:t0 + b * spb, c:b % B === 0 });
+    rtHits(p).forEach(h => evs.push({ t:t0 + (B + h) * spb, h:true }));
     evs.sort((a, b) => a.t - b.t);
     run = { onStop(){} };
     $('#rtSt').textContent = '🔊 Escuchá…';
