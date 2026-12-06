@@ -376,6 +376,10 @@ h2.sec{margin:12px 0 8px}
 .sp-head .seg button{padding:5px 10px}
 .sp-qs{font-size:12px;color:var(--amber2);border:1px solid rgba(240,168,58,.4);border-radius:20px;padding:3px 10px;white-space:nowrap}
 .sp-tip2{color:#d8ccb8}
+.sp-adj{display:flex;align-items:center;justify-content:center;gap:10px}
+.sp-adj button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:20px;line-height:1;padding:0}
+.sp-adj button:hover{border-color:var(--amber)}
+.sp-adj button[hidden]{display:none}
 .sp-focus .sp-tip2{display:none}
 .sp-desc{color:var(--mute);font-size:13.5px;margin:-6px 0 8px;line-height:1.4}
 .sp-health{font-size:13.5px;color:var(--amber2);background:rgba(240,168,58,.1);border:1px solid rgba(240,168,58,.35);border-radius:10px;padding:7px 12px;margin:0 0 8px}
@@ -391,7 +395,7 @@ h2.sec{margin:12px 0 8px}
 .sp-legend .sp-auto{margin-left:auto;color:var(--amber2)}
 .sp-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .sp-low{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:center;margin-top:8px}
-.sp-low.has-meter{grid-template-columns:170px 1fr 330px}
+.sp-low.has-meter{grid-template-columns:190px 1fr 330px}
 .sp-bpm{text-align:center}
 .sp-bpm b{font-family:var(--head);font-size:54px;line-height:1;display:block}
 .sp-bpm>span{font-size:12px;color:var(--mute);display:block;margin-top:2px}
@@ -482,7 +486,7 @@ body.sp-focus .top{display:none}
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.13</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.14</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -1051,7 +1055,7 @@ VIEWS.home = () => {
       </div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.13 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.14 · Tu progreso se guarda en este dispositivo.</p>`;
   return {};
 };
 
@@ -2781,7 +2785,10 @@ VIEWS.spx = () => {
   if (!ex){ setTimeout(() => go('speed')); return {}; }
   const quick = SP.quick;
   let rec = (spRecs()[ex.id] || {}).rec || null;
-  const oldRec = rec, R0 = rec ? Math.max(rec, Math.round(ex.r0 * 0.75)) : ex.r0;
+  const oldRec = rec, R0base = rec ? Math.max(rec, Math.round(ex.r0 * 0.75)) : ex.r0;
+  // Arranque a mano (− / +): corre toda la curva. Se borra solo cuando guardás un récord nuevo.
+  let adj = (store.get('spAdj', {})[ex.id]) || 0;
+  let R0 = Math.max(25, R0base + Math.round(adj / 0.7));
   let mode = ex.song ? 'song' : store.get('spView', 'board');
   let groove = store.get('spGroove', {})[ex.id] || ex.groove || 'click';
   let guide = store.get('spGuide', 'demo'), phones = store.get('spPhones', false);
@@ -2811,7 +2818,7 @@ VIEWS.spx = () => {
    : `<div class="boardwrap sp-bw" id="spBW"><div class="sp-gd" id="spGd" hidden>🎸 la guía está sonando</div><div class="sp-ph" id="spPh"></div><div id="spB"></div></div>
   <div class="sp-legend"><span><i style="background:var(--ok)"></i>ya tocadas</span><span><i style="background:var(--amber)"></i>la de ahora</span><span><i style="background:var(--ink)"></i>las que siguen</span><span>número = dedo · ↓↑ = púa${ex.hasLeg ? ' · h = martillo, p = tirón' : ''}</span><span class="sp-auto">🤖 si se te ensucia, dejá de tocar: la app baja sola</span></div>`}
   <div class="sp-low has-meter ${ex.hasBend ? 'bend' : ''}">
-    <div class="sp-bpm"><div><b id="spBpm">${bars[0].bpm}</b><span id="spSub">BPM</span></div><div><div class="sp-kind" id="spKind">${rec ? 'Tu récord: ' + rec : 'Primera vez: arrancamos tranqui'}${ex.song ? '' : '<br>primero suena un compás de ejemplo'}</div><div class="sp-beats" id="spBeats"></div></div></div>
+    <div class="sp-bpm"><div><div class="sp-adj"><button id="spDn" title="Arrancar más lento (↓)">−</button><b id="spBpm">${bars[0].bpm}</b><button id="spUp" title="Arrancar más rápido (↑)">+</button></div><span id="spSub">BPM${adj ? ' · ajustado' : ''}</span></div><div><div class="sp-kind" id="spKind">${rec ? 'Tu récord: ' + rec : ex.song ? 'Primera vez' : 'Primero suena un ejemplo'}</div><div class="sp-beats" id="spBeats"></div></div></div>
     <div class="sp-ramp" id="spRamp"></div>
     ${ex.hasBend ? `<div class="sp-meter" id="spMeter"></div>` : ''}
     <div class="sp-meter sp-help" id="spHelp" ${ex.hasBend ? 'hidden' : ''}>
@@ -3010,6 +3017,7 @@ VIEWS.spx = () => {
   function setRecord(bpm, quiet){
     if (rec && bpm <= rec) return false;
     rec = bpm; spSetRec(ex.id, rec);
+    if (adj){ const A = store.get('spAdj', {}); delete A[ex.id]; store.set('spAdj', A); }
     // la primera vez, mientras sube por debajo de la meta, se guarda sin hacer ruido
     const loud = !(quiet && !oldRec && bpm < R0);
     if (loud){ st.newRec = true; sfx('win'); toast(`🏆 ¡Récord! ${rec}`); if (!quiet) confetti(); }
@@ -3028,8 +3036,20 @@ VIEWS.spx = () => {
     if (bar.kind === 'work'){ toast('−4 BPM'); return bars.slice(from).map(b => ({ bpm:Math.max(30, b.bpm - 4), kind:b.kind })); }
     return bars.slice(from);
   }
+  function setAdj(d){
+    if (st.running) return;
+    const n = Math.max(25, Math.round(R0base * 0.7) + adj + d);
+    adj = n - Math.round(R0base * 0.7);
+    const A = store.get('spAdj', {}); if (adj) A[ex.id] = adj; else delete A[ex.id]; store.set('spAdj', A);
+    R0 = Math.max(25, R0base + Math.round(adj / 0.7));
+    bars = spPlan(R0, !!quick, !ex.song);
+    $('#spBpm').textContent = bars[0].bpm; $('#spSub').textContent = 'BPM' + (adj ? ' · ajustado' : '');
+    if (ex.song) $('#spPct').textContent = Math.round(bars[0].bpm / ex.orig * 100) + '%';
+    drawRamp();
+  }
   function start(){
     const c = ac();
+    $$('.sp-adj button').forEach(b => b.hidden = true);
     st.running = true; st.paused = false; st.bi = 0; st.beat = 0; st.evI = 0; st.slotIn = 0; st.q = [];
     st.tNext = c.currentTime + 0.15; st.lastFrame = 0;
     st.timer = setInterval(sched, 25); sched();
@@ -3132,6 +3152,7 @@ VIEWS.spx = () => {
   if ($('#spMode')) $('#spMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.v; store.set('spView', mode); drawBoard(); };
   const toggleFocus = () => document.body.classList.toggle('sp-focus');
   $('#spFocus').onclick = toggleFocus;
+  $('#spDn').onclick = () => setAdj(-5); $('#spUp').onclick = () => setAdj(5);
   drawBoard(); drawRamp(); $('#spBeats').innerHTML = beatsHTML(); ctl(); marks();
   if (ex.hasBend) meter();
   return {
@@ -3145,6 +3166,7 @@ VIEWS.spx = () => {
       const c = e.code;
       if (c === 'Space' || c === 'Enter' || c === 'NumpadEnter'){ if (!st.running) start(); else if (st.paused) resume(); else mark(true); return true; }
       if (c === 'KeyX'){ mark(false); return true; }
+      if (!st.running && (c === 'ArrowUp' || c === 'ArrowDown')){ setAdj(c === 'ArrowUp' ? 5 : -5); return true; }
       if (c === 'KeyP' && st.running){ st.paused ? resume() : pause(false); return true; }
       if (c === 'KeyF'){ toggleFocus(); return true; }
       if (c === 'KeyT' && !ex.song){ mode = mode === 'board' ? 'tab' : 'board'; store.set('spView', mode); drawBoard(); return true; }
