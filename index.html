@@ -647,7 +647,7 @@ svg.ch-strip{display:block;width:100%;height:auto;max-height:80px}
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.22</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.23</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -885,11 +885,61 @@ function micStop(){
   MIC.stream = null; MIC.an = null; MIC.on = false;
   showHeard(null); micUI();
 }
+// Nota nueva aunque las otras cuerdas sigan sonando: mira solo lo que se agregó al sonido desde justo antes del ataque
+const FX = { W:2048, win:null, re:null, im:null, prev:null, cur:null, before:null, pend:0 };
+function fft(re, im){
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++){
+    let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit;
+    if (i < j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1){
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), h = len >> 1;
+    for (let i = 0; i < n; i += len){
+      let cr = 1, ci = 0;
+      for (let j = 0; j < h; j++){
+        const a = i + j, b = a + h, tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+}
+function fxSpec(B){
+  const W = FX.W, n = W * 4;
+  if (!FX.win){
+    FX.win = new Float32Array(W); for (let i = 0; i < W; i++) FX.win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (W - 1));
+    FX.re = new Float32Array(n); FX.im = new Float32Array(n);
+  }
+  const re = FX.re, im = FX.im, off = B.length - W; re.fill(0); im.fill(0);
+  for (let i = 0; i < W; i++) re[i] = B[off + i] * FX.win[i];
+  fft(re, im);
+  const mag = new Float32Array(n / 2); for (let k = 0; k < n / 2; k++) mag[k] = Math.hypot(re[k], im[k]);
+  return mag;
+}
+function fxNew(before, after, sr){
+  const n2 = after.length, bw = sr / (n2 * 2), D = new Float32Array(n2), tol = Math.max(1, Math.round(6 / bw));
+  let peak = 0;
+  for (let k = 0; k < n2; k++){ D[k] = Math.max(0, after[k] - before[k]); const f = k * bw; if (f > 70 && f < 1400 && D[k] > peak) peak = D[k]; }
+  if (!peak) return null;
+  const at = fr => { const k = Math.round(fr / bw); let m = 0; for (let j = Math.max(0, k - tol); j <= Math.min(n2 - 1, k + tol); j++) if (D[j] > m) m = D[j]; return m; };
+  let best = null, bs = 0;
+  for (let m = 38; m <= 88; m++){
+    const f = 440 * Math.pow(2, (m - 69) / 12); if (at(f) < 0.25 * peak) continue;
+    let sc = 0; for (let h = 1; h <= 5; h++) sc += at(f * h) / Math.sqrt(h);
+    if (sc > bs){ bs = sc; best = m; }
+  }
+  return best;
+}
 function micTick(){
   if (!MIC.an) return;
   MIC.an.getFloatTimeDomainData(MIC.buf);
   let rms = 0; for (let i = 0; i < MIC.buf.length; i++) rms += MIC.buf[i] * MIC.buf[i];
   rms = Math.sqrt(rms / MIC.buf.length);
+  if (MIC.onFlux){
+    FX.prev = FX.cur; FX.cur = fxSpec(MIC.buf);
+    if (FX.pend && --FX.pend === 0 && FX.before){ const m = fxNew(FX.before, FX.cur, AC.sampleRate); if (m != null) MIC.onFlux(m - tshift()); }
+  }
   $('#mpLvl').style.width = Math.min(100, Math.sqrt(rms / 0.25) * 100) + '%';
   if (MIC.onLevel) MIC.onLevel(rms);
   if (rms < MIC.gate){ MIC.last = null; MIC.stable = 0; MIC.released = true; MIC.prevRms = rms; showHeard(null); return; }
@@ -902,6 +952,7 @@ function micTick(){
   const now = performance.now();
   if ((eNew > eOld * 1.35 + 0.002 || rms > MIC.prevRms * 1.6 + 0.003) && now - (MIC.onsetAt || 0) > 120){
     MIC.onsetAt = now; MIC.released = true; MIC.stable = 0; MIC.last = null;   // nota nueva: se empieza a contar de cero
+    if (MIC.onFlux && FX.prev){ FX.before = FX.prev; FX.pend = 2; }
   }
   MIC.prevRms = rms;
   if (MIC.paused) return;   // el afinador usa su propia lectura, más larga
@@ -1149,7 +1200,7 @@ let VIEW = null, CUR = 'home';
 const VIEWS = {};
 function go(name){
   if (VIEW && VIEW.cleanup) VIEW.cleanup();
-  MIC.onNote = null; MIC.expect = null; MIC.onLevel = null; MIC.onPitch = null; CUR = name;
+  MIC.onNote = null; MIC.expect = null; MIC.onLevel = null; MIC.onPitch = null; MIC.onFlux = null; CUR = name;
   if (name === 'home') TODAY_RUN.on = false;
   VIEW = VIEWS[name]() || {};
   window.scrollTo(0, 0);
@@ -1280,7 +1331,7 @@ VIEWS.home = () => {
       <div class="hm-chs">${soonChip('🎼 Leer partitura')}${soonChip('🚀 Avanzado')}</div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.22 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.23 · Tu progreso se guarda en este dispositivo.</p>`;
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
@@ -3957,7 +4008,7 @@ VIEWS.chdic = () => { CH.tab = 'dic'; CH.rev = null; return VIEWS.chords(); };
 VIEWS.chrev = () => { CH.tab = 'mis'; CH.rev = { list:chDue(), i:0, shown:false, ok:0 }; return VIEWS.chords(); };
 VIEWS.chords = () => {
   let chk = null, chkT = 0, board = null;
-  const stopChk = () => { clearTimeout(chkT); chk = null; MIC.onNote = null; MIC.expect = null; };
+  const stopChk = () => { clearTimeout(chkT); chk = null; MIC.onNote = null; MIC.onFlux = null; MIC.expect = null; };
   const head = () => `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>HERRAMIENTAS</small>Acordes</h2></div>
     ${tuneNote()}${chStdOk() ? '' : `<div class="tnote">Los diagramas son para la afinación estándar. Con ${esc(TUNINGS[S.tuning].label)} algunas formas suenan distinto.</div>`}
     <div class="tabs ch-tabs">
@@ -4092,17 +4143,38 @@ VIEWS.chords = () => {
     chk.st[i] = 'now';
     const exp = STD6[i] + chk.v.fr[i];
     MIC.expect = [exp];
-    MIC.onNote = m => {
+    // Dos oídos: el de siempre (bueno para notas solas y graves) y el de "nota nueva" (bueno con las otras cuerdas sonando).
+    // Con que uno de los dos escuche la nota correcta, está bien. Error solo si el de "nota nueva" escucha otra y el otro no la confirma.
+    let wrongT = 0;
+    const good = () => {
       if (!chk || chk.i !== i) return;
-      if (pcOf(m) === pcOf(exp)){ clearTimeout(chkT); chk.st[i] = chk.bad[i] ? 'bad' : 'ok'; chk.okNow = true; chkDraw('✓ ¡Bien!', ''); chkT = setTimeout(nextStr, 650); MIC.onNote = null; return; }
+      clearTimeout(wrongT); clearTimeout(chkT);
+      chk.st[i] = chk.bad[i] >= 2 ? 'bad' : 'ok';
+      const prevDone = i; nextStr();
+      if (chk && chk.i < 6) chkDraw(`✓ Cuerda ${6 - prevDone} bien`, '');
+    };
+    const wrong = m => {
+      if (!chk || chk.i !== i) return;
       chk.bad[i] = (chk.bad[i] || 0) + 1;
-      const f = chk.v.fr[i], open = STD6[i];
-      const hint = f > 0 && pcOf(m) === pcOf(open) ? 'Suena al aire, como si no apretaras: apretá con la punta del dedo, bien pegado al traste.'
+      const f = chk.v.fr[i], openM = STD6[i];
+      const hint = f > 0 && pcOf(m) === pcOf(openM) ? 'Suena al aire, como si no apretaras: apretá con la punta del dedo, bien pegado al traste.'
         : Math.abs(pcOf(m - exp + 6) - 6) === 1 ? `Estás un traste corrido: tiene que ser el traste ${f}.`
         : 'Puede que estés tocando otra cuerda: tocá solo la marcada.';
       chkDraw(`Sonó ${nn(m)}, tiene que sonar ${nn(exp)}`, hint, true);
     };
-    chk.okNow = false;
+    // El de siempre: la nota exacta, una octava corrida, o más grave con el mismo nombre (lo que lee cuando suenan varias cuerdas)
+    MIC.onNote = m => { if (m === exp || Math.abs(m - exp) === 12 || (m < exp && pcOf(m) === pcOf(exp))) good(); };
+    // Otra nota del mismo acorde = casi siempre una cuerda que se volvió a tocar o que sigue sonando: no se cuenta como error
+    // y una nota pegada (a un traste) de una cuerda que ya tocaste es esa misma cuerda vuelta a tocar
+    const tones = new Set(chMidis(chk.v).map(pcOf)), near = new Set();
+    chk.v.fr.forEach((f, k) => { if (f != null && k < i){ const p = pcOf(STD6[k] + f); near.add(pcOf(p + 1)); near.add(pcOf(p + 11)); } });
+    MIC.onFlux = m => {
+      if (!chk || chk.i !== i) return;
+      if (m === exp || (exp < 57 && m === exp + 12)) return good();
+      const airOpen = chk.v.fr[i] > 0 && pcOf(m) === pcOf(STD6[i]);   // la cuerda suena al aire: eso sí es un error
+      if (!airOpen && (pcOf(m) === pcOf(exp) || tones.has(pcOf(m)) || near.has(pcOf(m)))) return;
+      clearTimeout(wrongT); wrongT = setTimeout(() => wrong(m), 600);
+    };
     chkDraw('', '');
     chkT = setTimeout(() => { if (chk && chk.i === i) chkDraw('¿No suena?', 'Puede que otro dedo la esté tocando y la apague: arqueá los dedos para que no rocen la cuerda de al lado.', true); }, 7000);
   }
@@ -4115,7 +4187,7 @@ VIEWS.chords = () => {
       <p class="ch-sm">${f === 0 ? 'Va al aire' : `Traste ${f}, dedo ${chk.v.fi[i] || '—'}`} · tiene que sonar <b>${nn(exp)}</b>${chk.v.fr.some(x => x == null) ? ` · las cuerdas con ✕ no se tocan` : ''}</p>
       <div class="ch-chkr ${bad ? 'bad' : res ? 'ok' : ''}">${res || '🎤 Escuchando…'}</div>${hint ? `<p class="ch-sm">${hint}</p>` : ''}
       <div class="ch-btns"><button class="btn ghost" id="chSkip">Saltear esta cuerda</button><button class="btn ghost" id="chChkX">Cerrar</button></div></div></div>`;
-    $('#chSkip').onclick = () => { chk.st[i] = 'bad'; chk.bad[i] = chk.bad[i] || 1; nextStr(); };
+    $('#chSkip').onclick = () => { chk.bad[i] = 9; chk.st[i] = 'bad'; nextStr(); };
     $('#chChkX').onclick = () => { stopChk(); $('#chChkP').innerHTML = ''; };
     $('#chChkP').scrollIntoView({ behavior:'smooth', block:'nearest' });
   }
