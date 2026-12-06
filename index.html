@@ -763,7 +763,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.33</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.34</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -820,7 +820,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.33';
+const APP_V = 'v0.34';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1537,7 +1537,7 @@ VIEWS.home = () => {
       <div class="hm-chs">${soonChip('🎼 Leer partitura')}${soonChip('🚀 Avanzado')}</div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.33 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.34 · Tu progreso se guarda en este dispositivo.</p>`;
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
@@ -4098,7 +4098,7 @@ function rtSVG(p, o = {}){
 function rtHitSound(t, v = 1){ dNoise(t, 'bandpass', 1600, 0.5 * v, 0.07); dNoise(t, 'highpass', 4500, 0.14 * v, 0.03); }
 
 // Micrófono: detector de golpes propio, preciso (bloques de 5 ms) para medir si vas adelantado o atrasado
-const RTM = { proc:null };
+const RTM = { proc:null, ratio:3 };
 function rtMicStart(onHit){
   rtMicStop();
   if (!MIC.src) return false;
@@ -4110,11 +4110,11 @@ function rtMicStart(onHit){
     for (let o = 0; o < d.length; o += 64){
       let en = 0; for (let i = o; i < o + 64; i++) en += d[i] * d[i]; en /= 64;
       sh.shift(); sh.push(en); const sm = (sh[0] + sh[1] + sh[2] + sh[3]) / 4, t = t0 + o / sr;
-      if (sm > RTM.thr && sm > slow * 3 && sm > prevS * 1.3 && t - last > RTM.refr){ last = t; onHit(t, sm); }
+      if (sm > RTM.thr && sm > slow * RTM.ratio && sm > prevS * 1.3 && t - last > RTM.refr){ last = t; onHit(t, sm); }
       slow = slow * 0.99 + en * 0.01; prevS = sm;
     }
   };
-  RTM.thr = MIC.gate * MIC.gate * 2; RTM.refr = RTM.refr || 0.1;
+  RTM.thr = MIC.gate * MIC.gate * 2; RTM.refr = RTM.refr || 0.1; RTM.ratio = 3;
   MIC.src.connect(p); p.connect(g).connect(ctx.destination); RTM.proc = p;
   return true;
 }
@@ -5323,7 +5323,7 @@ function camPlay(host, cfg, onEnd){
       hits.push(th);
       const bi = bars.findIndex(x => x.hit == null && Math.abs(th - x.t) <= 0.2);
       if (bi >= 0){ bars[bi].hit = th - bars[bi].t; }
-    })) RTM.refr = 0.12;
+    })){ RTM.refr = 0.12; RTM.ratio = 2; }
     timer = setInterval(() => {
       while (k < evs.length && evs[k].t < ctx.currentTime + 0.15){
         const e = evs[k++];
@@ -5394,7 +5394,8 @@ const CAM_STEPS = {
     const hit = t => {
       if (!P) return;
       const th = t - P.L, k = Math.round((th - P.t0) / P.spb) - 4;
-      if (k >= 0 && k < 8 && Math.abs(th - (P.t0 + (k + 4) * P.spb)) <= 0.14 && !P.got.has(k)){ P.got.add(k); const d = $$('#cmPB i')[k]; if (d) d.className = 'on'; }
+      const dv = th - (P.t0 + (k + 4) * P.spb); if (k >= 0 && k < 8 && !P.dv[k]) P.dv[k] = Math.round(dv * 1000);
+      if (k >= 0 && k < 8 && Math.abs(dv) <= 0.17 && !P.got.has(k)){ P.got.add(k); const d = $$('#cmPB i')[k]; if (d) d.className = 'on'; }
     };
     const kb = e => { if (!P) return; hit(ac().currentTime - Math.max(0, performance.now() - e.timeStamp) / 1000); const p = $('#cmPad'); if (p){ p.classList.add('on'); setTimeout(() => p.classList.remove('on'), 90); } };
     api.key = e => { if (inp === 'kbd' && P && e.code === 'Space'){ kb(e); return true; } return false; };
@@ -5403,14 +5404,14 @@ const CAM_STEPS = {
       if (inp === 'gtr' && !MIC.on && !(await micEnable())) return;
       if (!S.sound) return noSound();
       const ctx = ac(), spb = 60 / (st.bpm || 80), t0 = ctx.currentTime + 0.4;
-      P = { t0, spb, got:new Set(), L:store.get('rtLat_' + inp, inp === 'gtr' ? 0.15 : 0.03) };
+      P = { t0, spb, got:new Set(), dv:{}, L:store.get('rtLat_' + inp, inp === 'gtr' ? 0.15 : 0.03) };
       $$('#cmPB i').forEach(i => i.className = '');
       for (let k = 0; k < 12; k++) dClick(t0 + k * spb, k % 4 === 0);
       if (inp === 'gtr'){ RTM.refr = 0.2; rtMicStart(t => hit(t)); }
       $('#cmPF').textContent = 'Escuchá la cuenta… y marcá los 8 clicks';
       api.later(() => {
         rtMicStop();
-        const n = P.got.size; P = null;
+        const n = P.got.size; dbg('pulso', { entrada:inp, bpm:st.bpm || 80, aTiempo:n, desvio:[0, 1, 2, 3, 4, 5, 6, 7].map(k => P.dv[k] ?? null), ajuste:P.L }); P = null;
         if (n >= 6){ $('#cmPF').innerHTML = `✓ ¡Bien! Marcaste ${n} de 8 a tiempo.`; $('#cmPF').className = 'cm-fb ok'; api.done(); sfx('ok'); }
         else { $('#cmPF').innerHTML = `${n} de 8 a tiempo. Probá de nuevo: no reacciones al click, acompañalo.`; $('#cmPF').className = 'cm-fb bad'; }
       }, (12 * spb + 0.9) * 1000);
