@@ -438,10 +438,11 @@ h2.sec{margin:12px 0 8px}
 .sp-mk.wide{grid-column:auto}
 .sp-mk{display:flex;align-items:center;justify-content:center;gap:8px}
 .spi{width:15px;height:15px;flex:none}
+.btn .spi{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
 .sp-gd{position:absolute;top:10px;left:56px;z-index:2;font-size:12.5px;color:var(--amber2);background:rgba(240,168,58,.18);border:1px solid var(--amber);border-radius:20px;padding:4px 12px}
 .sp-gd[hidden]{display:none}
 .sp-help p{margin:7px 0 0;font-size:13px;line-height:1.35;position:relative;padding-left:25px}
-.sp-help p b{color:#ffb4ac}.sp-help p span{color:var(--ok)}
+.sp-help p b{color:#ffb4ac}.sp-help p b.g{color:var(--ok)}.sp-help p span{color:var(--ok)}
 .sp-help i{position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;font:700 10px/17px var(--body);text-align:center;color:#17110b;font-style:normal}
 .sp-help i.g{background:var(--ok)}.sp-help i.r{background:var(--bad)}
 .sp-help[hidden],.sp-meter[hidden]{display:none}
@@ -486,7 +487,7 @@ body.sp-focus .top{display:none}
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.14</span></div>
+    <div class="brand" data-go="home">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.15</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -1055,7 +1056,7 @@ VIEWS.home = () => {
       </div>
     </div>
   </div>
-  <p class="foot">Guitar Flow v0.14 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.15 · Tu progreso se guarda en este dispositivo.</p>`;
   return {};
 };
 
@@ -2697,13 +2698,14 @@ function spPlayNote(n, t, slot, vol = 1){
   const v = (n.t ? 0.32 : 0.5) * vol;
   g.gain.setValueAtTime(v, ts); g.gain.setValueAtTime(v, t + dur - 0.03); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.04);
   src.connect(g).connect(c.destination); src.start(ts); src.stop(t + dur + 0.06);
+  return src;
 }
 // "Escuchar": una vuelta del ejercicio con el sonido de guitarra de la app (con bends de verdad)
 function spListen(ex, bpm){
-  const c = ac(), slot = 60 / bpm / ex.npb, t0 = c.currentTime + 0.12;
+  const c = ac(), slot = 60 / bpm / ex.npb, t0 = c.currentTime + 0.12, srcs = [];
   let t = t0;
-  for (const n of ex.notes){ if (t - t0 > 9) break; spPlayNote(n, t, slot); t += slot * n.len; }
-  return t - t0;
+  for (const n of ex.notes){ if (t - t0 > 9) break; srcs.push(spPlayNote(n, t, slot)); t += slot * n.len; }
+  return { dur:t - t0, stop(){ srcs.forEach(x => { try { x.stop(); } catch (e){} }); } };
 }
 let SPH_SEC = 0, SPH_NEXT = 240;   // aviso "aflojá la mano" cada 4 minutos tocando
 
@@ -2802,7 +2804,7 @@ VIEWS.spx = () => {
                segClean:true, segStart:0, bOk:0, bBad:0 };
   let board = null, ramp = null;
   const famTxt = ex.song ? 'MIS TEMAS' : `${SPF[ex.fam].toUpperCase()} · NIVEL ${ex.lvl} DE 4`;
-  const kindTxt = { demo:'🔊 escuchá: así se toca', count:'preparate: te toca a vos',  climb:'subiendo', burst:'⚡ ráfaga: soltate', rest:'respirá', work:'tempo de trabajo' };
+  const kindTxt = { demo:'🔊 escuchá: así se toca', count:'preparate: te toca a vos',  climb:'subiendo', down:'bajando: Espacio cuando salga limpio', burst:'⚡ ráfaga: soltate', rest:'respirá', work:'tempo de trabajo' };
 
   view.innerHTML = `<div class="ghead sp-head"><button class="back" data-go="speed">← Velocidad</button>
     <h2><small>${famTxt}</small>${esc(ex.name)}</h2>
@@ -2825,7 +2827,7 @@ VIEWS.spx = () => {
       <div class="t">CÓMO FUNCIONA LA CURVA</div>
       <p><i class="g">1</i>Sube sola de a poco: vos solo tocá.</p>
       <p><i class="r">2</i>Cuando ya suena sucio, <b>pará</b> (o apretá X).</p>
-      <p><i class="g">3</i>Baja hasta donde cuesta pero sale limpio: <span>ahí es donde más mejorás.</span></p>
+      <p><i class="g">3</i>Baja de a poco. Cuando cueste pero salga limpio, apretá <b class="g">Espacio</b>: <span>se queda ahí hasta el final.</span></p>
     </div>
   </div>
   <div class="sp-ctl" id="spCtl"></div>
@@ -2865,7 +2867,7 @@ VIEWS.spx = () => {
       ${guide === 'all' && !ex.song ? `<label class="check sp-opt" title="Sin auriculares, el micrófono se pausa mientras suena la guía (si no, escucharía a la app)"><input type="checkbox" id="spPhones" ${phones ? 'checked' : ''}> 🎧 Uso auriculares${MIC.on && !phones ? ' <small>(🎤 en pausa)</small>' : ''}</label>` : ''}
       <span class="sp-opt">${chips('grv', SP_GROOVES, groove)}</span>
       <label class="check sp-opt" title="Necesita el micrófono"><input type="checkbox" id="spAuto" ${auto ? 'checked' : ''}> Automático 🎤${auto && !MIC.on ? ' <b style="color:var(--amber2)">(prendé el micrófono)</b>' : ''}</label>
-      ${!run && !ex.song ? `<button class="btn ghost sp-opt" id="spListen">🔊 Escuchar</button>` : ''}
+      ${!run && !ex.song ? `<button class="btn ghost sp-opt" id="spListen">${lis ? SPI.stop + ' Parar' : '🔊 Escuchar'}</button>` : ''}
       ${ex.hasBend ? `<button class="btn ghost sp-opt" id="spHelpB">❓ Cómo funciona</button>` : ''}
       `;
     bindChips($('#spCtl'), (k, v) => {
@@ -2878,11 +2880,7 @@ VIEWS.spx = () => {
       auto = e.target.checked; store.set('spAuto2', auto);
       if (auto && !MIC.on){ if (!(await micEnable())){ auto = false; e.target.checked = false; store.set('spAuto2', false); } ctl(); }
     };
-    if ($('#spListen')) $('#spListen').onclick = e => {
-      if (!S.sound) return noSound();
-      const b = e.currentTarget, d = spListen(ex, Math.round(R0 * 0.88));
-      b.disabled = true; setTimeout(() => { b.disabled = false; }, d * 1000 + 300);
-    };
+    if ($('#spListen')) $('#spListen').onclick = () => listen();
   }
   function marks(){
     const stop = `<button class="sp-mk gray" id="spStop">${SPI.stop} Terminar <kbd>Esc</kbd></button>`;
@@ -2936,7 +2934,7 @@ VIEWS.spx = () => {
   }
 
   // ---------- motor: metrónomo con curva ----------
-  const playing = k => k === 'climb' || k === 'burst' || k === 'work';
+  const playing = k => k === 'climb' || k === 'burst' || k === 'work' || k === 'down';
   function sched(){
     const c = ac();
     while (st.tNext < c.currentTime + 0.12){
@@ -3028,10 +3026,12 @@ VIEWS.spx = () => {
   // Se ensució (con X, o porque dejaste de tocar): lo que viene se acomoda solo
   function lowerTail(bar, from){
     if (bar.kind === 'climb'){
-      const W = Math.round(Math.min((rec || R0) * 0.88, bar.bpm * 0.9)), back = Math.max(W, bar.bpm - 8), per = quick ? 6 : 8, t = [];
-      for (let i = 0; i < 2; i++) t.push({ bpm:back, kind:'climb' });
-      for (let i = 0; i < per; i++) t.push({ bpm:W, kind:'work' });
-      toast('Bajamos un poco 👌'); return t;
+      // baja −4 por compás; cuando cuesta pero sale limpio apretás Espacio y se queda ahí.
+      // Si no apretás nada, para en el tempo de trabajo.
+      const F = Math.min(bar.bpm - 4, Math.max(Math.round(bar.bpm * 0.8), Math.round(Math.min((rec || R0) * 0.88, bar.bpm * 0.9)))), per = quick ? 6 : 8, t = [];
+      for (let b = bar.bpm - 4; b > F; b -= 4) t.push({ bpm:b, kind:'down' });
+      for (let i = 0; i < per; i++) t.push({ bpm:F, kind:'work' });
+      toast('Bajando: Espacio cuando salga limpio'); return t;
     }
     if (bar.kind === 'work'){ toast('−4 BPM'); return bars.slice(from).map(b => ({ bpm:Math.max(30, b.bpm - 4), kind:b.kind })); }
     return bars.slice(from);
@@ -3047,8 +3047,17 @@ VIEWS.spx = () => {
     if (ex.song) $('#spPct').textContent = Math.round(bars[0].bpm / ex.orig * 100) + '%';
     drawRamp();
   }
+  let lis = null;
+  function listen(){
+    if (lis){ lis.stop(); clearTimeout(lis.t); lis = null; ctl(); return; }
+    if (!S.sound) return noSound();
+    lis = spListen(ex, Math.round(R0 * 0.88));
+    lis.t = setTimeout(() => { lis = null; if (!st.running && !st.done) ctl(); }, lis.dur * 1000 + 300);
+    ctl();
+  }
   function start(){
     const c = ac();
+    if (lis){ lis.stop(); clearTimeout(lis.t); lis = null; }
     $$('.sp-adj button').forEach(b => b.hidden = true);
     st.running = true; st.paused = false; st.bi = 0; st.beat = 0; st.evI = 0; st.slotIn = 0; st.q = [];
     st.tNext = c.currentTime + 0.15; st.lastFrame = 0;
@@ -3061,7 +3070,7 @@ VIEWS.spx = () => {
     if (!st.running || st.paused) return;
     st.paused = true; st.autoP = isAuto; clearInterval(st.timer); st.timer = 0; st.q = [];
     const bar = bars[st.curBar]; st.segClean = false;
-    if (isAuto && (bar.kind === 'climb' || bar.kind === 'work')){
+    if (isAuto && (bar.kind === 'climb' || bar.kind === 'work' || bar.kind === 'down')){
       // dejaste de tocar = se ensució: al volver, cuenta y la curva ya más abajo
       st.suc++;
       const tail = lowerTail(bar, st.curBar);
@@ -3081,9 +3090,21 @@ VIEWS.spx = () => {
     if (!st.running || st.paused) return;
     const bar = bars[st.curBar]; if (!bar || spSilent(bar.kind)) return;
     flashBtn($(clean ? '#spOk' : '#spBad'), 'flash');
-    if (clean){ st.limp++; if (!setRecord(bar.bpm)) sfx('ok'); return; }
+    if (clean){
+      st.limp++;
+      const nr = setRecord(bar.bpm);
+      if (!nr) sfx('ok');
+      if (bar.kind === 'down'){
+        const from = Math.max(st.curBar + 1, st.beat > 0 ? st.bi + 1 : st.bi), t = [];
+        for (let i = 0; i < (quick ? 6 : 8); i++) t.push({ bpm:bar.bpm, kind:'work' });
+        bars = bars.slice(0, from).concat(t); drawRamp();
+        if (!nr) toast(`Te quedás en ${bar.bpm} 👌`);
+      }
+      return;
+    }
     st.suc++; st.segClean = false;
     if (bar.kind === 'burst' || bar.kind === 'rest'){ toast('Normal: la ráfaga es para estirarte'); return; }
+    if (bar.kind === 'down') return;   // ya está bajando
     const from = Math.max(st.curBar + 1, st.beat > 0 ? st.bi + 1 : st.bi);   // lo que todavía no sonó
     bars = bars.slice(0, from).concat(lowerTail(bar, from));
     drawRamp();
@@ -3159,6 +3180,7 @@ VIEWS.spx = () => {
     cleanup(){
       if (st.running && !st.done){ stopEngine(); st.running = false; if (st.playSec > 20) saveStats(); }
       clearTimeout(st.healthT); document.body.classList.remove('sp-focus');
+      if (lis){ lis.stop(); clearTimeout(lis.t); }
     },
     onMic(){ if (ex.hasBend && !st.done){ const m = $('#spMeter'); if (m){ m.dataset.ok = ''; meter(); } } },
     key(e){
