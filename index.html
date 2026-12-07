@@ -474,6 +474,18 @@ h2.sec{margin:12px 0 8px}
 .sp-pk .pk-next::before{content:'después';margin-right:2px}
 .sp-focus .sp-pk b.big{font-size:56px}
 .sp-remeas{display:block;margin:6px auto 0;background:none;border:1px dashed var(--line);border-radius:8px;color:var(--amber2);font-size:12px;padding:4px 10px;cursor:pointer}.sp-remeas:hover{border-color:var(--amber)}
+.fg-wrap{display:flex;gap:18px;align-items:center;padding:6px 4px}
+.fg-chd{width:120px;flex:none;text-align:center}.fg-chd .fg-dg{width:104px}.fg-chd b{display:block;font-family:var(--head);font-size:34px;line-height:1}.fg-chd span{display:block;font-size:12px;color:var(--mute)}.fg-chd small{font-size:11px;color:#6f6456}
+.fg-grid{position:relative;flex:1;min-width:0}
+.fg-row{display:grid;grid-template-columns:34px repeat(8,1fr);align-items:center;height:30px}
+.fg-sn{font-size:13px;color:var(--mute);font-weight:600}.fg-ln{grid-column:2/-1;grid-row:1;height:2px;background:#4a3d31}
+.fg-c{grid-row:1;display:flex;justify-content:center;position:relative;z-index:1}
+.fg-c i{width:26px;height:26px;border-radius:50%;color:#17110b;font-size:13px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center}
+.fg-c i.done{background:#3a3128;color:#a89b88}.fg-c i.now{box-shadow:0 0 0 6px rgba(240,168,58,.3);transform:scale(1.12)}
+.fg-hl{position:absolute;top:0;bottom:26px;border-radius:10px;background:rgba(240,168,58,.10);border:1px solid rgba(240,168,58,.35)}
+.fg-cnt{display:grid;grid-template-columns:34px repeat(8,1fr);text-align:center;font-family:var(--head);font-size:16px;color:var(--mute);margin-top:4px}
+.fg-hand{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:13px;color:var(--mute)}.fg-hand b{font-size:16px;margin-right:3px}
+@media (max-width:640px){ .fg-wrap{flex-direction:column;align-items:stretch;gap:8px} .fg-chd{width:auto;display:grid;grid-template-columns:70px 1fr;column-gap:12px;text-align:left;align-items:center} .fg-chd .fg-dg{width:70px;grid-row:1/4} .fg-chd b{font-size:28px} .fg-row{grid-template-columns:26px repeat(8,1fr);height:27px} .fg-cnt{grid-template-columns:26px repeat(8,1fr)} .fg-c i{width:21px;height:21px;font-size:11px} .fg-hand{gap:10px;font-size:12px} }
 .sp-str{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 10px;font-size:13px;color:var(--mute)}
 .sp-focus .sp-tip2{display:none}
 .sp-desc{color:var(--mute);font-size:13.5px;margin:-6px 0 8px;line-height:1.4}
@@ -820,7 +832,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.47</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.48</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -877,7 +889,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.47';
+const APP_V = 'v0.48';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1597,7 +1609,7 @@ VIEWS.home = () => {
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.47 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.48 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
@@ -2815,7 +2827,7 @@ VIEWS.tuner = () => {
 
 /* ============ Velocidad ============ */
 // Cuerdas como las nombra un guitarrista: 1 = la aguda, 6 = la grave. Adentro: s = cuerda - 1.
-const SPF = { crom:'Cromático', alt:'Púa alterna', esc:'Escalas', leg:'Legato', bend:'Bends', slv:'Slides y vibrato', pc:'Power chords', arp:'Arpegios', sweep:'Sweep', est:'Blues y rock', adv:'Técnicas avanzadas' };
+const SPF = { crom:'Cromático', alt:'Púa alterna', esc:'Escalas', leg:'Legato', bend:'Bends', slv:'Slides y vibrato', pc:'Power chords', arp:'Arpegios', fing:'Arpegios con dedos', sweep:'Sweep', est:'Blues y rock', adv:'Técnicas avanzadas' };
 const nt = (str, f, d, x) => Object.assign({ s:str - 1, f, d }, x || {});
 const pos5 = (str, frets) => frets.map(f => nt(str, f, f - 4));   // un dedo por traste desde el 5
 const upDown = a => a.concat(a.slice(1, -1).reverse());
@@ -2870,8 +2882,9 @@ function spPrep(ex){
 const spStr = ex => { if (!ex.vari) return null; const k = String(store.get('spStr', {})[ex.id] ?? ex.vari.def); return ex.vari.opts.some(o => o[0] === k) ? k : ex.vari.def; };
 function spVariant(ex){
   if (!ex || !ex.vari) return ex;
-  const k = spStr(ex), v = ex.vari.mk(k);
-  return spPrep(Object.assign({}, ex, v, { str:k, baseId:ex.id, id:k === ex.vari.def ? ex.id : ex.id + ':' + k }));
+  const k = spStr(ex), v = ex.vari.mk(k), pua = ex.lane && store.get('fgPua', false);
+  if (pua) v.notes = v.notes.map(n => { const m = Object.assign({}, n); delete m.rh; return m; });
+  return spPrep(Object.assign({}, ex, v, { str:k, pua, baseId:ex.id, id:(k === ex.vari.def ? ex.id : ex.id + ':' + k) + (pua ? ':pua' : '') }));
 }
 // Correr todo el ejercicio N trastes (otra posición u otra tonalidad): mismos dedos y misma púa
 const cpN = a => a.map(n => Object.assign({}, n, n.ch ? { ch:n.ch.map(q => Object.assign({}, q)) } : {}));
@@ -2889,6 +2902,38 @@ function shiftVar(ex, label, hint, opts){
 }
 const SP_POS = [['5', 'traste 5', 0], ['1', 'traste 1', -4], ['9', 'traste 9', 4], ['12', 'traste 12', 7]];
 const SP_KEY = [['A', 'La menor', 0], ['G', 'Sol menor', -2], ['B', 'Si menor', 2], ['D', 'Re menor', 5], ['E', 'Mi menor', 7], ['D-', 'Re menor (abajo)', -7]];
+// Acordes para los arpegios con dedos: trastes y dedos de la 6ª a la 1ª (null = no se toca)
+const FG_CH = {
+  C:{ fr:[null,3,2,0,1,0], fi:[0,3,2,0,1,0] }, Am:{ fr:[null,0,2,2,1,0], fi:[0,0,2,3,1,0] }, Em:{ fr:[0,2,2,0,0,0], fi:[0,2,3,0,0,0] },
+  G:{ fr:[3,2,0,0,0,3], fi:[2,1,0,0,0,3] }, Cadd9:{ fr:[null,3,2,0,3,3], fi:[0,2,1,0,3,4] }, Em7:{ fr:[0,2,2,0,3,3], fi:[0,1,2,0,3,4] },
+  Gf:{ n:'G', fr:[3,2,0,0,3,3], fi:[2,1,0,0,3,4] }, Dsus4:{ fr:[null,null,0,2,3,3], fi:[0,0,0,1,3,4] }, 'Am/G':{ fr:[3,null,2,2,1,0], fi:[4,0,2,3,1,0] },
+  Fmaj7:{ fr:[null,null,3,2,1,0], fi:[0,0,3,2,1,0] }, E:{ fr:[0,2,2,1,0,0], fi:[0,2,3,1,0,0] }
+};
+// Patrones de mano derecha (8 corcheas). b = cuerdas del pulgar [bajo, bajo 2]
+const FG_PAT = {
+  travis:b => [[[b[0],'p'],[1,'a']], [[3,'i']], [[b[1],'p']], [[2,'m']], [[b[0],'p']], [[3,'i']], [[b[1],'p']], [[2,'m']]],
+  travisH:b => [[[b[0],'p'],[1,'a']], [[3,'i']], [[b[1],'p','open']], [[b[1],'h']], [[b[0],'p']], [[3,'i']], [[b[1],'p']], [[2,'m']]],
+  pima:b => [[[b[0],'p']], [[3,'i']], [[2,'m']], [[1,'a']], [[2,'m']], [[3,'i']], [[2,'m']], [[1,'a']]],
+  pinch:b => [[[b[0],'p'],[1,'a']], [[3,'i']], [[2,'m']], [[3,'i']], [[b[1],'p'],[2,'m']], [[3,'i']], [[1,'a']], [[3,'i']]]
+};
+function fgBar(ch, pat, bass){ return { ch, pat:FG_PAT[pat](bass) }; }
+// Notas de un ejercicio de arpegio con dedos (cada nota sabe en qué compás y en qué corchea está, para la vista "Cuerdas")
+function fgNotes(ex){
+  const out = [];
+  ex.bars.forEach((B, bi) => {
+    const C = FG_CH[B.ch];
+    B.pat.forEach((hits, k) => {
+      const q = hits.map(([str, rh, mod]) => {
+        const fr = C.fr[6 - str], open = mod === 'open', f = open ? 0 : (fr == null ? 0 : fr), d = open ? 0 : C.fi[6 - str];
+        return rh === 'h' ? { s:str - 1, f, d, t:'h' } : { s:str - 1, f, d, rh };
+      });
+      const extra = { bar:bi, k };
+      if (q.length === 1) out.push(Object.assign(q[0], extra));
+      else out.push(Object.assign({ s:q[0].s, f:q[0].f, d:q[0].d, rh:q.map(x => x.rh).join('+'), ch:q.map(x => ({ s:x.s, f:x.f, d:x.d })) }, extra));
+    });
+  });
+  return out;
+}
 const SPEX = (() => {
   const diag = [];
   [6,5,4,3,2,1].forEach((s, i) => [0,1,2,3].forEach(k => diag.push(nt(s, 5 + i + k, k + 1))));
@@ -3104,6 +3149,27 @@ const SPEX = (() => {
       desc:'La menor, Sol, Do y Mi: cada acorde sube 6 cuerdas y baja 2, en semicorcheas.',
       tip:'Pensá en grupos de 4 notas: la primera de cada grupo cae con el click.',
       notes: [...arpS('Am', [5,4,3,2,1,2,3,4]), ...arpS('G', [6,5,4,3,2,1,2,3]), ...arpS('C', [5,4,3,2,1,2,3,4]), ...arpS('E', [6,5,4,3,2,1,2,3])] },
+    // Arpegios con dedos (fingerstyle): cada compás tiene su acorde y 8 corcheas; cada corchea = cuerdas que suenan y con qué dedo (p i m a)
+    { id:'f1', fam:'fing', name:'Travis picking', r0:60, goal:100, npb:2, pick:'alt', lane:true,
+      desc:'El pulgar va y viene entre dos cuerdas graves en cada tiempo, como un reloj; los dedos tocan en los "y". En el 1, pulgar y anular juntos. Es el sonido folk de los 70.',
+      tip:'El pulgar es el reloj: que nunca se atrase. Si se traba, practicá solo el pulgar un rato.',
+      bars:[fgBar('C', 'travis', [5,4]), fgBar('Am', 'travis', [5,4]), fgBar('Em', 'travis', [6,4]), fgBar('G', 'travis', [6,4])] },
+    { id:'f2', fam:'fing', name:'Travis con martillos', r0:55, goal:95, npb:2, pick:'alt', lane:true,
+      desc:'El mismo Travis, pero en el tiempo 2 el pulgar toca la cuerda al aire y un dedo de la mano izquierda hace un martillo: el acorde "se mueve" solo. Muy folk.',
+      tip:'El martillo va justo en el "y" del 2: rápido y fuerte, para que suene sin púa ni dedo.',
+      bars:[fgBar('C', 'travisH', [5,4]), fgBar('Am', 'travisH', [5,4]), fgBar('Em', 'travisH', [6,4]), fgBar('G', 'travisH', [6,5])] },
+    { id:'f3', fam:'fing', name:'Acordes que flotan', r0:55, goal:90, npb:2, pick:'alt', lane:true,
+      desc:'Las dos cuerdas agudas quedan apretadas en el traste 3 todo el tiempo: cambian solo el bajo y la 3ª. Suena abierto y melancólico, como las baladas de los 90.',
+      tip:'Dejá apoyados los dedos 3 y 4 en el traste 3 durante todo el ejercicio: son tu ancla.',
+      bars:[fgBar('Cadd9', 'pima', [5]), fgBar('Em7', 'pima', [6]), fgBar('Gf', 'pima', [6]), fgBar('Dsus4', 'pima', [4])] },
+    { id:'f4', fam:'fing', name:'Bajo que camina', r0:55, goal:90, npb:2, pick:'alt', lane:true,
+      desc:'El mismo patrón de dedos, pero el pulgar baja La, Sol, Fa, Mi: un acorde por compás. El bajo descendente de muchísimas baladas.',
+      tip:'Escuchá el bajo: tiene que sonar como una melodía que baja, un poco más fuerte que el resto.',
+      bars:[fgBar('Am', 'pima', [5]), fgBar('Am/G', 'pima', [6]), fgBar('Fmaj7', 'pima', [4]), fgBar('E', 'pima', [6])] },
+    { id:'f5', fam:'fing', name:'Pellizco de balada', r0:55, goal:90, npb:2, pick:'alt', lane:true,
+      desc:'En cada tiempo fuerte el pulgar y un dedo tocan juntos (un "pellizco"), y entre medio el índice. Suena lleno, como una guitarra que acompaña sola.',
+      tip:'En el pellizco, el pulgar empuja hacia abajo y el dedo tira hacia arriba, como si cerraras la mano.',
+      bars:[fgBar('Am', 'pinch', [5,4]), fgBar('Fmaj7', 'pinch', [4,4]), fgBar('C', 'pinch', [5,4]), fgBar('G', 'pinch', [6,4])] },
     // Slides y vibrato
     { id:'v1', fam:'slv', name:'Slide de 2 trastes', r0:60, goal:100, npb:1, win:[3,9], pick:'down',
       desc:'Tocá el traste 5 de la 3ª cuerda y deslizá el dedo hasta el 7 sin soltar presión. Después volvés deslizando al 5.',
@@ -3184,6 +3250,15 @@ const SPEX = (() => {
       tip:'El dedo 1 hace de cejilla chica en el traste 5; los otros dedos bajan por la 3ª cuerda.',
       notes: [chord([[1,5,1],[3,8,4]]), chord([[1,5,1],[3,7,3]]), chord([[1,5,1],[3,6,2]]), chord([[1,5,1],[3,5,1]]), nt(5,7,3,{ len:4, vib:true })] }
   ];
+  // Arpegios con dedos: notas a partir de los compases, y la variación de capo
+  L.filter(e => e.lane).forEach(ex => {
+    ex.notes = fgNotes(ex); ex.win = [0, 4];
+    const base = ex.notes;
+    ex.vari = { label:'Capo', hint:'Con capo, la misma forma suena más aguda: así se adapta a tu voz.', opts:[['0','sin capo'],['2','capo 2'],['3','capo 3'],['5','capo 5']], def:'0', mk:k => {
+      const c = +k, notes = cpN(base).map(n => { n.f += c; if (n.ch) n.ch.forEach(q => q.f += c); return n; });
+      return { notes, win:[c, c + 4], capo:c };
+    } };
+  });
   // Variaciones de cada ejercicio
   const byId = id => L.find(e => e.id === id);
   const strVar = (id, strs, def, mk, hint) => { byId(id).vari = { label:'En qué cuerda', hint, opts:strs.map(n => [String(n), n + 'ª']), def:String(def), mk:k => mk(+k) }; };
@@ -3540,6 +3615,41 @@ function spBoard(host, ex){
     }
   };
 }
+// Vista "Cuerdas" de los arpegios con dedos: el acorde del compás a la izquierda y las 6 cuerdas acostadas con
+// qué dedo de la mano derecha toca cada una (p i m a), corchea por corchea
+const FG_COL = { p:'#f0a83a', i:'#6cc4f0', m:'#79c97b', a:'#e58fd0' };
+function fgDiagram(C, capo){
+  let s = `<svg class="fg-dg" viewBox="0 0 120 134" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="22" width="80" height="${capo ? 3 : 5}" fill="#ece3d0"/>`;
+  for (let i = 0; i < 6; i++) s += `<line x1="${20 + i * 16}" y1="24" x2="${20 + i * 16}" y2="126" stroke="#cfc8bc" stroke-width="1.6"/>`;
+  for (let f = 1; f <= 4; f++) s += `<line x1="20" y1="${24 + f * 25}" x2="100" y2="${24 + f * 25}" stroke="#7d7466" stroke-width="1.6"/>`;
+  C.fr.forEach((f, i) => { const x = 20 + i * 16;
+    if (f == null) s += `<text x="${x}" y="15" fill="#a89b88" font-size="12" text-anchor="middle">✕</text>`;
+    else if (f === 0) s += `<circle cx="${x}" cy="11" r="5" fill="none" stroke="#f1e8da" stroke-width="1.5"/>`;
+    else s += `<circle cx="${x}" cy="${24 + f * 25 - 12.5}" r="8.5" fill="#f1e8da"/><text x="${x}" y="${24 + f * 25 - 8}" font-size="11" font-weight="700" fill="#17110b" text-anchor="middle">${C.fi[i]}</text>`; });
+  return s + '</svg>';
+}
+function spLane(host, ex){
+  const nb = ex.bars.length;
+  return { update(i){
+    const n = ex.notes[Math.max(0, i)] || ex.notes[0], bi = n.bar, C = FG_CH[ex.bars[bi].ch], nx = FG_CH[ex.bars[(bi + 1) % nb].ch];
+    const cols = ex.notes.filter(q => q.bar === bi), cur = i < 0 ? -1 : n.k;
+    const lab = q => q.rh || (q.t === 'h' ? 'h' : q.p === 'd' ? '↓' : q.p === 'u' ? '↑' : '·');
+    const rows = [0, 1, 2, 3, 4, 5].map(s => {
+      const dots = cols.map(q => (q.ch || [q]).some(c => c.s === s) ? q : null).map((q, c) => {
+        if (!q) return '';
+        const parts = (q.rh || '').split('+'), idx = (q.ch || [q]).findIndex(c => c.s === s), L = q.ch ? (parts[idx] || lab(q)) : lab(q);
+        const col = FG_COL[L] || (L === '↑' ? '#6cc4f0' : L === '↓' ? '#f0a83a' : '#f1e8da');
+        const st = c < cur ? 'done' : c === cur ? 'now' : '';
+        return `<span class="fg-c" style="grid-column:${q.k + 2}"><i class="${st}" style="${st === 'done' ? '' : `background:${col}`}">${L}</i></span>`;
+      }).join('');
+      return `<div class="fg-row"><span class="fg-sn">${nn(open()[s])}</span><span class="fg-ln"></span>${dots}</div>`;
+    }).join('');
+    host.innerHTML = `<div class="fg-wrap"><div class="fg-chd">${fgDiagram(C, ex.capo)}<b>${C.n || ex.bars[bi].ch}</b><span>${ex.capo ? `capo ${ex.capo} · ` : ''}después: ${nx.n || ex.bars[(bi + 1) % nb].ch}</span><small>compás ${bi + 1} de ${nb}</small></div>
+      <div class="fg-grid">${cur >= 0 ? `<div class="fg-hl" style="left:calc(34px + (100% - 34px) / 8 * ${cur});width:calc((100% - 34px) / 8)"></div>` : ''}${rows}
+        <div class="fg-cnt"><span></span>${['1','y','2','y','3','y','4','y'].map(x => `<span>${x}</span>`).join('')}</div></div></div>
+      ${ex.pua ? '' : `<div class="fg-hand"><span><b style="color:#f0a83a">p</b> pulgar: graves</span><span><b style="color:#6cc4f0">i</b> índice: 3ª</span><span><b style="color:#79c97b">m</b> medio: 2ª</span><span><b style="color:#e58fd0">a</b> anular: 1ª</span></div>`}`;
+  } };
+}
 function spTab(host, ex, i){
   const E = ex.notes, CH = 16, chunk = Math.floor(Math.max(0, i) / CH), from = chunk * CH, list = E.slice(from, from + CH);
   const W = 1000, top = 34, gap = 19, x0 = 52, step = Math.min(58, (W - x0 - 24) / Math.max(1, list.length));
@@ -3788,7 +3898,8 @@ VIEWS.spx = () => {
   // Tempo fijo (sin curva): el tempo que elijas, todo el rato. Se cambia con − / + o escribiéndolo, también mientras tocás.
   let fixed = !ex.song && !quick && store.get('spFixMode', false);
   let fixBpm = store.get('spFixBpm', {})[ex.id] || (last && last.w) || startOf();
-  let mode = ex.song ? 'song' : store.get('spView', 'board');
+  let mode = ex.song ? 'song' : ex.lane ? store.get('fgView', 'lane') : store.get('spView', 'board');
+  if (!ex.lane && mode === 'lane') mode = 'board';
   let groove = store.get('spGroove', {})[ex.id] || ex.groove || 'click';
   let guide = store.get('spGuide', 'demo'), phones = store.get('spPhones', false);
   // con la guía sonando por parlantes, el micrófono escucharía a la app: ahí se pausa (con auriculares, no)
@@ -3810,17 +3921,18 @@ VIEWS.spx = () => {
   view.innerHTML = `<div class="ghead sp-head"><button class="back" data-go="speed">← Velocidad</button>
     <h2><small>${famTxt}</small>${esc(ex.name)}</h2>
     ${quick ? `<span class="sp-qs">Sesión rápida · ${quick.i + 1} de ${quick.list.length}</span>` : ''}
-    ${ex.song ? '' : `<div class="seg" id="spMode"><button data-v="board">Mástil</button><button data-v="tab">Tab</button></div>`}
+    ${ex.song ? '' : `<div class="seg" id="spMode">${ex.lane ? '<button data-v="lane">Cuerdas</button>' : ''}<button data-v="board">Mástil</button><button data-v="tab">Tab</button></div>`}
     <button class="back" id="spFocus" title="Modo foco">⛶<span class="sp-ft"> Foco</span> <span class="kh">F</span></button>
     <span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>
   <p class="sp-desc">${esc(ex.desc)}${ex.song ? '' : ` <span class="sp-tip2">💡 ${esc(ex.tip)}</span>`}${spChLinks(ex)}</p>
-  ${ex.vari ? `<div class="sp-str">${ex.vari.label}: ${chips('str', ex.vari.opts, ex.str)}<small>${ex.vari.hint || ''}</small></div>` : ''}
+  ${ex.lane ? `<div class="sp-str" id="fgPua">${chips('pua', [['0', '✋ Con los dedos'], ['1', 'Con púa']], ex.pua ? '1' : '0')}<small>${ex.pua ? 'Con púa: alternada, abajo y arriba.' : 'p pulgar · i índice · m medio · a anular'}</small></div>` : ''}
+  ${ex.vari ? `<div class="sp-str" id="spVari">${ex.vari.label}: ${chips('str', ex.vari.opts, ex.str)}<small>${ex.vari.hint || ''}</small></div>` : ''}
   ${ex.song || spShapesOk() ? '' : `<div class="tnote">Ojo: los ejercicios están escritos para afinación estándar (también sirven Drop D y las afinaciones bajadas). Con ${TUNINGS[S.tuning].label} las formas no coinciden.</div>`}
   <div class="sp-health" id="spHealth" hidden>🤲 Aflojá la mano: soltá los hombros y sacudí los dedos unos segundos.</div>
   ${ex.song ? `<div class="panel sp-song"><div class="n">${esc(ex.name)}</div><div class="p">${esc(ex.part || 'Tema')} · original ≈ ${ex.orig} BPM</div>
      <div class="pct" id="spPct">${Math.round(R0 * 0.7 / ex.orig * 100)}%</div><p>del tempo original</p></div>`
    : `<div class="boardwrap sp-bw" id="spBW"><div class="sp-gd" id="spGd" hidden>🎸 la guía está sonando</div><div class="sp-pmb" id="spPmB" hidden>✋ palm mute</div><div class="sp-ph" id="spPh"></div>${ex.notes.some(n => n.p) ? '<div class="sp-pk" id="spPk"></div>' : ''}<div id="spB"></div></div>
-  <div class="sp-legend"><span><i style="background:var(--ok)"></i>ya tocadas</span><span><i style="background:var(--amber)"></i>la de ahora</span><span><i style="background:var(--ink)"></i>las que siguen</span><span><b>Número = dedo de la mano izquierda:</b> 1 índice · 2 medio · 3 anular · 4 meñique · 0 = cuerda al aire</span><span><b style="color:#f0a83a">↓</b> púa abajo · <b style="color:#6cc4f0">↑</b> púa arriba${ex.hasLeg ? ' · h = martillo, p = tirón' : ''}${ex.marks.includes('sl') ? ' · → = slide' : ''}${ex.marks.includes('vib') ? ' · 〜 = vibrato' : ''}${ex.marks.includes('pm') ? ' · ✋ = palm mute' : ''}${ex.marks.includes('rh') ? ' · T = tapping, m = dedo medio' : ''}</span><span class="sp-auto">Espacio: subiendo = bajar · bajando = acá me quedo</span></div>`}
+  <div class="sp-legend"><span><i style="background:var(--ok)"></i>ya tocadas</span><span><i style="background:var(--amber)"></i>la de ahora</span><span><i style="background:var(--ink)"></i>las que siguen</span><span><b>Número = dedo de la mano izquierda:</b> 1 índice · 2 medio · 3 anular · 4 meñique · 0 = cuerda al aire</span><span><b style="color:#f0a83a">↓</b> púa abajo · <b style="color:#6cc4f0">↑</b> púa arriba${ex.hasLeg ? ' · h = martillo, p = tirón' : ''}${ex.marks.includes('sl') ? ' · → = slide' : ''}${ex.marks.includes('vib') ? ' · 〜 = vibrato' : ''}${ex.marks.includes('pm') ? ' · ✋ = palm mute' : ''}${ex.marks.includes('rh') && !ex.lane ? ' · T = tapping, m = dedo medio' : ''}</span><span class="sp-auto">Espacio: subiendo = bajar · bajando = acá me quedo</span></div>`}
   <div class="sp-low has-meter ${ex.hasBend ? 'bend' : ''}">
     <div class="sp-bpm"><div><div class="sp-adj"><button id="spDn" title="Más lento (↓)">−</button><b id="spBpm" role="button" tabindex="0" title="Tocá para escribir el tempo (o escribí el número con el teclado)">${bars[0].bpm}</b><button id="spUp" title="Más rápido (↑)">+</button></div><span id="spSub">${subTxt()}</span>
       ${ex.song || quick ? '' : `<div class="seg sp-fx" id="spFx"><button data-v="0" class="${fixed ? '' : 'on'}" title="${measuring ? 'Mide tu curva: sube hasta que no salga' : 'Tu curva: sube sola, roza tu techo y baja a tu tempo de trabajo'}">↗ ${measuring ? 'Medir curva' : 'Mi curva'}</button><button data-v="1" class="${fixed ? 'on' : ''}" title="Siempre al mismo tempo">═ Fijo</button></div>`}
@@ -3845,7 +3957,8 @@ VIEWS.spx = () => {
   function drawBoard(){
     if (ex.song) return;
     $$('#spMode button').forEach(b => b.classList.toggle('on', b.dataset.v === mode));
-    if (mode === 'board'){ board = spBoard($('#spB'), ex); board.update(st.curEv); }
+    if (mode === 'lane' && ex.lane){ board = spLane($('#spB'), ex); board.update(st.curEv); }
+    else if (mode === 'board'){ board = spBoard($('#spB'), ex); board.update(st.curEv); }
     else { board = null; spTab($('#spB'), ex, st.curEv); }
     pickSign();
   }
@@ -3853,8 +3966,9 @@ VIEWS.spx = () => {
   function pickSign(){
     const el = $('#spPk'); if (!el) return;
     const i = Math.max(0, st.curEv), E = ex.notes, n = E[i];
-    const one = (q, big) => !q ? '' : q.p ? `<b class="${q.p}${big ? ' big' : ''}">${q.p === 'd' ? '↓' : '↑'}</b>` : q.rh ? `<b class="rh${big ? ' big' : ''}">${q.rh}</b>` : `<b class="lg${big ? ' big' : ''}">${q.t === 'h' ? 'h' : q.t === 'p' ? 'p' : q.t === 's' ? '→' : '·'}</b>`;
-    const word = !n ? '' : n.p === 'd' ? 'púa abajo' : n.p === 'u' ? 'púa arriba' : n.rh === 'T' ? 'tapping' : n.rh ? 'dedo ' + n.rh : n.t === 'h' ? 'martillo, sin púa' : n.t === 'p' ? 'tirón, sin púa' : n.t === 's' ? 'deslizá' : '';
+    const one = (q, big) => !q ? '' : q.p ? `<b class="${q.p}${big ? ' big' : ''}">${q.p === 'd' ? '↓' : '↑'}</b>` : q.rh ? `<b class="rh${big ? ' big' : ''}" style="${FG_COL[q.rh[0]] && ex.lane ? 'color:' + FG_COL[q.rh[0]] : ''}">${q.rh}</b>` : `<b class="lg${big ? ' big' : ''}">${q.t === 'h' ? 'h' : q.t === 'p' ? 'p' : q.t === 's' ? '→' : '·'}</b>`;
+    const RH = { p:'pulgar', i:'índice', m:'medio', a:'anular' };
+    const word = !n ? '' : n.p === 'd' ? 'púa abajo' : n.p === 'u' ? 'púa arriba' : n.rh === 'T' ? 'tapping' : n.rh && ex.lane ? n.rh.split('+').map(x => RH[x] || x).join(' + ') : n.rh ? 'dedo ' + n.rh : n.t === 'h' ? 'martillo, sin púa' : n.t === 'p' ? 'tirón, sin púa' : n.t === 's' ? 'deslizá' : '';
     const DN = ['al aire', 'índice', 'medio', 'anular', 'meñique'], fing = q => !q ? '' : q.ch ? q.ch.map(c => c.d ? c.d : '0').join(' + ') : q.f === 0 || !q.d ? 'cuerda al aire' : `dedo ${q.d} (${DN[q.d]})`;
     el.innerHTML = `<div class="pk-now ${n && n.ac ? 'ac' : ''}">${one(n, true)}<span>${st.curEv < 0 ? 'arrancás con ' : ''}${word}${n && n.ac ? ' · <b class="acw">¡ACENTO!</b>' : ''}</span></div>
       ${n ? `<div class="pk-fing"><b>${n.ch ? '✋' : n.d || '0'}</b><span>${n.ch ? 'dedos ' + fing(n) : fing(n)}</span></div>` : ''}<div class="pk-next">${[1, 2, 3].map(k => one(E[(i + k) % E.length])).join('')}</div>`;
@@ -4325,11 +4439,12 @@ VIEWS.spx = () => {
   };
 
   // ---------- arranque ----------
-  if (ex.vari) bindChips($('.sp-str'), (k, v) => {
+  if (ex.vari) bindChips($('#spVari'), (k, v) => {
     if (st.running) return toast('Terminá primero para cambiar de cuerda');
     const S2 = store.get('spStr', {}); S2[ex.baseId || ex.id] = v; store.set('spStr', S2); go('spx');
   });
-  if ($('#spMode')) $('#spMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.v; store.set('spView', mode); drawBoard(); };
+  if ($('#spMode')) $('#spMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.v; store.set(ex.lane ? 'fgView' : 'spView', mode); drawBoard(); };
+  if ($('#fgPua')) bindChips($('#fgPua'), (k, v) => { if (st.running) return toast('Terminá primero para cambiar'); store.set('fgPua', v === '1'); go('spx'); });
   const toggleFocus = () => document.body.classList.toggle('sp-focus');
   $('#spFocus').onclick = toggleFocus;
   holdBtn($('#spDn'), -1); holdBtn($('#spUp'), 1);
@@ -4363,7 +4478,7 @@ VIEWS.spx = () => {
       if (canSet() && (c === 'ArrowUp' || c === 'ArrowDown')){ setAdj((c === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 5 : 1)); return true; }
       if (c === 'KeyP' && st.running){ st.paused ? resume() : pause(false); return true; }
       if (c === 'KeyF'){ toggleFocus(); return true; }
-      if (c === 'KeyT' && !ex.song){ mode = mode === 'board' ? 'tab' : 'board'; store.set('spView', mode); drawBoard(); return true; }
+      if (c === 'KeyT' && !ex.song){ const M = ex.lane ? ['lane', 'board', 'tab'] : ['board', 'tab']; mode = M[(M.indexOf(mode) + 1) % M.length]; store.set(ex.lane ? 'fgView' : 'spView', mode); drawBoard(); return true; }
       if (c === 'Escape'){ if (st.running) finish(); else if (document.body.classList.contains('sp-focus')) toggleFocus(); return true; }
       return false;
     }
