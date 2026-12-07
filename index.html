@@ -470,6 +470,7 @@ h2.sec{margin:12px 0 8px}
 .sp-pk .pk-next{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px;border-left:1px solid var(--line);padding-left:14px}
 .sp-pk .pk-next::before{content:'después';margin-right:2px}
 .sp-focus .sp-pk b.big{font-size:56px}
+.sp-remeas{display:block;margin:6px auto 0;background:none;border:1px dashed var(--line);border-radius:8px;color:var(--amber2);font-size:12px;padding:4px 10px;cursor:pointer}.sp-remeas:hover{border-color:var(--amber)}
 .sp-str{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 10px;font-size:13px;color:var(--mute)}
 .sp-focus .sp-tip2{display:none}
 .sp-desc{color:var(--mute);font-size:13.5px;margin:-6px 0 8px;line-height:1.4}
@@ -816,7 +817,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.42</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.43</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -873,7 +874,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.42';
+const APP_V = 'v0.43';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1593,7 +1594,7 @@ VIEWS.home = () => {
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.42 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.43 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
@@ -3218,6 +3219,32 @@ function spPlan(R, quick, demo, L, st0){
   }
   return bars;
 }
+// Práctica con tu curva (como el Guitar Speed Trainer, pero sin armarla a mano): calienta desde el 70% de tu tempo de
+// trabajo, sube hasta tu techo, lo roza unos segundos (sobrevelocidad: puede salir sucio), baja a tu tempo de trabajo
+// y ahí 45 segundos. Siempre igual, así cada día es comparable. Espacio baja el tempo solo por ese día.
+const spCurves = () => store.get('spCurve', {});
+function spCurveOf(ex){
+  const C = spCurves(); if (C[ex.id]) return Object.assign({ own:true }, C[ex.id]);
+  return null;
+}
+// Para un ejercicio sin curva: la de otro ejercicio de la misma familia sirve de punto de partida para medir
+function spFamCurve(ex){
+  const C = spCurves(), o = SPEX.filter(e => e.fam === ex.fam && e.id !== ex.id && C[e.id]).sort((a, b) => Math.abs(a.lvl - ex.lvl) - Math.abs(b.lvl - ex.lvl))[0];
+  return o ? C[o.id] : null;
+}
+function spPlanCurve(c, demo, L, quick){
+  L = L || 4;
+  const bars = [], add = (bpm, n, kind, beats) => { for (let i = 0; i < n; i++) bars.push({ bpm:Math.max(25, Math.min(300, Math.round(bpm))), kind, beats:beats || L }); };
+  const W = c.w, T = Math.max(c.t, W + 6), S = Math.round(W * 0.7);
+  const reps = L >= 12 ? 1 : Math.max(2, Math.round(16 / L)), per = quick ? Math.max(1, Math.ceil(reps / 2)) : reps;
+  if (demo){ add(S, 1, 'cue', 4); add(S, Math.max(1, Math.round(4 / L)), 'demo'); }
+  add(S, 1, 'count', 4);
+  const step = Math.max(3, Math.ceil((T - S) / 7));
+  for (let b = S; b < T; b += step) add(b, per, 'climb');
+  add(T, Math.max(1, Math.round(6 / L)), 'burst');   // rozar el techo: unos segundos
+  for (let b = T - Math.max(4, Math.round((T - W) / 3)); b > W; b -= Math.max(4, Math.round((T - W) / 3))) add(b, 1, 'down2');
+  return bars;
+}
 // Tempo fijo: ejemplo, cuenta y después siempre al mismo tempo hasta que termines (unos 20 minutos como máximo)
 function spPlanFixed(bpm, demo, L){
   const bars = [], add = (n, kind, beats) => { for (let i = 0; i < n; i++) bars.push({ bpm, kind, beats:beats || L }); };
@@ -3663,7 +3690,12 @@ VIEWS.spx = () => {
   // Arranque automático: un poco más abajo (85%) del tempo en que te quedaste la vez pasada, para calentar y llegar rápido
   // a la zona que cuesta. Si la vez pasada no llegaste a quedarte en un tempo, desde el techo; si es la primera vez, desde el récord.
   const ses = (store.get('spSess', {})[ex.id] || []), last = ses[ses.length - 1] || null;
-  const autoStart = last && last.w ? Math.round(last.w * 0.85) : last && last.t ? Math.round(last.t * 0.75) : Math.round(R0base * 0.7);
+  // Tu curva: si ya la mediste, la práctica corre sola. Si no (o si tocás "Rehacer mi curva"), se mide.
+  const curve = ex.song ? null : spCurveOf(ex), famC = curve ? null : spFamCurve(ex);
+  let measuring = !curve || SP.remeasure === ex.id;
+  SP.remeasure = null;
+  const base = curve || famC;
+  const autoStart = base ? Math.round(base.w * 0.7) : last && last.w ? Math.round(last.w * 0.85) : last && last.t ? Math.round(last.t * 0.75) : Math.round(R0base * 0.7);
   const startOf = () => Math.max(25, Math.min(300, autoStart + adj));
   const curveR = () => Math.max(rec || ex.r0, startOf() + 12);
   let R0 = curveR();
@@ -3677,7 +3709,9 @@ VIEWS.spx = () => {
   const micOk = () => MIC.on && !(guide === 'all' && !phones && !ex.song);
   const auto = false;   // todo se maneja con Espacio: la app no necesita escucharte (por si tocás la eléctrica sin enchufar)
   const U = ex.song ? 4 : ex.unit;   // una vuelta del ejercicio, en tiempos
-  const plan = () => fixed ? spPlanFixed(fixBpm, guide !== 'none', U) : spPlan(R0, !!quick, !ex.song && guide !== 'none', U, startOf());
+  const plan = () => fixed ? spPlanFixed(fixBpm, guide !== 'none', U)
+    : !measuring && curve ? spPlanCurve(curve, guide !== 'none', U, quick).concat(spFinal(curve.w))
+    : spPlan(R0, !!quick, !ex.song && guide !== 'none', U, startOf());
   let bars = plan();
   const st = { running:false, paused:false, autoP:false, done:false, curBar:0, curBeat:0, curEv:-1, curSlot:0,
                bi:0, beat:0, tNext:0, evI:0, slotIn:0, q:[], timer:0, raf:0, limp:0, suc:0, newRec:false,
@@ -3685,7 +3719,7 @@ VIEWS.spx = () => {
                segClean:true, segStart:0, bOk:0, bBad:0, techo:null, top:0, trabajo:null };
   let board = null, ramp = null;
   const famTxt = ex.song ? 'MIS TEMAS' : `${SPF[ex.fam].toUpperCase()} · NIVEL ${ex.lvl} DE ${ex.nLv}`;
-  const kindTxt = { fix:'tempo fijo', cue:'escuchá el pulso: ahora viene el ejemplo', demo:'🔊 escuchá: así se toca', count:'te toca a vos',  climb:'subiendo', down:'bajando: Espacio cuando salga limpio', burst:'⚡ ráfaga: soltate', rest:'respirá', work:'tu tempo: 45 segundos y termina solo' };
+  const kindTxt = { down2:'bajando a tu tempo de trabajo', fix:'tempo fijo', cue:'escuchá el pulso: ahora viene el ejemplo', demo:'🔊 escuchá: así se toca', count:'te toca a vos',  climb:'subiendo', down:'bajando: Espacio cuando salga limpio', burst:'⚡ tu techo: soltate, puede salir sucio', rest:'respirá', work:'tu tempo: 45 segundos y termina solo' };
 
   view.innerHTML = `<div class="ghead sp-head"><button class="back" data-go="speed">← Velocidad</button>
     <h2><small>${famTxt}</small>${esc(ex.name)}</h2>
@@ -3703,14 +3737,19 @@ VIEWS.spx = () => {
   <div class="sp-legend"><span><i style="background:var(--ok)"></i>ya tocadas</span><span><i style="background:var(--amber)"></i>la de ahora</span><span><i style="background:var(--ink)"></i>las que siguen</span><span>número = dedo · <b style="color:#f0a83a">↓</b> púa abajo · <b style="color:#6cc4f0">↑</b> púa arriba${ex.hasLeg ? ' · h = martillo, p = tirón' : ''}${ex.marks.includes('sl') ? ' · → = slide' : ''}${ex.marks.includes('vib') ? ' · 〜 = vibrato' : ''}${ex.marks.includes('pm') ? ' · ✋ = palm mute' : ''}${ex.marks.includes('rh') ? ' · T = tapping, m = dedo medio' : ''}</span><span class="sp-auto">Espacio: subiendo = bajar · bajando = acá me quedo</span></div>`}
   <div class="sp-low has-meter ${ex.hasBend ? 'bend' : ''}">
     <div class="sp-bpm"><div><div class="sp-adj"><button id="spDn" title="Más lento (↓)">−</button><b id="spBpm" role="button" tabindex="0" title="Tocá para escribir el tempo (o escribí el número con el teclado)">${bars[0].bpm}</b><button id="spUp" title="Más rápido (↑)">+</button></div><span id="spSub">${subTxt()}</span>
-      ${ex.song || quick ? '' : `<div class="seg sp-fx" id="spFx"><button data-v="0" class="${fixed ? '' : 'on'}" title="Arranca en este tempo y sube sola">↗ Sube sola</button><button data-v="1" class="${fixed ? 'on' : ''}" title="Siempre al mismo tempo">═ Fijo</button></div>`}</div><div><div class="sp-kind" id="spKind">${last && last.w ? `La vez pasada te quedaste en ${last.w}` : rec ? 'Tu récord: ' + rec : ex.song ? 'Primera vez' : 'Primero suena un ejemplo'}</div><div class="sp-beats" id="spBeats"></div></div></div>
+      ${ex.song || quick ? '' : `<div class="seg sp-fx" id="spFx"><button data-v="0" class="${fixed ? '' : 'on'}" title="${measuring ? 'Mide tu curva: sube hasta que no salga' : 'Tu curva: sube sola, roza tu techo y baja a tu tempo de trabajo'}">↗ ${measuring ? 'Medir curva' : 'Mi curva'}</button><button data-v="1" class="${fixed ? 'on' : ''}" title="Siempre al mismo tempo">═ Fijo</button></div>`}
+      ${curve && !quick ? `<button class="sp-remeas" id="spRemeas" title="Cuando sientas que tu tempo de trabajo ya te queda fácil">↻ ${measuring ? 'Usar mi curva' : 'Rehacer mi curva'}</button>` : ''}</div><div><div class="sp-kind" id="spKind">${ex.song ? (rec ? 'Tu récord: ' + rec : 'Primera vez') : !measuring && curve ? `Tu curva: techo ${curve.t} · trabajo ${curve.w}` : curve ? `Midiendo de nuevo (antes: techo ${curve.t})` : famC ? 'Primera vez: medimos tu curva' : 'Primera vez: medimos tu curva'}</div><div class="sp-beats" id="spBeats"></div></div></div>
     <div class="sp-ramp" id="spRamp"></div>
     ${ex.hasBend ? `<div class="sp-meter" id="spMeter"></div>` : ''}
     <div class="sp-meter sp-help" id="spHelp" ${ex.hasBend ? 'hidden' : ''}>
-      <div class="t">CÓMO FUNCIONA LA CURVA</div>
+      ${measuring ? `<div class="t">MIDIENDO TU CURVA</div>
       <p><i class="g">1</i>Sube sola de a poco: vos solo tocá.</p>
-      <p><i class="r">2</i>Cuando ya suena sucio, apretá <b>Espacio</b>.</p>
-      <p><i class="g">3</i>Baja de a poco y se queda sola un poco más abajo (85%). <span>Tocás ahí 45 segundos y termina sola.</span> Si te sentís cómodo antes, <b class="g">Espacio</b> y se queda en ese.</p>
+      <p><i class="r">2</i>Cuando ya no sale casi nada (tu <b>techo</b>), apretá <b>Espacio</b>.</p>
+      <p><i class="g">3</i>Baja de a poco. Cuando cueste pero salga bien, <b class="g">Espacio</b> (si no, se queda sola en el 85%). <span>45 segundos ahí y se guarda tu curva.</span></p>`
+      : `<div class="t">PRACTICANDO CON TU CURVA</div>
+      <p><i class="g">1</i>Calienta y sube sola. No tenés que apretar nada.</p>
+      <p><i class="r">2</i>Roza tu techo (${curve.t}) unos segundos: <span>puede salir sucio, es para empujar el límite.</span></p>
+      <p><i class="g">3</i>Baja a tu tempo de trabajo (${curve.w}): 45 segundos y termina. Cuando te quede fácil: <b class="g">↻ Rehacer mi curva</b>.</p>`}
     </div>
   </div>
   <div class="sp-ctl" id="spCtl"></div>
@@ -3788,7 +3827,7 @@ VIEWS.spx = () => {
     const k = st.running && bars[st.curBar] ? bars[st.curBar].kind : '';
     const main = {
       climb:['bad', '✗ Ya se ensucia: bajar'], down:st.locked ? ['idle', `Te quedás en ${st.locked}`] : ['ok', '✓ Acá me quedo'],
-      work:['idle', 'Tu tempo: 45 segundos y listo'], fix:['idle', 'Tempo fijo: − / + lo cambia'], burst:['idle', '⚡ Ráfaga: soltate'], rest:['idle', 'Respirá'],
+      work:['idle', 'Tu tempo: 45 segundos y listo'], down2:['idle', 'Bajando a tu tempo de trabajo'], fix:['idle', 'Tempo fijo: − / + lo cambia'], burst:['idle', '⚡ Tu techo: soltate'], rest:['idle', 'Respirá'],
       cue:['idle', 'Ahora viene el ejemplo…'], demo:['idle', '🔊 Escuchá el ejemplo'], count:['idle', 'Te toca: preparate…']
     }[k] || ['idle', '…'];
     $('#spMarks').className = 'sp-marks' + (st.running && !st.paused ? ' three' : '');
@@ -3850,7 +3889,7 @@ VIEWS.spx = () => {
     else return;   // el tramo final (45 s) termina solo
     drawRamp();
   }
-  const playing = k => k === 'climb' || k === 'burst' || k === 'work' || k === 'down' || k === 'fix';
+  const playing = k => k === 'climb' || k === 'burst' || k === 'work' || k === 'down' || k === 'down2' || k === 'fix';
   function sched(){
     const c = ac();
     while (st.tNext < c.currentTime + 0.12){
@@ -3955,7 +3994,7 @@ VIEWS.spx = () => {
     if (bar.kind === 'climb'){
       // baja −4 por compás; cuando cuesta pero sale limpio apretás Espacio y se queda ahí.
       // Si no apretás nada, para en el tempo de trabajo.
-      const F = Math.min(bar.bpm - 4, Math.round(bar.bpm * 0.85)), t = [];
+      const F = !measuring && curve ? Math.min(bar.bpm - 4, curve.w) : Math.min(bar.bpm - 4, Math.round(bar.bpm * 0.85)), t = [];
       const du = Math.max(1, Math.round(4 / U));   // cada escalón de bajada: ~1 compás, en vueltas enteras
       for (let b = bar.bpm - 4; b > F; b -= 4) for (let i = 0; i < du; i++) t.push({ bpm:b, kind:'down', beats:U });
       t.push(...spFinal(F));
@@ -3965,9 +4004,9 @@ VIEWS.spx = () => {
     return bars.slice(from);
   }
   // El tramo final: 45 segundos en tu tempo (en vueltas enteras del ejercicio) y termina solo
-  const FINAL_SEC = 45;
+
   function spFinal(bpm){
-    const n = quick ? spWorkUnits(U, quick) : Math.max(2, Math.round(FINAL_SEC * bpm / 60 / U));   // al menos 2 vueltas enteras
+    const n = quick ? spWorkUnits(U, quick) : Math.max(2, Math.round(45 * bpm / 60 / U));   // al menos 2 vueltas enteras
     return Array.from({ length:n }, () => ({ bpm, kind:'work', beats:U }));
   }
   function subTxt(){ return fixed ? 'BPM · tempo fijo' : 'BPM' + (adj ? ' · arranque elegido' : last && (last.w || last.t) ? ' · arranque automático' : ' · arranque'); }
@@ -4083,7 +4122,7 @@ VIEWS.spx = () => {
       st.locked = bar.bpm; marks(); $('#spKind').textContent = `te quedás en ${bar.bpm}`;
       return;
     }
-    toast(bar.kind === 'work' ? 'Ya estás en tu tempo de trabajo' : 'Es la ráfaga: soltate');
+    toast(bar.kind === 'work' ? 'Ya estás en tu tempo de trabajo' : bar.kind === 'down2' ? 'Ya baja solo a tu tempo de trabajo' : 'Es tu techo: soltate, ya baja solo');
   }
   // Se ensució (Espacio subiendo, X, o porque dejaste de tocar)
   function dirty(){
@@ -4091,7 +4130,7 @@ VIEWS.spx = () => {
     const bar = bars[st.curBar]; if (!bar || spSilent(bar.kind)) return;
     if (bar.kind === 'climb' && st.techo == null) st.techo = bar.bpm;
     st.suc++; st.segClean = false;
-    if (bar.kind === 'burst' || bar.kind === 'rest'){ toast('Normal: la ráfaga es para estirarte'); return; }
+    if (bar.kind === 'burst' || bar.kind === 'rest' || bar.kind === 'down2'){ toast('Normal: el techo es para estirarte, ya baja solo'); return; }
     if (bar.kind === 'fix'){ toast('Bajá el tempo con −'); return; }
     if (bar.kind === 'down') return;   // ya está bajando
     const from = Math.max(st.curBar + 1, st.beat > 0 ? st.bi + 1 : st.bi);   // lo que todavía no sonó
@@ -4113,6 +4152,19 @@ VIEWS.spx = () => {
     if (rec) e.rec = rec; R[ex.id] = e; store.set('spRec', R);
   }
   // Guarda el techo (dónde se ensució) y el tempo de trabajo de cada sesión
+  // Al medir: techo = donde apretaste Espacio; trabajo = donde te quedaste. Se guarda como tu curva (y su historial).
+  function saveCurve(){
+    if (fixed || ex.song || !measuring || !st.techo || !st.trabajo) return null;
+    const C = store.get('spCurve', {}), prev = C[ex.id] || null;
+    C[ex.id] = { t:st.techo, w:st.trabajo, d:dkey(new Date()), n:0 }; store.set('spCurve', C);
+    const H = store.get('spCurveH', {}); (H[ex.id] = H[ex.id] || []).push({ d:dkey(new Date()), t:st.techo, w:st.trabajo }); H[ex.id] = H[ex.id].slice(-30); store.set('spCurveH', H);
+    return { prev, now:C[ex.id] };
+  }
+  function countPractice(){
+    if (fixed || measuring || !curve || st.playSec < 60) return 0;
+    const C = store.get('spCurve', {}); if (!C[ex.id]) return 0;
+    C[ex.id].n = (C[ex.id].n || 0) + 1; store.set('spCurve', C); return C[ex.id].n;
+  }
   function saveSess(){
     if (st.playSec <= 20 || (!st.techo && !st.top)) return null;
     const A = store.get('spSess', {}), h = A[ex.id] || [];
@@ -4141,7 +4193,12 @@ VIEWS.spx = () => {
     const last = quick && quick.i >= quick.list.length - 1;
     const tips = [];
     if (st.unlocked) tips.push(`🔓 <b>Se abrió el nivel ${st.unlocked.lvl} de ${SPF[ex.fam]}:</b> ${esc(st.unlocked.name)}`);
-    if (!fixed && st.trabajo && sess) tips.push(`➡️ La próxima vez arrancás solo en <b>${Math.round(st.trabajo * 0.85)}</b>, un poco más abajo de donde te quedaste hoy (${st.trabajo}): no tenés que acomodar nada a mano.`);
+    const cv = saveCurve(), np = countPractice();
+    if (cv) tips.push(cv.prev ? `📐 <b>Curva nueva:</b> techo ${cv.prev.t} → <b>${cv.now.t}</b> · trabajo ${cv.prev.w} → <b>${cv.now.w}</b>. Desde ahora la práctica corre sola con esta curva.`
+      : `📐 <b>Tu curva quedó guardada:</b> techo <b>${cv.now.t}</b> · trabajo <b>${cv.now.w}</b>. Desde la próxima, la práctica de este ejercicio corre sola: calienta, roza tu techo y baja a tu tempo de trabajo.`);
+    else if (measuring && !fixed && !ex.song && st.playSec > 20) tips.push('📐 Para guardar tu curva, dejá que suba hasta que no salga casi nada y apretá <b>Espacio</b>.');
+    if (np >= 7 && np % 7 === 0) tips.push(`💪 Ya practicaste ${np} veces con esta curva. Si tu tempo de trabajo (${curve.w}) ya te queda fácil, tocá <b>↻ Rehacer mi curva</b>.`);
+    if (false) tips.push('');
     else if (!rec) tips.push('💡 El tramo más rápido que tocás entero, antes de apretar Espacio, queda como tu récord, y la próxima curva arranca desde ahí.');
     if (last) tips.push('🎉 <b>Terminaste la sesión rápida.</b> Mezclar ejercicios rinde más a largo plazo, aunque se sienta más difícil.');
     view.innerHTML = `<div class="ghead"><button class="back" data-go="speed">← Velocidad</button><h2><small>${famTxt}</small>${esc(ex.name)}</h2></div>` + resultHTML({
@@ -4187,6 +4244,7 @@ VIEWS.spx = () => {
   const toggleFocus = () => document.body.classList.toggle('sp-focus');
   $('#spFocus').onclick = toggleFocus;
   holdBtn($('#spDn'), -1); holdBtn($('#spUp'), 1);
+  if ($('#spRemeas')) $('#spRemeas').onclick = () => { if (st.running) return; if (!measuring) SP.remeasure = ex.id; go('spx'); };
   $('#spBpm').onclick = askBpm;
   if ($('#spFx')) $('#spFx').onclick = e => {
     const b = e.target.closest('button'); if (!b || st.running) return;
