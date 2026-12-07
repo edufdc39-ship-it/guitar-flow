@@ -817,7 +817,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.44</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.45</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -874,7 +874,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.44';
+const APP_V = 'v0.45';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1594,7 +1594,7 @@ VIEWS.home = () => {
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.44 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.45 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
@@ -2840,8 +2840,8 @@ const arpS = (shape, strs) => { const g = ++ARP_G; return strs.map(str => nt(str
 // Bends en la caja 1 de La menor: 3ª cuerda traste 7 (Re), 2ª y 1ª traste 8 (Sol y Do)
 const BEND_F = { 3:7, 2:8, 1:8 };
 function bendVar(def, fret, desc, notes){
-  return { strs:[3, 2, 1], def, mk:str => {
-    const f = fret(str), ns = notes(str, f), lo = Math.min(...ns.map(n => n.f)) - 1, hi = Math.max(...ns.map(n => n.f + (n.b || 0))) + 1;
+  return { label:'En qué cuerda', hint:'Probalo en las tres: cada cuerda se siente distinta.', opts:[3, 2, 1].map(n => [String(n), n + 'ª']), def:String(def), mk:k => {
+    const str = +k, f = fret(str), ns = notes(str, f), lo = Math.min(...ns.map(n => n.f)) - 1, hi = Math.max(...ns.map(n => n.f + (n.b || 0))) + 1;
     return { desc:desc(str, f), notes:ns, win:[Math.max(0, lo), Math.max(hi, lo + 5)] };
   } };
 }
@@ -2863,11 +2863,29 @@ function spPrep(ex){
   return ex;
 }
 // El ejercicio en la cuerda elegida (los que se pueden hacer en varias)
-const spStr = ex => ex.vari ? (store.get('spStr', {})[ex.id] || ex.vari.def) : null;
+// Variaciones de un ejercicio (cuerda, dedos, posición o tonalidad). Cada una tiene su propio récord y su propia curva.
+const spStr = ex => { if (!ex.vari) return null; const k = String(store.get('spStr', {})[ex.id] ?? ex.vari.def); return ex.vari.opts.some(o => o[0] === k) ? k : ex.vari.def; };
 function spVariant(ex){
   if (!ex || !ex.vari) return ex;
-  return spPrep(Object.assign({}, ex, ex.vari.mk(spStr(ex)), { str:spStr(ex) }));
+  const k = spStr(ex), v = ex.vari.mk(k);
+  return spPrep(Object.assign({}, ex, v, { str:k, baseId:ex.id, id:k === ex.vari.def ? ex.id : ex.id + ':' + k }));
 }
+// Correr todo el ejercicio N trastes (otra posición u otra tonalidad): mismos dedos y misma púa
+const cpN = a => a.map(n => Object.assign({}, n, n.ch ? { ch:n.ch.map(q => Object.assign({}, q)) } : {}));
+function shiftVar(ex, label, hint, opts){
+  const base = cpN(ex.notes), bw = ex.win, fr = ns => ns.flatMap(n => (n.ch || [n]).map(q => q.f));
+  if (fr(base).some(f => f === 0)) return null;   // con cuerdas al aire no se puede correr
+  const ok = opts.filter(([, , d]) => fr(base).every(f => f + d >= 1 && f + d <= 20));
+  if (ok.length < 2) return null;
+  const baseDesc = ex.desc;
+  return { label, hint, opts:ok.map(([k, l]) => [k, l]), def:ok.find(o => o[2] === 0)[0], mk:k => {
+    const [, l, d] = ok.find(o => o[0] === k);
+    const notes = cpN(base).map(n => { n.f += d; if (n.ch) n.ch.forEach(q => q.f += d); return n; });
+    return { notes, win:[Math.max(0, bw[0] + d), bw[1] + d], desc:d ? `${baseDesc} — Versión ${l}: los trastes se corren ${Math.abs(d)} ${d > 0 ? 'hacia el cuerpo' : 'hacia la cejuela'}, guiate por el mástil.` : baseDesc };
+  } };
+}
+const SP_POS = [['5', 'traste 5', 0], ['1', 'traste 1', -4], ['9', 'traste 9', 4], ['12', 'traste 12', 7]];
+const SP_KEY = [['A', 'La menor', 0], ['G', 'Sol menor', -2], ['B', 'Si menor', 2], ['D', 'Re menor', 5], ['E', 'Mi menor', 7], ['D-', 'Re menor (abajo)', -7]];
 const SPEX = (() => {
   const diag = [];
   [6,5,4,3,2,1].forEach((s, i) => [0,1,2,3].forEach(k => diag.push(nt(s, 5 + i + k, k + 1))));
@@ -3111,6 +3129,19 @@ const SPEX = (() => {
       tip:'Que el bend llegue justo: es lo que más se nota.',
       notes: [nt(2,8,3,{ b:2, len:2, hold:1 }), nt(2,5,1), nt(3,7,3), nt(3,5,1), nt(4,7,3), nt(3,5,1), nt(4,5,1)] }
   ];
+  // Variaciones de cada ejercicio
+  const byId = id => L.find(e => e.id === id);
+  const strVar = (id, strs, def, mk, hint) => { byId(id).vari = { label:'En qué cuerda', hint, opts:strs.map(n => [String(n), n + 'ª']), def:String(def), mk:k => mk(+k) }; };
+  strVar('c0', [6,5,4,3,2,1], 3, str => ({ notes:[...pos5(str, [5,6,7,8]), ...pos5(str, [8,7,6,5])], desc:`Trastes 5, 6, 7 y 8 de la ${str}ª cuerda, un dedo por traste, y volvés 8, 7, 6, 5. Antes de recorrer todo el mástil, que salga perfecto en una cuerda.` }), 'En las graves cuesta más apretar; en las agudas, que no se apaguen.');
+  strVar('l0', [6,5,4,3,2,1], 3, str => ({ notes:[[5,6,1,2],[5,7,1,3],[5,8,1,4],[6,7,2,3],[6,8,2,4],[7,8,3,4]].flatMap(([a, b, da, db]) => [nt(str, a, da), nt(str, b, db, { t:'h' }), nt(str, a, da, { t:'p' })]),
+    desc:`En la ${str}ª cuerda: púa, martillo y tirón con cada par de dedos (1-2, 1-3, 1-4, 2-3, 2-4, 3-4). Es el calentamiento de legato de John Petrucci.` }), 'En las cuerdas graves el martillo tiene que ser más fuerte.');
+  const P2 = { '134':[1,3,4], '124':[1,2,4], '123':[1,2,3], '234':[2,3,4], '1234':[1,2,3,4] };
+  byId('p2').vari = { label:'Dedos', hint:'Cada combinación entrena otros dedos: el 2 y el 3 suelen ser los más vagos.', opts:Object.keys(P2).map(k => [k, P2[k].join('-')]), def:'134', mk:k => {
+    const d = P2[k], seq = d.length === 4 ? [0, 1, 2, 3, 2, 1] : [0, 1, 2, 1], fr = d.map(x => 4 + x);
+    return { notes:seq.map(i => nt(2, fr[i], d[i])), desc:`Trastes ${seq.map(i => fr[i]).join(', ')} en la 2ª cuerda, con los dedos ${d.join('-')}. Las dos manos tienen que caer juntas.` };
+  } };
+  ['c1','c2','c3','c4','p1','p3','p4','p5','l1','l2','l3','v1','t2','t3'].forEach(id => { const v = shiftVar(byId(id), 'Posición', 'Abajo (traste 1) los trastes son anchos y cuesta estirar; arriba son angostos y hay que ser preciso.', SP_POS); if (v) byId(id).vari = v; });
+  ['e1','e2','e3','e4','e5','l4','b6','b7','w1','w2','w3','w4','v2','t1','t4','s1','s3','s4'].forEach(id => { const v = shiftVar(byId(id), 'Tonalidad', 'La misma forma en otra parte del mástil: así la aprendés en cualquier tono.', SP_KEY); if (v) byId(id).vari = v; });
   const lv = {};
   L.forEach(ex => {
     ex.lvl = lv[ex.fam] = (lv[ex.fam] || 0) + 1;
@@ -3728,7 +3759,7 @@ VIEWS.spx = () => {
     <button class="back" id="spFocus" title="Modo foco">⛶<span class="sp-ft"> Foco</span> <span class="kh">F</span></button>
     <span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>
   <p class="sp-desc">${esc(ex.desc)}${ex.song ? '' : ` <span class="sp-tip2">💡 ${esc(ex.tip)}</span>`}${spChLinks(ex)}</p>
-  ${ex.vari ? `<div class="sp-str">En qué cuerda: ${chips('str', ex.vari.strs.map(n => [String(n), n + 'ª']), String(ex.str))}<small>Probalo en las tres: cada cuerda se siente distinta.</small></div>` : ''}
+  ${ex.vari ? `<div class="sp-str">${ex.vari.label}: ${chips('str', ex.vari.opts, ex.str)}<small>${ex.vari.hint || ''}</small></div>` : ''}
   ${ex.song || spShapesOk() ? '' : `<div class="tnote">Ojo: los ejercicios están escritos para afinación estándar (también sirven Drop D y las afinaciones bajadas). Con ${TUNINGS[S.tuning].label} las formas no coinciden.</div>`}
   <div class="sp-health" id="spHealth" hidden>🤲 Aflojá la mano: soltá los hombros y sacudí los dedos unos segundos.</div>
   ${ex.song ? `<div class="panel sp-song"><div class="n">${esc(ex.name)}</div><div class="p">${esc(ex.part || 'Tema')} · original ≈ ${ex.orig} BPM</div>
@@ -4239,7 +4270,7 @@ VIEWS.spx = () => {
   // ---------- arranque ----------
   if (ex.vari) bindChips($('.sp-str'), (k, v) => {
     if (st.running) return toast('Terminá primero para cambiar de cuerda');
-    const S2 = store.get('spStr', {}); S2[ex.id] = +v; store.set('spStr', S2); go('spx');
+    const S2 = store.get('spStr', {}); S2[ex.baseId || ex.id] = v; store.set('spStr', S2); go('spx');
   });
   if ($('#spMode')) $('#spMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.v; store.set('spView', mode); drawBoard(); };
   const toggleFocus = () => document.body.classList.toggle('sp-focus');
