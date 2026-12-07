@@ -180,6 +180,21 @@ svg.board{display:block;width:100%;height:auto;user-select:none}
 .r-rows span{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 .r-rows b{font-size:17px}
 .r-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+/* franja de resultado: sale arriba del juego, sin sacarte de la pantalla */
+.rbar{background:linear-gradient(90deg,rgba(121,201,123,.17),rgba(121,201,123,.04));border:1px solid rgba(121,201,123,.5);border-radius:14px;padding:10px 10px 10px 16px;margin:0 0 12px;animation:rbIn .35s ease;text-align:left}
+.rbar.meh{background:linear-gradient(90deg,rgba(240,168,58,.15),rgba(240,168,58,.03));border-color:rgba(240,168,58,.5)}
+.rb-main{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.rb-t{font-family:var(--head);font-size:18px;font-weight:700;color:var(--ok);white-space:nowrap}
+.rbar.meh .rb-t{color:var(--amber2)}
+.rb-t .stars{display:inline-block;font-size:15px;letter-spacing:2px;margin-left:8px;vertical-align:1px}
+.rb-s{flex:1;min-width:180px;font-size:14px;color:var(--mute)}.rb-s b{color:var(--ink)}
+.rb-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.rb-btns .btn,.rb-btns .btn.big{padding:8px 14px;font-size:14px}
+.rb-x{background:none;border:0;color:var(--mute);font-size:17px;line-height:1;padding:6px 8px;border-radius:8px}.rb-x:hover{color:var(--ink);background:var(--panel2)}
+.rb-notes{margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.07);font-size:13px;color:var(--mute);display:grid;gap:4px}.rb-notes b{color:var(--ink)}
+.rb-notes .chip{font-size:12px;padding:1px 8px}
+@keyframes rbIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (max-width:640px){.rb-t{font-size:16px}.rb-s{min-width:0;flex-basis:100%;order:3}.rb-btns{margin-left:auto}}
 .sub{color:var(--mute);font-size:14px}
 .stars{font-size:38px;letter-spacing:6px;color:var(--line)}
 .stars .on{color:var(--amber);text-shadow:0 0 14px rgba(240,168,58,.6)}
@@ -832,7 +847,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.48</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.49</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -889,7 +904,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.48';
+const APP_V = 'v0.49';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1428,16 +1443,23 @@ function todayGoStep(i){
   if (x.lec) CAM.cur = x.lec;
   TODAY_RUN.on = true; go(x.go);
 }
-function resultHTML(o){
-  return `<div class="panel result">
-    <div class="r-title">${o.title}</div>
-    ${o.stars != null ? starsHTML(o.stars) : ''}
-    <div class="r-big">${o.big}${o.bigSub ? `<small>${o.bigSub}</small>` : ''}</div>
-    <div class="r-rows">${o.rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
-    ${o.extra || ''}
-    <div class="r-btns">${todayNextBtn()}<button class="btn ${TODAY_RUN.on && TODAY_GROUP[CUR] ? 'ghost' : 'big'}" id="again">Otra vez</button>
-    ${o.next ? `<button class="btn ghost" id="nextb">${o.next}</button>` : ''}
-    <button class="btn ghost" data-go="home">Volver al inicio</button></div></div>`;
+// Franja de resultado: aparece arriba del juego y te deja en la misma pantalla, lista para "otra vez".
+// o = { tone:'good'|'meh', title, stars, line, notes:[html], btns:html, x:true }
+function rbarHTML(o){
+  const notes = (o.notes || []).filter(Boolean);
+  return `<div class="rbar${o.tone === 'meh' ? ' meh' : ''}" role="status">
+    <div class="rb-main"><span class="rb-t">${o.tone === 'meh' ? '' : '✓ '}${o.title}${o.stars != null ? starsHTML(o.stars) : ''}</span>
+      <span class="rb-s">${o.line || ''}</span>
+      <span class="rb-btns">${todayNextBtn()}${o.btns || ''}${o.x === false ? '' : '<button class="rb-x" title="Cerrar" aria-label="Cerrar">✕</button>'}</span></div>
+    ${notes.length ? `<div class="rb-notes">${notes.map(n => `<div>${n}</div>`).join('')}</div>` : ''}</div>`;
+}
+function resultBar(o, host){
+  view.querySelectorAll('.rbar').forEach(x => x.remove());
+  if (host) host.insertAdjacentHTML('afterbegin', rbarHTML(o));
+  else { const h = view.querySelector('.ghead'); if (h) h.insertAdjacentHTML('afterend', rbarHTML(o)); else view.insertAdjacentHTML('afterbegin', rbarHTML(o)); }
+  const b = view.querySelector('.rbar');
+  if (b){ const x = b.querySelector('.rb-x'); if (x) x.onclick = () => b.remove(); }
+  return b;
 }
 function toast(text){
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = text;
@@ -1609,7 +1631,7 @@ VIEWS.home = () => {
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.48 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.49 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
@@ -1796,6 +1818,7 @@ VIEWS.g1 = () => {
   }
 
   function finish(){
+    if (!st || st.done) return;
     clearInterval(timer); timer = 0; st.done = true; MIC.onNote = null;
     const best = store.get('best1', 0), rec = st.score > best;
     if (rec) store.set('best1', st.score);
@@ -1807,17 +1830,16 @@ VIEWS.g1 = () => {
     const L = lvlNow();
     if (acc >= 90 && st.total >= 15 && L < LV.length - 1){
       [zone, set] = LV[L + 1]; store.set('g1zone', zone); store.set('g1set', set);
-      up = `<p class="sub lvl-up">🎉 <b>¡Subiste al nivel ${L + 2}!</b> Ahora: ${LV[L + 1][2]}.</p>`;
+      up = `🎉 <b>¡Subiste al nivel ${L + 2}!</b> Ahora: ${LV[L + 1][2]}.`;
       setTimeout(() => toast('¡Nivel ' + (L + 2) + '!'), 500);
     }
-    view.innerHTML = gameHead(1, '¿Qué nota es?') + resultHTML({
-      title: rec ? '¡NUEVO RÉCORD!' : 'TIEMPO',
-      big: st.score, bigSub: 'puntos',
-      rows: [['Aciertos', `${st.ok}/${st.total} · ${acc}%`], ['Récord', Math.max(best, st.score)], ['XP', '+' + xp]],
-      extra: up + (miss.length ? `<p class="sub">Para repasar: ${miss.map(([pc, n]) => `<span class="chip bad">${NAMES[S.names][pc]} ×${n}</span>`).join(' ')}</p>`
-                         : (st.total ? '<p class="sub">Cero errores. 👌</p>' : ''))
+    const r = st; setup();
+    resultBar({
+      tone: acc >= 70 || rec ? 'good' : 'meh',
+      title: rec && r.score > 0 ? '¡Nuevo récord!' : acc >= 70 ? '¡Bien ahí!' : 'Terminó el tiempo',
+      line: `<b>${r.score}</b> puntos · ${r.ok} de ${r.total} bien (${acc}%) · récord <b>${Math.max(best, r.score)}</b> · +${xp} XP`,
+      notes: [up, miss.length ? `Para repasar: ${miss.map(([pc, n]) => `<span class="chip bad">${NAMES[S.names][pc]} ×${n}</span>`).join(' ')}` : '']
     });
-    $('#again').onclick = start;
   }
 
   setup();
@@ -1954,6 +1976,7 @@ VIEWS.g2 = () => {
     setTimeout(nextRound, 1800);
   }
   function finish(){
+    if (!st || st.done) return;
     clearInterval(timer); st.done = true; MIC.onNote = null;
     const secs = Math.round((performance.now() - st.t0) / 1000);
     const best = store.get('best2', 0), rec = st.score > best;
@@ -1963,16 +1986,16 @@ VIEWS.g2 = () => {
     let up = '';
     if (set === 'nat' && st.wrong <= 2){
       set = 'all'; store.set('g2set', 'all');
-      up = '<p class="sub lvl-up">🎉 <b>¡Subiste al nivel 2!</b> Ahora también aparecen sostenidos y bemoles.</p>';
+      up = '🎉 <b>¡Subiste al nivel 2!</b> Ahora también aparecen sostenidos y bemoles.';
       setTimeout(() => toast('¡Nivel 2!'), 500);
     }
-    view.innerHTML = gameHead(2, 'Cazá las notas') + resultHTML({
-      title: rec ? '¡NUEVO RÉCORD!' : 'TERMINASTE',
-      big: st.score, bigSub: 'puntos',
-      rows: [['Tiempo', secs + ' s'], ['Errores', st.wrong], ['XP', '+' + xp]],
-      extra: up + `<p class="sub">Notas de esta partida: ${st.targets.map(pc => `<span class="chip">${NAMES[S.names][pc]}</span>`).join(' ')}</p>`
+    const r = st; setup();
+    resultBar({
+      tone: r.wrong <= 3 || rec ? 'good' : 'meh',
+      title: rec && r.score > 0 ? '¡Nuevo récord!' : r.wrong <= 3 ? '¡Bien ahí!' : 'Terminaste',
+      line: `<b>${r.score}</b> puntos en ${secs} s · ${r.wrong} ${r.wrong === 1 ? 'error' : 'errores'} · récord <b>${Math.max(best, r.score)}</b> · +${xp} XP`,
+      notes: [up]
     });
-    $('#again').onclick = start;
   }
 
   setup();
@@ -2345,17 +2368,19 @@ VIEWS.ear1 = () => {
   }
 
   function finish(){
+    if (!st || st.done) return;
     st.done = true; MIC.onNote = null;
     const xp = st.ok + 5; addXP(xp); markPracticed(); sfx('win');
     if (st.ok === ROUNDS) confetti();
-    const nn = st.newNote != null ? `<p class="sub">🎉 <b>Nueva nota desbloqueada: ${N(st.newNote)}</b>. Repasala antes de la próxima.</p>` : '';
-    view.innerHTML = earHead(1, 'Nota absoluta') + resultHTML({
-      title: st.ok >= ROUNDS * 0.9 ? '¡MUY BIEN!' : 'TERMINASTE',
-      big: `${st.ok}/${ROUNDS}`, bigSub: 'aciertos',
-      rows: [['Notas en juego', `${lvl} de 12`], ['Para la próxima nota', '9 de cada 10'], ['XP', '+' + xp]],
-      extra: nn + `<div class="ap-bars">${pool().map(pc => { const a = acc(pc) || 0; return `<div><span>${N(pc)}</span><i style="width:${a}%" class="${a >= 90 ? 'hi' : a < 60 ? 'lo' : ''}"></i><b>${acc(pc) == null ? '—' : a + '%'}</b></div>`; }).join('')}</div>`
+    const nn = st.newNote != null ? `🎉 <b>Nueva nota: ${N(st.newNote)}</b>. Repasala con "🔊 Repasar las notas en juego" antes de la próxima.` : '';
+    const good = st.ok >= ROUNDS * 0.7, ok = st.ok;
+    const r = st; setup();   // la pantalla de inicio ya muestra el % de cada nota
+    resultBar({
+      tone: good ? 'good' : 'meh',
+      title: ok >= ROUNDS * 0.9 ? '¡Muy bien!' : good ? '¡Bien ahí!' : 'Terminaste',
+      line: `<b>${ok} de ${ROUNDS}</b> bien · ${lvl} de 12 notas en juego (se suma otra con 9 de cada 10) · +${xp} XP`,
+      notes: [nn]
     });
-    $('#again').onclick = start;
   }
 
   setup();
@@ -2561,12 +2586,14 @@ VIEWS.ear2 = () => {
     const up = st.good >= 4 && mlen < 6;
     if (up){ mlen++; store.set('melLen', mlen); }
     const xp = st.good * 4 + 5; addXP(xp); markPracticed(); if (st.good === st.R) confetti();
-    $('#pane').innerHTML = resultHTML({
-      title: st.good >= 4 ? '¡MUY BIEN!' : 'TERMINASTE', big:`${st.good}/${st.R}`, bigSub:'melodías sacadas (con 1 error o menos)',
-      rows:[['Errores', st.err], ['Notas por melodía', mlen], ['XP', '+' + xp]],
-      extra: up ? `<p class="sub">🎉 Subiste: ahora las melodías tienen <b>${mlen} notas</b>.</p>` : ''
-    });
-    $('#again').onclick = melStart; st = null;
+    const r = st; st = null;
+    melSetup();
+    resultBar({
+      tone: r.good >= 3 ? 'good' : 'meh',
+      title: r.good >= 4 ? '¡Muy bien!' : r.good >= 3 ? '¡Bien ahí!' : 'Terminaste',
+      line: `Sacaste <b>${r.good} de ${r.R}</b> melodías (con 1 error o menos) · ${r.err} ${r.err === 1 ? 'error' : 'errores'} en total · +${xp} XP`,
+      notes: [up ? `🎉 Subiste: ahora las melodías tienen <b>${mlen} notas</b>.` : '']
+    }, $('#pane'));
   }
 
   /* --- piezas comunes de Intervalos y Mayor/menor --- */
@@ -2586,10 +2613,14 @@ VIEWS.ear2 = () => {
   function stageFinish(){
     const xp = st.ok + 5; addXP(xp); markPracticed(); sfx('win'); if (st.ok === st.R) confetti();
     const un = st.unlocked;
-    $('#pane').innerHTML = resultHTML({ title: st.ok >= st.R * 0.9 ? '¡MUY BIEN!' : 'TERMINASTE', big:`${st.ok}/${st.R}`, bigSub:'aciertos',
-      rows:[['Precisión', Math.round(100 * st.ok / st.R) + '%'], [st.kind === 'int' ? 'Intervalos en juego' : 'Acordes en juego', st.kind === 'int' ? `${ilvl} de 12` : `${clvl} de ${CH.length}`], ['XP', '+' + xp]],
-      extra: un ? `<p class="sub">🎉 ${st.kind === 'int' ? 'Nuevo intervalo' : 'Nuevo acorde'}: <b>${un}</b>.</p>` : '' });
-    const k = st.kind; $('#again').onclick = () => (k === 'int' ? intStart : mmStart)(); st = null;
+    const r = st, pct = Math.round(100 * r.ok / r.R); st = null;
+    (r.kind === 'int' ? intSetup : mmSetup)();
+    resultBar({
+      tone: pct >= 70 ? 'good' : 'meh',
+      title: pct >= 90 ? '¡Muy bien!' : pct >= 70 ? '¡Bien ahí!' : 'Terminaste',
+      line: `<b>${r.ok} de ${r.R}</b> bien (${pct}%) · ${r.kind === 'int' ? `${ilvl} de 12 intervalos` : `${clvl} de ${CH.length} acordes`} en juego · +${xp} XP`,
+      notes: [un ? `🎉 ${r.kind === 'int' ? 'Nuevo intervalo' : 'Nuevo acorde'}: <b>${un}</b>.` : '']
+    }, $('#pane'));
   }
 
   render();
@@ -4277,6 +4308,7 @@ VIEWS.spx = () => {
   }
   function start(){
     const c = ac();
+    view.querySelectorAll('.rbar').forEach(x => x.remove());
     if (lis){ lis.stop(); clearTimeout(lis.t); lis = null; }
     if (!fixed) $$('.sp-adj button').forEach(b => b.hidden = true);
     if ($('#spFx')) $('#spFx').hidden = true;
@@ -4376,14 +4408,6 @@ VIEWS.spx = () => {
     if (adj && !fixed){ const J = store.get('spAdj', {}); delete J[ex.id]; store.set('spAdj', J); }
     return A[ex.id];
   }
-  function sessHTML(h){
-    if (!h) return '';
-    const e = h[h.length - 1];
-    let t = e.clean ? `Hoy llegaste arriba de todo (<b>${e.t}</b>) sin que se ensucie` : `Hoy se ensució en <b>${e.t}</b>`;
-    if (e.w) t += ` y trabajaste en <b>${e.w}</b>`;   // el techo es la mejor señal de progreso, aunque el récord no se mueva
-    const last = h.slice(-5).map(x => x.t);
-    return `<p class="sub sp-sess">${t}.</p>` + (last.length > 1 ? `<p class="sub sp-sess">Tu techo, últimas veces: ${last.map((v, i) => i === last.length - 1 ? `<b>${v}</b>` : v).join(' → ')}</p>` : '');
-  }
   function finish(){
     if (st.done) return;
     st.done = true; st.running = false; stopEngine();
@@ -4392,29 +4416,33 @@ VIEWS.spx = () => {
     saveStats();
     const xp = 6 + Math.min(12, Math.round(st.playSec / 20)) + (st.newRec ? 15 : 0);
     if (st.playSec > 20){ addXP(xp); markPracticed(); }
-    const W = Math.round((rec || R0) * 0.88);
     const last = quick && quick.i >= quick.list.length - 1;
     const tips = [];
     if (st.unlocked) tips.push(`🔓 <b>Se abrió el nivel ${st.unlocked.lvl} de ${SPF[ex.fam]}:</b> ${esc(st.unlocked.name)}`);
     const cv = saveCurve(), np = countPractice();
     if (cv) tips.push(cv.prev ? `📐 <b>Curva nueva:</b> techo ${cv.prev.t} → <b>${cv.now.t}</b> · trabajo ${cv.prev.w} → <b>${cv.now.w}</b>. Desde ahora la práctica corre sola con esta curva.`
-      : `📐 <b>Tu curva quedó guardada:</b> techo <b>${cv.now.t}</b> · trabajo <b>${cv.now.w}</b>. Desde la próxima, la práctica de este ejercicio corre sola: calienta, roza tu techo y baja a tu tempo de trabajo.`);
+      : `📐 <b>Tu curva quedó guardada:</b> techo <b>${cv.now.t}</b> · trabajo <b>${cv.now.w}</b>. La próxima vez la práctica corre sola.`);
     else if (measuring && !fixed && !ex.song && st.playSec > 20) tips.push('📐 Para guardar tu curva, dejá que suba hasta que no salga casi nada y apretá <b>Espacio</b>.');
     if (np >= 7 && np % 7 === 0) tips.push(`💪 Ya practicaste ${np} veces con esta curva. Si tu tempo de trabajo (${curve.w}) ya te queda fácil, tocá <b>↻ Rehacer mi curva</b>.`);
-    if (false) tips.push('');
-    else if (!rec) tips.push('💡 El tramo más rápido que tocás entero, antes de apretar Espacio, queda como tu récord, y la próxima curva arranca desde ahí.');
     if (last) tips.push('🎉 <b>Terminaste la sesión rápida.</b> Mezclar ejercicios rinde más a largo plazo, aunque se sienta más difícil.');
-    view.innerHTML = `<div class="ghead"><button class="back" data-go="speed">← Velocidad</button><h2><small>${famTxt}</small>${esc(ex.name)}</h2></div>` + resultHTML({
-      title: st.newRec ? '¡NUEVO RÉCORD!' : 'BIEN AHÍ',
-      big: fixed ? fixBpm : rec ? rec : '—', bigSub: fixed ? 'BPM · tempo fijo' : ex.song ? `BPM récord · ${rec ? Math.round(rec / ex.orig * 100) : 0}% del original` : 'BPM récord limpio',
-      rows: fixed ? [['Tocaste', `${Math.floor(st.playSec / 60)}:${String(Math.round(st.playSec % 60)).padStart(2, '0')}`], ['Tu récord', rec || '—'], ['XP', st.playSec > 20 ? '+' + xp : '—']]
-        : [['Récord antes', oldRec || '—'], ['Techo de hoy', st.techo || st.top || '—'], ['XP', st.playSec > 20 ? '+' + xp : '—']],
-      extra: sessHTML(sess) + tips.map(t => `<p class="sub">${t}</p>`).join('') + `<p class="sub">${spMonthHTML()}</p>`,
-      next: quick && !last ? `Siguiente ejercicio (${quick.i + 2} de ${quick.list.length}) →` : null
+    const played = st.playSec > 20, mm = `${Math.floor(st.playSec / 60)}:${String(Math.round(st.playSec % 60)).padStart(2, '0')}`;
+    const top = st.techo || st.top;
+    const line = !played ? 'Muy cortito para que cuente: dejalo correr un poco más la próxima.'
+      : fixed ? `Tocaste <b>${mm}</b> a <b>${fixBpm} BPM</b> · tu récord: <b>${rec || '—'}</b> · +${xp} XP`
+      : ex.song ? `Récord <b>${rec || '—'} BPM</b> (${rec ? Math.round(rec / ex.orig * 100) : 0}% del original) · +${xp} XP`
+      : `${top ? `Hoy subiste hasta <b>${top} BPM</b> · ` : ''}${st.newRec ? `récord <b>${rec}</b> (antes ${oldRec || '—'})` : `récord limpio: <b>${rec || '—'}</b>`} · +${xp} XP`;
+    const nextQ = quick && !last;
+    const keepQuick = quick;
+    if (last) SP.quick = null;
+    go('spx', true);   // volvés a la misma pantalla del ejercicio, lista para "otra vez" (Espacio)
+    resultBar({
+      tone: played ? 'good' : 'meh',
+      title: !played ? 'Listo' : st.newRec ? '¡Nuevo récord!' : '¡Bien ahí!',
+      line,
+      btns: nextQ ? `<button class="btn" id="rbNext">Siguiente ejercicio (${keepQuick.i + 2} de ${keepQuick.list.length}) →</button>` : '',
+      notes: tips
     });
-    const home = view.querySelector('.r-btns [data-go="home"]'); if (home){ home.dataset.go = 'speed'; home.textContent = 'Volver a Velocidad'; }
-    $('#again').onclick = () => { if (quick) SP.quick = null; go('spx'); };
-    if ($('#nextb')) $('#nextb').onclick = () => { quick.i++; SP.cur = quick.list[quick.i]; go('spx'); };
+    if ($('#rbNext')) $('#rbNext').onclick = () => { keepQuick.i++; SP.quick = keepQuick; SP.cur = keepQuick.list[keepQuick.i]; go('spx'); };
     if (st.newRec) confetti();
   }
 
@@ -4673,7 +4701,7 @@ VIEWS.ritmo = () => {
     const L = RT_LV[lv], bpm = bpmGet();
     $('#rtPane').innerHTML = `${lvChips()}
       <p class="rt-d">${L.d} Tocá <b>Empezar</b>: primero suena el ejemplo, después la cuenta y ahí tocás el compás <b>4 veces seguidas</b>.</p>
-      <div class="panel rt-card" id="rtCard">
+      <div id="rtRes"></div><div class="panel rt-card" id="rtCard">
         <div class="rt-top"><span class="rt-reps" id="rtReps"></span>
           ${inp === 'gtr' ? `<span class="rt-mic" id="rtMic" title="Lo que escucha el micrófono">🎤<i><b id="rtMicL"></b></i></span>` : ''}
           <span class="rt-bpm"><button class="btn ghost" id="rtSlow">−</button><b id="rtBpm">${bpm}</b> BPM${pat.meter === '6/8' ? ' <small>(×2 en corcheas)</small>' : ''}<button class="btn ghost" id="rtFast">+</button></span></div>
@@ -4685,7 +4713,7 @@ VIEWS.ritmo = () => {
         ${inp === 'kbd' ? `<button class="rt-pad" id="rtPad">Tocá acá en cada golpe · o Espacio</button>` : ''}
         <p class="rt-tip">${tipHTML()}</p>
         <p class="rt-cal">${lat() == null ? 'La primera vez hay un ajuste cortito (10 segundos) para medir la demora de tu equipo.' : `Ajuste de tu equipo: ${Math.round(lat() * 1000)} ms · <button class="chl" id="rtRecal">Volver a ajustar</button>`}</p>
-      </div><div id="rtRes"></div>`;
+      </div>`;
     bindLv(leerR);
     const setBpm = d => { store.set('rtBpm' + lv, Math.max(40, Math.min(160, bpmGet() + d))); $('#rtBpm').textContent = bpmGet(); };
     $('#rtSlow').onclick = () => setBpm(-5); $('#rtFast').onclick = () => setBpm(5);
@@ -4869,22 +4897,20 @@ VIEWS.ritmo = () => {
     if (h.length >= 2 && h.slice(-2).every(x => x >= 85) && lv === maxLv && maxLv < RT_LV.length - 1){
       maxLv++; store.set('rtMax', maxLv); up = `🔓 ¡Nivel ${maxLv + 1} desbloqueado: ${RT_LV[maxLv].n}!`; confetti();
     } else if (stars === 3) sfx('win');
-    const bleedMsg = inp === 'gtr' && ex > 2 && bleed > (store.get('rtHitE', null) || 1) * 0.3 ? '<p class="rt-tip">🔈 El micrófono escucha bastante el click. Si te marca golpes que no hiciste, bajá el volumen o usá auriculares.</p>' : '';
-    $('#rtRes').innerHTML = `<div class="panel result rt-result">
-      <div class="r-title">${pct >= 85 ? '¡MUY BIEN!' : pct >= 60 ? 'BIEN, SEGUÍ ASÍ' : 'PROBÁ DE NUEVO, MÁS LENTO'}</div>${starsHTML(stars)}
-      <div class="r-big">${pct}%<small>a tiempo</small></div>
-      <div class="r-rows"><div><span>Justos</span><b>${ok}</b></div><div><span>Casi</span><b>${near}</b></div><div><span>Faltaron / de más</span><b>${miss} / ${ex}</b></div></div>
-      <p class="sub">${trend}</p>${up ? `<p class="rt-up">${up}</p>` : ''}${bleedMsg}
-      <div class="r-btns">${todayNextBtn()}<button class="btn big" id="rtAgain">Otra vez <small>(sin ejemplo)</small></button><button class="btn ghost" id="rtNext">Otro ritmo</button>
-      ${up ? `<button class="btn ghost" id="rtLvUp">Ir al nivel ${maxLv + 1}</button>` : ''}</div></div>`;
+    const bleedMsg = inp === 'gtr' && ex > 2 && bleed > (store.get('rtHitE', null) || 1) * 0.3 ? '🔈 El micrófono escucha bastante el click. Si te marca golpes que no hiciste, bajá el volumen o usá auriculares.' : '';
+    if (G){ CAM_RET.done = true; CAM_RET.ok = CAM_RET.ok || pct >= 60; }
+    $('#rtRes').innerHTML = rbarHTML({
+      tone: pct >= 60 ? 'good' : 'meh', stars,
+      title: pct >= 85 ? '¡Muy bien!' : pct >= 60 ? 'Bien, seguí así' : 'Probá de nuevo, más lento',
+      line: `<b>${pct}%</b> a tiempo · ${ok} justos, ${near} casi, ${miss} ${miss === 1 ? 'faltó' : 'faltaron'}${ex ? `, ${ex} de más` : ''}${trend ? ' · ' + trend : ''}`,
+      btns: (G ? `<button class="btn big" data-go="leccion">${pct >= 60 ? '✓ Volver a la lección' : 'Volver a la lección'}</button>` : '')
+        + `<button class="btn ${G ? 'ghost' : ''}" id="rtAgain">↻ Otra vez <small>(sin ejemplo)</small></button>`
+        + (up ? `<button class="btn ghost" id="rtLvUp">Ir al nivel ${maxLv + 1}</button>` : ''),
+      notes: [up, bleedMsg, G && pct < 60 ? 'Para pasar el paso necesitás 60% o más: tocá "Otra vez" (podés bajar el tempo).' : '']
+    });
     sign('Terminado ✓', 'go');
-    if (G){
-      CAM_RET.done = true; CAM_RET.ok = CAM_RET.ok || pct >= 60;
-      $('#rtRes .r-btns').insertAdjacentHTML('afterbegin', `<button class="btn big" data-go="leccion">${pct >= 60 ? '✓ Volver a la lección' : 'Volver a la lección'}</button>`);
-      if (pct < 60) $('#rtRes .r-btns').insertAdjacentHTML('afterend', '<p class="rt-tip">Para pasar el paso necesitás 60% o más: tocá "Otra vez" (podés bajar el tempo).</p>');
-    }
+    const x = $('#rtRes .rb-x'); if (x) x.onclick = () => { $('#rtRes').innerHTML = ''; };
     $('#rtAgain').onclick = () => play(false);
-    $('#rtNext').onclick = () => { pat = rtPattern(lv, pat); leerR(); };
     if ($('#rtLvUp')) $('#rtLvUp').onclick = () => { lv = maxLv; store.set('rtLv', lv); pat = rtPattern(lv); leerR(); };
     $('#rtRes').scrollIntoView({ behavior:'smooth', block:'nearest' });
   }
@@ -4946,8 +4972,10 @@ VIEWS.ritmo = () => {
   function dEnd(){
     const pct = Math.round(dq.ok / dq.N * 100), stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
     markPracticed(); addXP(3 + stars * 2); if (stars === 3) sfx('win');
-    $('#rtQ').innerHTML = `<div class="result"><div class="r-title">DICTADO TERMINADO</div>${starsHTML(stars)}<div class="r-big">${dq.ok}/${dq.N}<small>acertaste</small></div>
-      <div class="r-btns">${todayNextBtn()}<button class="btn big" id="rtDAgain">Otra vez</button><button class="btn ghost" data-go="home">Volver al inicio</button></div></div>`;
+    $('#rtQ').innerHTML = rbarHTML({ tone: pct >= 50 ? 'good' : 'meh', stars, x:false,
+      title: pct >= 90 ? '¡Muy bien!' : pct >= 50 ? '¡Bien ahí!' : 'Terminó el dictado',
+      line: `Acertaste <b>${dq.ok} de ${dq.N}</b> (${pct}%)`,
+      btns: `<button class="btn" id="rtDAgain">↻ Otra vez</button>` });
     $('#rtSt').textContent = 'Terminado'; $('#rtQn').textContent = '';
     $('#rtDAgain').onclick = () => { dq = { i:0, ok:0, N:8 }; dNext(); };
   }
