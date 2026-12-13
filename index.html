@@ -978,7 +978,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.64</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.65</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -1038,7 +1038,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.64';
+const APP_V = 'v0.65';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1885,7 +1885,7 @@ VIEWS.home = () => {
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.64 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.65 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
@@ -9518,7 +9518,7 @@ VIEWS.temas = () => {
   }
   function player(m, buf, warn){
     const ctx = ac(), dur = buf.duration;
-    let sh = null, playing = false, raf = 0, loops = 0, editMk = false, drag = null, board = null;
+    let sh = null, playing = false, raf = 0, loops = 0, editMk = false, drag = null;
     const gain = ctx.createGain(); gain.gain.value = 0.9; gain.connect(ctx.destination);
     const save = () => tmSave(m);
     const now = () => sh ? Math.min(dur, sh.timePlayed) : (m.pos || 0);
@@ -9543,11 +9543,6 @@ VIEWS.temas = () => {
         <div class="jm-row"><span>Tono del tema</span>${chips('tmsm', SEMI.map(([v, l]) => [String(v), l]), String(m.semi))}</div>
         <p class="sh-exp" id="tmSmTxt"></p>
         <p class="cm-note">También podés dejar el tema <b>Original</b> y afinar tu guitarra igual que el tema (arriba, en la afinación: "½ tono abajo", y el Afinador te guía).</p>
-      </div>
-      <div class="panel">
-        <div class="jm-row"><span>En el mástil</span><select id="tmKey">${[...Array(12).keys()].map(pc => `<option value="${pc}" ${pc === m.key ? 'selected' : ''}>${NAMES[S.names][pc]}</option>`).join('')}</select>${chips('tmq', [['M', 'mayor'], ['m', 'menor']], m.q)}${chips('tmsc', [['p', 'Pentatónica'], ['e', 'Escala'], ['b', 'Blues']], m.sc === 'pm' || m.sc === 'pM' ? 'p' : m.sc === 'blues' ? 'b' : 'e')}</div>
-        <div class="boardwrap" id="tmBoard"></div>
-        <p class="cm-note">Elegí la tonalidad del tema y buscá las notas mientras suena. En naranja, la tónica. Si no sabés la tonalidad, probá: la nota en la que "descansa" el tema es la tónica.</p>
       </div>`;
     $('#tmName').textContent = m.name;
     // --- motor de audio
@@ -9621,12 +9616,6 @@ VIEWS.temas = () => {
       $('#tmMkAdd').onclick = () => { m.marks.push({ t:now(), n:['Intro', 'Riff', 'Estrofa', 'Estribillo', 'Puente', 'Solo'][m.marks.length] || `Parte ${m.marks.length + 1}` }); save(); mks(); };
       if ($('#tmMkEd')) $('#tmMkEd').onclick = () => { editMk = !editMk; mks(); };
     }
-    // --- mástil
-    function neck(){
-      const sc = m.sc === 'blues' ? 'blues' : m.sc === 'pm' || m.sc === 'pM' ? (m.q === 'M' ? 'pM' : 'pm') : (m.q === 'M' ? 'maj' : 'nat');
-      const key = m.q === 'M' && sc === 'blues' ? pcOf(m.key + 9) : m.key;   // blues en mayor: la de su relativa menor
-      board.set(impNotes(sc, key, 'all', 15).map(n => { const pc = pcOf(midiAt(n.s, n.f)); return { s:n.s, f:n.f, label:nn(midiAt(n.s, n.f)), cls:pc === m.key ? 'root' : '' }; }));
-    }
     // --- controles
     $('#tmBack').onclick = () => list();
     $('#tmPlay').onclick = () => playing ? pause() : play();
@@ -9640,16 +9629,12 @@ VIEWS.temas = () => {
     $('#tmFw').onclick = () => seek(now() + 5);
     $('#tmSp').oninput = e => { m.speed = +e.target.value; applySpeed(); };
     $('#tmUp').onclick = () => { m.up = !m.up; $('#tmUp').classList.toggle('on', m.up); save(); };
-    $('#tmKey').onchange = e => { m.key = +e.target.value; save(); neck(); };
     bindChips(view, (k, v) => {
       if (k === 'tmsp'){ m.speed = +v; applySpeed(); }
       else if (k === 'tmsm'){ m.semi = +v; if (sh) sh.pitchSemitones = m.semi; $('#tmSmTxt').innerHTML = SEMI_TXT[v]; save(); }
-      else if (k === 'tmq'){ m.q = v; save(); neck(); }
-      else if (k === 'tmsc'){ m.sc = v === 'p' ? 'pm' : v === 'b' ? 'blues' : 'nat'; save(); neck(); }
     });
     $('#tmSmTxt').innerHTML = SEMI_TXT[m.semi];
-    board = makeBoard($('#tmBoard'), { frets:15 });
-    applySpeed(); abTxt(); mks(); neck(); loopF();
+    applySpeed(); abTxt(); mks(); loopF();
     P = {
       kill(){ pause(); cancelAnimationFrame(raf); try { gain.disconnect(); } catch (e){} if (sh) sh.off(); sh = null; },
       key(e){
