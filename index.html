@@ -511,6 +511,8 @@ h2.sec{margin:12px 0 8px}
 .sp-bw.rest svg{opacity:.3;transition:opacity .25s}
 .sp-ph{position:absolute;top:8px;right:16px;font-family:var(--head);font-size:40px;font-weight:600;color:var(--amber2);text-shadow:0 2px 16px rgba(0,0,0,.8);pointer-events:none;opacity:0;transition:opacity .12s;z-index:2}
 .sp-ph.on{opacity:1}
+.sp-bw{position:relative}
+.no-anim .mk circle,.no-anim .mk text{animation:none}
 @media (max-width:640px){ .sp-ph{font-size:30px;top:4px;right:10px} }
 .sp-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:6px 2px 0}
 .sp-legend .sp-auto{margin-left:auto;color:var(--amber2)}
@@ -948,13 +950,22 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 .tm-big{font-size:18px;min-width:52px}
 .tm-help{margin-top:8px}
 .tm-row .hb-row{flex:1}
+.sp-chart{display:block;width:100%;max-width:760px;background:#17130f;border:1px solid var(--line);border-radius:12px;margin:8px 0 4px}
+.sp-chart-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}.sp-chart-lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.sp-prog-s{font-size:14.5px;margin:6px 0}.sp-prog-s .ok,.sp-pr .ok{color:var(--ok);font-style:normal}
+.sp-pr-list{display:grid;gap:8px;margin-top:8px}
+.sp-pr{display:flex;align-items:center;gap:12px;background:#1d1813;border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--ink);cursor:pointer;font:inherit;text-align:left}
+.sp-pr:hover{border-color:var(--amber)}.sp-pr>span{flex:1;display:flex;flex-direction:column}.sp-pr small{color:var(--mute);font-size:12px}
+.sp-pr em{font-style:normal;font-size:14px;white-space:nowrap}.sp-spark{width:120px;height:30px;flex:none}
+.sp-prog-x{margin-top:14px}
+@media (max-width:900px){ .sp-ph{font-size:20px;top:auto;bottom:4px;right:12px} }
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.58</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.59</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -1011,7 +1022,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.58';
+const APP_V = 'v0.59';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1848,7 +1859,7 @@ VIEWS.home = () => {
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.58 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.59 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
@@ -2754,12 +2765,38 @@ VIEWS.ear2 = () => {
       <div class="r-btns" style="justify-content:flex-start;margin:0 0 10px"><button class="btn ghost" id="rep">🔊 Repetir melodía <kbd>R</kbd></button><button class="btn ghost" id="skip">Mostrar la respuesta</button></div>
       <div id="board" class="boardwrap"></div>`;
     board = makeBoard($('#board'), { frets:12, onClick:(s, f) => melTry(midiAt(s, f) + tshift(), { s, f }), cursor:true });
-    $('#rep').onclick = () => st && st.mel && playMel();
-    $('#skip').onclick = () => { if (!st || !st.mel) return; st.melErr += 3; $('#ban').innerHTML = 'Era: ' + st.mel.map(N).join(' → '); playMel(); later(melNext, st.mel.length * 550 + 1500); st.lock = true; };
+    $('#rep').onclick = () => st && st.mel && (st.showing ? playShow() : playMel());
+    $('#skip').onclick = () => { if (!st || !st.mel) return; if (st.showing){ melNext(); return; } reveal(); };
     MIC.onNote = (m, c, info) => { if (st && !st.lock && info.attack) melTry(m + tshift()); };
     melNext();
   }
   function playMel(){ st.mel.forEach((m, i) => earPlay(m, i * 0.55, 0.8)); }
+  // "Mostrar la respuesta": marca en el mástil dónde se toca cada nota (en orden, cerca una de otra) y la toca marcándola
+  function melPath(mel){
+    const cand = m => { const o = []; for (let s = 0; s < 6; s++) for (let f = 0; f <= 12; f++) if (midiAt(s, f) + tshift() === m) o.push({ s, f }); return o; };
+    const out = []; let prev = null;
+    mel.forEach((m, i) => {
+      const c = cand(m); if (!c.length){ out.push(null); return; }
+      const fixed = i < st.k && st.marks.find(q => midiAt(q.s, q.f) + tshift() === m);   // las que ya encontraste, donde las tocaste
+      const pick = fixed ? { s:fixed.s, f:fixed.f } : c.reduce((a, b) => { const cost = q => prev ? Math.abs(q.f - prev.f) + Math.abs(q.s - prev.s) * 0.6 : Math.abs(q.f - 5) + (q.s < 2 ? 2 : 0); return cost(b) < cost(a) ? b : a; });
+      out.push(pick); prev = pick;
+    });
+    return out;
+  }
+  function showPath(hot){
+    const path = st.path, by = {};
+    path.forEach((p, i) => { if (!p) return; const k = p.s + ':' + p.f; (by[k] = by[k] || { s:p.s, f:p.f, n:[], i }).n.push(i + 1); });
+    board.set(Object.values(by).map(q => ({ s:q.s, f:q.f, label:N(st.mel[q.i]), sub:q.n.join(','), cls:[q.i === 0 ? 'root' : q.i < st.found ? 'ok' : '', hot != null && q.n.includes(hot + 1) ? 'target' : ''].join(' ') })));
+  }
+  function playShow(){ st.mel.forEach((m, i) => { earPlay(m, i * 0.55, 0.8); later(() => st && st.showing && showPath(i), i * 550 + 60); }); later(() => st && st.showing && showPath(null), st.mel.length * 550 + 250); }
+  function reveal(){
+    st.melErr += 3; st.lock = true; st.showing = true; MIC.expect = null;
+    st.path = melPath(st.mel); st.found = st.k;
+    $('#ban').innerHTML = `Era: <b>${st.mel.map(N).join(' → ')}</b> <small>· el número chiquito es el orden${st.found > 1 ? ' · en verde, las que encontraste' : ''}</small>`;
+    $('#skip').textContent = 'Siguiente melodía →';
+    $('#board').classList.add('no-anim');
+    st.k = st.mel.length; drawDots(); showPath(null); playShow();
+  }
   function melNext(){
     if (!st) return;
     if (st.mel){ if (st.melErr <= 1) st.good++; }
@@ -2768,7 +2805,9 @@ VIEWS.ear2 = () => {
     const sc = [0, 3, 5, 7, 10, 12], root = 50 + rnd(10);
     const mel = [root]; let idx = 0;
     while (mel.length < mlen){ idx = Math.max(0, Math.min(sc.length - 1, idx + [-2, -1, 1, 1, 2][rnd(5)])); const m = root + sc[idx]; if (m !== mel[mel.length - 1]) mel.push(m); }
-    Object.assign(st, { mel, k:1, melErr:0, lock:true, marks:[] });
+    Object.assign(st, { mel, k:1, melErr:0, lock:true, marks:[], showing:false, path:null });
+    const sk = $('#skip'); if (sk) sk.textContent = 'Mostrar la respuesta';
+    if ($('#board')) $('#board').classList.remove('no-anim');
     $('#qn').textContent = `${st.i}/${st.R}`; $('#ok').textContent = st.good;
     $('#ban').innerHTML = `La primera nota es <b>${N(root)}</b> · buscá las otras ${mlen - 1}`;
     drawDots(); board.set(rootMarks(root));
@@ -3078,7 +3117,7 @@ VIEWS.tuner = () => {
 
 /* ============ Velocidad ============ */
 // Cuerdas como las nombra un guitarrista: 1 = la aguda, 6 = la grave. Adentro: s = cuerda - 1.
-const SPF = { crom:'Cromático', alt:'Púa alterna', esc:'Escalas', leg:'Legato', bend:'Bends', slv:'Slides y vibrato', pc:'Power chords', arp:'Arpegios', fing:'Arpegios con dedos', sweep:'Sweep', est:'Blues y rock', adv:'Técnicas avanzadas' };
+const SPF = { crom:'Cromático', alt:'Púa alterna', esc:'Escalas', leg:'Legato', bend:'Bends', slv:'Slides y vibrato', pc:'Power chords', arp:'Arpegios', fing:'Arpegios con dedos', sweep:'Sweep', est:'Blues y rock', adv:'Técnicas avanzadas', fig:'Cambio de figura' };
 const nt = (str, f, d, x) => Object.assign({ s:str - 1, f, d }, x || {});
 const pos5 = (str, frets) => frets.map(f => nt(str, f, f - 4));   // un dedo por traste desde el 5
 const upDown = a => a.concat(a.slice(1, -1).reverse());
@@ -3089,6 +3128,13 @@ function spider(order, up, down){
   return a;
 }
 const PENT1 = [[6,5,1],[6,8,4],[5,5,1],[5,7,3],[4,5,1],[4,7,3],[3,5,1],[3,7,3],[2,5,1],[2,8,4],[1,5,1],[1,8,4]].map(q => nt(...q));
+// Cambio de figura: recorre la pentatónica (sube y baja) con la cantidad de notas por tiempo que diga cada tiempo
+const FIG_N = { 2:'CORCHEAS', 3:'TRESILLOS', 4:'SEMICORCHEAS', 6:'SEISILLOS' };
+function figEx(figs){
+  const P = PENT1, out = []; let i = 0, dir = 1;
+  figs.forEach(n => { for (let k = 0; k < n; k++){ out.push(Object.assign({}, P[i], { len:12 / n, fig:FIG_N[n] })); if (i + dir < 0 || i + dir >= P.length) dir = -dir; i += dir; } });
+  return out;
+}
 const cp = a => a.map(n => Object.assign({}, n));
 // Varias notas juntas (power chords, acordes): la primera es la de referencia y ch tiene todas
 const chord = (arr, x) => nt(arr[0][0], arr[0][1], arr[0][2], Object.assign({ ch:arr.map(([str, f, d]) => ({ s:str - 1, f, d })) }, x || {}));
@@ -3440,6 +3486,27 @@ const SPEX = (() => {
       tip:'Primero que el bend llegue justo: el vibrato se hace alrededor de esa nota, no por debajo.',
       vari:bendVar(3, s => BEND_F[s], (s, f) => `Bend de 1 tono en el traste ${f} de la ${s}ª cuerda y, arriba, un vibrato chiquito sin perder la nota. Después bajás.`,
         (s, f) => [nt(s, f, 3, { b:2, vib:true, len:4, ph:['púa','subí','vibrá arriba','bajá'], hold:2 })]) },
+    // Cambio de figura: el click no cambia, cambia cuántas notas entran en cada tiempo (12 = corcheas 6, tresillos 4, semicorcheas 3, seisillos 2)
+    { id:'cf1', fam:'fig', name:'Corcheas → tresillos', r0:60, goal:100, npb:12, win:[4,9], pick:'alt',
+      desc:'Dos tiempos en corcheas (2 notas por tiempo) y dos en tresillos (3 por tiempo), subiendo y bajando la pentatónica. El click no cambia: cambia cuántas notas entran en cada tiempo. Arriba a la derecha te dice qué figura va.',
+      tip:'Contá en voz alta: "1-y 2-y / 1-ta-ka 2-ta-ka". La primera nota de cada tiempo cae siempre con el click.',
+      notes: figEx([2, 2, 3, 3]) },
+    { id:'cf2', fam:'fig', name:'Tresillos → semicorcheas', r0:55, goal:95, npb:12, win:[4,9], pick:'alt',
+      desc:'Dos tiempos en tresillos (3 por tiempo) y dos en semicorcheas (4 por tiempo). Es el cambio que más cuesta: hay que meter una nota más sin apurar el click.',
+      tip:'"1-ta-ka 2-ta-ka / 1-ta-ka-ta 2-ta-ka-ta". Si se desarma, bajá el tempo: el cambio tiene que caer justo con el click.',
+      notes: figEx([3, 3, 4, 4]) },
+    { id:'cf3', fam:'fig', name:'La escalera: 2, 3, 4 y 6', r0:50, goal:85, npb:12, win:[4,9], pick:'alt',
+      desc:'Un tiempo de cada figura: corcheas, tresillos, semicorcheas y seisillos (6 por tiempo). Cada tiempo entra una nota más.',
+      tip:'La mano derecha no acelera de golpe: cada tiempo es un escalón. Escuchá que la primera nota de cada tiempo caiga con el click.',
+      notes: figEx([2, 3, 4, 6]) },
+    { id:'cf4', fam:'fig', name:'Semicorcheas ↔ seisillos', r0:45, goal:80, npb:12, win:[4,9], pick:'alt',
+      desc:'Dos tiempos en semicorcheas (4) y dos en seisillos (6). El cambio de las corridas rápidas de los solos.',
+      tip:'Los seisillos son "dos tresillos por tiempo": pensalos como "ta-ka-ta ta-ka-ta".',
+      notes: figEx([4, 4, 6, 6]) },
+    { id:'cf5', fam:'fig', name:'Ida y vuelta: 2-3-4-6-6-4-3-2', r0:45, goal:80, npb:12, win:[4,9], pick:'alt',
+      desc:'Subís de corcheas a seisillos y volvés a bajar, un tiempo cada una. El más completo: acelerar y frenar sin que el click se mueva.',
+      tip:'Frenar cuesta tanto como acelerar: al volver a corcheas, no te quedes adelantado.',
+      notes: figEx([2, 3, 4, 6, 6, 4, 3, 2]) },
     // Técnicas avanzadas
     { id:'t1', fam:'adv', name:'Tapping básico', r0:60, goal:110, npb:3, win:[4,13],
       desc:'Con un dedo de la mano derecha golpeás el traste 12 de la 2ª cuerda (T), tirás hacia el 5 y martillás el 8. Sin púa.',
@@ -3570,6 +3637,48 @@ function spSetRec(id, bpm){
   const H = store.get('spHist', {}), h = H[id] || [], t = dkey(new Date());
   if (h.length && h[h.length - 1][0] === t) h[h.length - 1][1] = bpm; else h.push([t, bpm]);
   H[id] = h.slice(-120); store.set('spHist', H);
+}
+// Gráfico de cómo vas subiendo el tempo: récord por día, y techo y trabajo de cada vez que mediste tu curva
+const dD = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const dShort = k => { const d = dD(k); return d.getDate() + '/' + (d.getMonth() + 1); };
+function spChartData(id){
+  const H = (store.get('spHist', {})[id] || []), C = (store.get('spCurveH', {})[id] || []);
+  const byDay = (arr, f) => { const o = {}; arr.forEach(x => { const r = f(x); if (r) o[r[0]] = r[1]; }); return Object.entries(o).sort((a, b) => a[0] < b[0] ? -1 : 1); };
+  return { rec:byDay(H, h => [h[0], h[1]]), techo:byDay(C, c => [c.d, c.t]), work:byDay(C, c => [c.d, c.w]) };
+}
+function spChart(id, goal){
+  const D = spChartData(id), all = D.rec.concat(D.techo, D.work), days = [...new Set(all.map(x => x[0]))].sort();
+  if (days.length < 2) return `<p class="cm-note">${days.length ? 'Por ahora hay un solo día guardado.' : 'Todavía no hay datos de este ejercicio.'} Practicalo otro día y acá vas a ver cómo vas subiendo el tempo.</p>`;
+  const W = 640, Hh = 200, L = 40, R = 14, T = 14, B = 30, t0 = dD(days[0]).getTime(), t1 = dD(days[days.length - 1]).getTime();
+  const vals = all.map(x => x[1]).concat(goal ? [goal] : []), lo = Math.floor((Math.min(...vals) - 6) / 10) * 10, hi = Math.ceil((Math.max(...vals) + 6) / 10) * 10;
+  const X = k => L + (dD(k).getTime() - t0) / Math.max(1, t1 - t0) * (W - L - R), Y = v => T + (hi - v) / Math.max(1, hi - lo) * (Hh - T - B);
+  let g = `<svg class="sp-chart" viewBox="0 0 ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,system-ui,sans-serif">`;
+  const stepY = hi - lo > 80 ? 20 : 10;
+  for (let v = lo; v <= hi; v += stepY) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(241,232,218,.08)"/><text x="${L - 6}" y="${Y(v) + 4}" fill="#7d7466" font-size="11" text-anchor="end">${v}</text>`;
+  if (goal) g += `<line x1="${L}" x2="${W - R}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#79c97b" stroke-dasharray="5 5" opacity=".7"/><text x="${W - R}" y="${Y(goal) - 5}" fill="#79c97b" font-size="11" text-anchor="end">meta ${goal}</text>`;
+  const xl = [days[0], days[Math.floor((days.length - 1) / 2)], days[days.length - 1]].filter((d, i, a) => a.indexOf(d) === i);
+  xl.forEach(d => g += `<text x="${X(d)}" y="${Hh - 10}" fill="#7d7466" font-size="11" text-anchor="middle">${dShort(d)}</text>`);
+  const line = (pts, col, w, dash) => pts.length ? `<polyline points="${pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" ${dash ? 'stroke-dasharray="3 4"' : ''} stroke-linejoin="round"/>` + pts.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${w + 1}" fill="${col}"/>`).join('') : '';
+  g += line(D.techo, '#e0705a', 1.5, true) + line(D.work, '#6cc4f0', 1.5, true) + line(D.rec, '#f0a83a', 2.5);
+  const last = D.rec[D.rec.length - 1]; if (last) g += `<text x="${Math.min(W - R - 4, X(last[0]) + 8)}" y="${Y(last[1]) - 8}" fill="#f0a83a" font-size="13" font-weight="700" text-anchor="${X(last[0]) > W - 60 ? 'end' : 'start'}">${last[1]}</text>`;
+  g += '</svg>';
+  const f = D.rec[0], up = f && last ? last[1] - f[1] : 0;
+  return `${f && last ? `<p class="sp-prog-s">Empezaste en <b>${f[1]} BPM</b> el ${dShort(f[0])} y hoy tu récord es <b>${last[1]} BPM</b>${up > 0 ? ` <span class="ok">(+${up})</span>` : ''}.${goal && last[1] < goal ? ` Te faltan <b>${goal - last[1]}</b> para la meta.` : goal ? ' <span class="ok">¡Meta cumplida!</span>' : ''}</p>` : ''}${g}
+    <div class="sp-chart-lg"><span><i style="background:#f0a83a"></i>Récord del día</span>${D.techo.length ? '<span><i style="background:#e0705a"></i>Techo (donde se ensucia)</span><span><i style="background:#6cc4f0"></i>Tempo de trabajo</span>' : ''}${goal ? '<span><i style="background:#79c97b"></i>Meta del nivel</span>' : ''}</div>`;
+}
+// Mini gráfico (para la lista de "Tu progreso")
+function spSpark(id){
+  const P = spChartData(id).rec; if (P.length < 2) return '';
+  const vs = P.map(p => p[1]), lo = Math.min(...vs), hi = Math.max(...vs), W = 120, H = 30;
+  const pts = P.map((p, i) => `${(i / (P.length - 1) * (W - 4) + 2).toFixed(1)},${(H - 3 - (p[1] - lo) / Math.max(1, hi - lo) * (H - 6)).toFixed(1)}`).join(' ');
+  return `<svg class="sp-spark" viewBox="0 0 ${W} ${H}"><polyline points="${pts}" fill="none" stroke="#f0a83a" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+function spProgList(){
+  const H = store.get('spHist', {}), ids = Object.keys(H).filter(id => H[id].length >= 2);
+  if (!ids.length) return '<p class="cm-note">Cuando practiques un ejercicio en dos días distintos, acá vas a ver cómo subiste.</p>';
+  return ids.map(id => { const base = id.split(':')[0], ex = SPEX.find(e => e.id === base); if (!ex) return '';
+    const h = H[id], f = h[0][1], l = h[h.length - 1][1];
+    return `<button class="sp-pr" data-pr="${esc(base)}"><span><b>${esc(ex.name)}</b><small>${SPF[ex.fam]}${id.includes(':') ? ' · variación' : ''} · ${h.length} días</small></span>${spSpark(id)}<em>${f} → <b>${l}</b>${l > f ? ` <i class="ok">+${l - f}</i>` : ''}</em></button>`; }).join('');
 }
 // "Hace un mes vs hoy": la familia que más subió en los últimos 30 días
 function spMonth(){
@@ -4078,6 +4187,7 @@ VIEWS.speed = () => {
       <div class="sp-month">${spMonthHTML()}</div>
       <button class="btn big sp-quick" id="spQuick">⚡ Sesión rápida · 3 ejercicios<small>Mezcla familias: cuesta un poco más en el momento, pero se te queda más.</small></button>
     </div>
+    <details class="tec-box sp-prog-box" ${store.get('progOpen', false) ? 'open' : ''}><summary>📈 Tu progreso <small>cómo vas subiendo el tempo, día a día</small></summary><div class="sp-pr-list">${spProgList()}</div></details>
     <details class="tec-box" ${store.get('tecOpen', true) ? 'open' : ''}><summary>🎸 Técnica avanzada <small>con la guitarra de ejemplo · de fácil a muy difícil</small></summary><div class="hb-list">${tecRows('speed')}</div></details>
     ${chips('spc', [['tu','Tu nivel'],['all','Todos'],['fav','⭐ Favoritos'], ...Object.entries(SPF)], chip)}
     ${form}
@@ -4093,7 +4203,8 @@ VIEWS.speed = () => {
           <button class="btn" data-rs="yes" style="background:var(--bad)">Sí, borrar</button><button class="t-more" data-rs="no">Cancelar</button>`}</div>`;
     bindChips(view, (k, v) => { chip = v; adding = false; store.set('spChip', chip); render(); });
     $$('[data-tec]', view).forEach(b => b.onclick = () => tecGo(b.dataset.tec));
-    $('.tec-box', view).addEventListener('toggle', e => store.set('tecOpen', e.target.open));
+    $$('.tec-box', view).forEach(d => d.addEventListener('toggle', e => store.set(d.classList.contains('sp-prog-box') ? 'progOpen' : 'tecOpen', e.target.open)));
+    $$('[data-pr]', view).forEach(b => b.onclick = () => { SP.cur = b.dataset.pr; go('spx'); });
     $('#spReset').onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.id === 'rs0') reset = 1;
@@ -4210,7 +4321,9 @@ VIEWS.spx = () => {
     </div>
   </div>
   <div class="sp-ctl" id="spCtl"></div>
-  <div class="sp-marks" id="spMarks"></div>`;
+  <div class="sp-marks" id="spMarks"></div>
+  ${ex.song ? '' : `<details class="tec-box sp-prog-x" id="spProg" ${store.get('progX', false) ? 'open' : ''}><summary>📈 Tu progreso en este ejercicio</summary><div id="spProgIn">${spChart(ex.id, ex.goal)}</div></details>`}`;
+  if ($('#spProg')) $('#spProg').addEventListener('toggle', e => { store.set('progX', e.target.open); if (e.target.open) $('#spProgIn').innerHTML = spChart(ex.id, ex.goal); });
 
   // ---------- dibujo ----------
   function drawBoard(){
@@ -4400,12 +4513,14 @@ VIEWS.spx = () => {
         if (it.kind === 'climb' && it.bpm > st.top) st.top = it.bpm;
         if (it.kind === 'work' || it.kind === 'down') st.trabajo = it.bpm;
         guideBadge();
-        phase(it.kind === 'cue' ? `EJEMPLO EN ${4 - it.beat}` : it.kind === 'count' ? `TU TURNO · ${4 - it.beat}` : it.kind === 'demo' && !ex.phased ? 'EJEMPLO' : it.kind === 'rest' ? 'RESPIRÁ' : ex.phased ? null : '');
+        const figX = ex.notes.some(n => n.fig);
+        phase(it.kind === 'cue' ? `EJEMPLO EN ${4 - it.beat}` : it.kind === 'count' ? `TU TURNO · ${4 - it.beat}` : it.kind === 'demo' && !ex.phased && !figX ? 'EJEMPLO' : it.kind === 'rest' ? 'RESPIRÁ' : ex.phased || figX ? null : '');
         $('#spBeats').innerHTML = beatsHTML();
       } else if (it.type === 'ev'){
         const prev = ex.notes[st.curEv], kb = bars[st.curBar] && bars[st.curBar].kind;
         if (prev && prev.b && ex.hasBend){ if (playing(kb)) judgeBend(prev); else st.bendBuf = []; }
         st.curEv = it.i; st.curSlot = 0; updBoard();
+        if (ex.notes[it.i] && ex.notes[it.i].fig) phase(ex.notes[it.i].fig);
         if (ex.phased) $('#spBeats').innerHTML = beatsHTML();
       } else if (it.type === 'slot'){
         st.curSlot = it.k;
