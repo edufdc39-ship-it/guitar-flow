@@ -390,6 +390,13 @@ button.hm-ch:hover{border-color:var(--amber)}
 .ap-n{font-family:var(--head);font-size:16px;padding:4px 12px}
 .ap-n small{font-family:var(--body);font-size:11px;color:var(--mute);margin-left:6px}
 .ap-lvl{font-size:12px;color:var(--mute);margin-left:6px}
+.bk-p h3{margin:0 0 6px;font-family:var(--head);font-size:21px}.bk-p p{margin:6px 0}.bk-p{margin-bottom:14px}.bk-now{color:var(--mute);font-size:14px}.bk-now b{color:var(--ink)}
+.bk-t{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:14.5px}.bk-t th,.bk-t td{padding:6px 8px;border-bottom:1px solid var(--panel2);text-align:left}.bk-t th{color:var(--mute);font-weight:500;font-size:12.5px}.bk-t td b{color:var(--amber2)}
+.bk-opt{display:flex;gap:12px;align-items:center;margin:10px 0}.bk-opt .btn{flex:none;width:260px}.bk-opt span{color:var(--mute);font-size:13.5px}
+@media (max-width:600px){ .bk-opt{flex-direction:column;align-items:stretch}.bk-opt .btn{width:auto} }
+.lv-step{display:inline-flex;align-items:center;gap:6px;margin-left:8px}.lv-step b{font-size:13px;color:var(--ink);font-weight:600;min-width:70px;text-align:center}
+.lv-step button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:17px;line-height:1;cursor:pointer;padding:0}.lv-step button:disabled{opacity:.3;cursor:default}
+.lv-hint{display:block;font-size:12px;color:var(--mute);margin-top:6px}
 .ear-stage{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px}
 .ear-q{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:44px;background:var(--panel2);border:2px solid var(--line)}
 .ear-q.ok{border-color:var(--ok);color:var(--ok);background:rgba(121,201,123,.12)}
@@ -444,7 +451,7 @@ h2.sec{margin:12px 0 8px}
 .sp-card .meta b{color:var(--amber2)}
 .sp-prog{height:5px;border-radius:5px;background:var(--panel2);margin-top:8px;overflow:hidden}
 .sp-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--ok))}
-.sp-card.lock{opacity:.6}
+.sp-card.lock{opacity:.78}
 .sp-more{display:block;margin-top:8px;background:none;border:0;padding:4px 0;color:var(--amber2);font-size:13px;cursor:pointer}.sp-more:hover{text-decoration:underline}
 .sp-star{position:absolute;top:7px;right:7px;background:none;border:0;font-size:17px;color:#4a3f33;padding:2px 5px}
 .sp-star.on{color:var(--amber)}
@@ -967,7 +974,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.61</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.62</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -1000,6 +1007,9 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 /* ============ Datos base ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// Elegir el nivel a mano (todo está abierto): − y + al lado del nivel. La app igual sube sola cuando te va bien.
+const lvStep = (id, v, min, max, txt) => `<span class="lv-step"><button data-lvs="${id}" data-d="-1" title="Más fácil" ${v <= min ? 'disabled' : ''}>−</button><b>${txt}</b><button data-lvs="${id}" data-d="1" title="Más difícil" ${v >= max ? 'disabled' : ''}>+</button></span>`;
+function lvStepBind(id, v, min, max, set){ $$(`[data-lvs="${id}"]`).forEach(b => b.onclick = () => { const n = Math.max(min, Math.min(max, v + +b.dataset.d)); if (n !== v) set(n); }); }
 const NAMES = {
   en:  ['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'],
   lat: ['Do','Do#','Re','Mib','Mi','Fa','Fa#','Sol','Sol#','La','Sib','Si']
@@ -1024,7 +1034,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.61';
+const APP_V = 'v0.62';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1858,14 +1868,136 @@ VIEWS.home = () => {
     ${row('mastil', '🎯', 'Mástil', 'Dónde está cada nota · Formas CAGED, escalas y arpegios en todo el mástil')}
     ${row('oido', '👂', 'Oído', 'Reconocer notas, intervalos y acordes')}
     ${row('herr', '🛠️', 'Afinador y acordes', 'Herramientas para cuando las necesites')}
+    ${row('copia', '💾', 'Copia de seguridad', 'Guardá tus registros en un archivo para no perderlos o pasarlos a otro equipo')}
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.61 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.62 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
   $$('[data-step]', view).forEach(b => b.onclick = () => todayGoStep(+b.dataset.step));
+  return {};
+};
+/* ============ Copia de seguridad: todo tu avance en un archivo (sin los audios de Sacar temas) ============ */
+// No van en la copia las cosas de cada equipo: micrófono, latencia, paneles abiertos, el plan del día y la fecha de la última copia
+const BK_SKIP = k => /^(micdev|gate|dock|rtHitE|rtLat_.*|spView|tecOpen|progOpen|progX|fgView|today|bkLast)$/.test(k);
+function bkCollect(){
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++){
+    const K = localStorage.key(i); if (!K || !K.startsWith('gtr.')) continue;
+    const k = K.slice(4); if (BK_SKIP(k)) continue;
+    try { data[k] = JSON.parse(localStorage.getItem(K)); } catch (e){}
+  }
+  return { app:'Guitar Flow', tipo:'copia', v:1, ver:APP_V, fecha:new Date().toISOString(), data };
+}
+const bkIsO = x => x && typeof x === 'object' && !Array.isArray(x);
+const bkUnion = (a, b) => { const seen = new Set(), out = []; (a || []).concat(b || []).forEach(x => { const j = JSON.stringify(x); if (!seen.has(j)){ seen.add(j); out.push(x); } }); return out; };
+// Lo mejor de los dos: el número mayor, "hecho" si en alguno está hecho
+function bkMax(a, b){
+  if (a == null) return b; if (b == null) return a;
+  if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
+  if (typeof a === 'boolean' && typeof b === 'boolean') return a || b;
+  if (bkIsO(a) && bkIsO(b)){ const o = { ...a }; Object.keys(b).forEach(k => o[k] = bkMax(a[k], b[k])); return o; }
+  return a;
+}
+// Lo de este equipo manda; de la copia se suma lo que falta (ajustes, repasos, etc.)
+function bkFill(a, b){
+  if (a == null) return b;
+  if (bkIsO(a) && bkIsO(b)){ const o = { ...a }; Object.keys(b).forEach(k => o[k] = bkFill(a[k], b[k])); return o; }
+  return a;
+}
+const bkPerId = (a, b, f) => { const o = { ...(b || {}), ...(a || {}) }; if (a && b) Object.keys(b).forEach(k => { if (a[k] != null && b[k] != null) o[k] = f(a[k], b[k]); }); return o; };
+const bkById = (a, b, pick) => { const m = new Map(); (a || []).forEach(x => m.set(x.id, x)); (b || []).forEach(x => { const o = m.get(x.id); m.set(x.id, o ? pick(o, x) : x); }); return [...m.values()]; };
+const bkByDate = (x, y, n) => bkUnion(x, y).sort((p, q) => p.d < q.d ? -1 : p.d > q.d ? 1 : 0).slice(-n);
+const BK_RULE = {
+  days: (a, b) => [...new Set((a || []).concat(b || []))].sort().slice(-400),
+  spRec: (a, b) => bkPerId(a, b, (x, y) => (y.rec || 0) > (x.rec || 0) ? y : x),
+  spHist: (a, b) => bkPerId(a, b, (x, y) => { const m = {}; x.concat(y).forEach(([d, v]) => m[d] = Math.max(m[d] || 0, v)); return Object.entries(m).sort((p, q) => p[0] < q[0] ? -1 : 1).slice(-120); }),
+  spCurveH: (a, b) => bkPerId(a, b, (x, y) => bkByDate(x, y, 30)),
+  spSess: (a, b) => bkPerId(a, b, (x, y) => bkByDate(x, y, 12)),
+  apStats: (a, b) => bkPerId(a, b, (x, y) => (y[1] || 0) > (x[1] || 0) ? y : x),
+  temas: (a, b) => bkById(a, b, (x, y) => (y.last || 0) > (x.last || 0) ? y : x).sort((p, q) => (q.last || 0) - (p.last || 0)).slice(0, 12),
+  spSongs: (a, b) => bkById(a, b, x => x),
+  spFav: bkUnion, chFav: bkUnion
+};
+['xp','best1','best2','best3stars','g3boxStars','apLevel','intLevel','chLevel','melLen','rtMax','spLvl','camDone','camStep','startLvl'].forEach(k => BK_RULE[k] = bkMax);
+function bkApply(data, mode){
+  if (mode === 'rep'){
+    const K = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith('gtr.') && !BK_SKIP(k.slice(4))) K.push(k); }
+    K.forEach(k => { try { localStorage.removeItem(k); } catch (e){} });
+    Object.keys(data).forEach(k => { if (!BK_SKIP(k)) store.set(k, data[k]); });
+  } else {
+    Object.keys(data).forEach(k => { if (BK_SKIP(k)) return; const f = BK_RULE[k] || bkFill; store.set(k, f(store.get(k, null), data[k])); });
+  }
+  try { localStorage.removeItem('gtr.today'); } catch (e){}
+}
+function bkSum(d){
+  const n = x => x && typeof x === 'object' ? Object.values(x).filter(Boolean).length : 0;
+  return { xp:d.xp || 0, lecc:n(d.camDone), recs:Object.values(d.spRec || {}).filter(r => r && r.rec).length, dias:(d.days || []).length, temas:(d.temas || []).length };
+}
+const bkLocal = () => { const d = {}; ['xp','camDone','spRec','days','temas'].forEach(k => d[k] = store.get(k, null)); return d; };
+VIEWS.copia = () => {
+  const head = `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>TUS REGISTROS</small>Copia de seguridad</h2></div>`;
+  const fD = iso => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('es', { day:'numeric', month:'numeric', year:'numeric' }) + ' ' + d.toLocaleTimeString('es', { hour:'2-digit', minute:'2-digit' }); };
+  function main(msg, ok){
+    const last = store.get('bkLast', null), L = bkSum(bkLocal());
+    view.innerHTML = head + `<p class="hm-intro">Tu avance se guarda solo en este equipo. Con una copia lo tenés en un archivo: si se borra algo lo recuperás, y también te sirve para pasarlo de la PC al celular (o al revés).</p>
+      ${msg ? `<div class="cm-fb ${ok ? 'ok' : 'bad'}">${msg}</div>` : ''}
+      <div class="panel bk-p">
+        <h3>💾 Guardar una copia</h3>
+        <p>Guarda tus lecciones, XP, récords y gráficos de Velocidad, niveles, acordes guardados, ajustes y la lista de Sacar temas con sus marcadores y loops. <b>Los audios no van</b>: si cargás el mismo archivo otra vez, se reconectan solos con sus marcadores.</p>
+        <p class="bk-now">En este equipo: <b>${L.lecc}</b> lecciones · <b>${L.xp}</b> XP · <b>${L.recs}</b> récords de Velocidad · <b>${L.dias}</b> días de práctica · <b>${L.temas}</b> ${L.temas === 1 ? 'tema' : 'temas'}</p>
+        <div class="r-btns" style="justify-content:flex-start"><button class="btn big" id="bkSave">💾 Guardar copia</button>${navigator.canShare ? `<button class="btn ghost" id="bkShare">📤 Mandar (WhatsApp, Drive…)</button>` : ''}</div>
+        <p class="hint">${last ? 'Última copia desde este equipo: ' + fD(last) + '.' : 'Todavía no guardaste ninguna copia desde este equipo.'} En la PC se guarda en Descargas; en el celular, en Descargas o donde elijas al mandarla.</p>
+      </div>
+      <div class="panel bk-p">
+        <h3>📂 Recuperar una copia</h3>
+        <p>Elegí el archivo de la copia (empieza con <b>guitar-flow-copia</b>). Antes de cambiar nada te muestro qué tiene.</p>
+        <label class="btn" for="bkFile" style="margin-top:6px">📂 Elegir archivo</label><input type="file" id="bkFile" accept=".json,application/json" hidden>
+      </div>`;
+    const file = () => { const bk = bkCollect(); return { bk, name:`guitar-flow-copia-${dkey(new Date())}.json`, blob:new Blob([JSON.stringify(bk)], { type:'application/json' }) }; };
+    $('#bkSave').onclick = () => {
+      const { name, blob } = file(), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      store.set('bkLast', new Date().toISOString()); main(`✓ Copia guardada: <b>${name}</b>`, true);
+    };
+    if ($('#bkShare')) $('#bkShare').onclick = async () => {
+      const { name, blob } = file(), f = new File([blob], name, { type:'application/json' });
+      if (!navigator.canShare({ files:[f] })){ toast('Este equipo no deja mandar archivos desde acá: usá "Guardar copia"'); return; }
+      try { await navigator.share({ files:[f], title:'Copia de Guitar Flow' }); store.set('bkLast', new Date().toISOString()); main('✓ Copia lista para mandar', true); }
+      catch (e){ if (e && e.name !== 'AbortError') toast('No se pudo mandar: usá "Guardar copia"'); }
+    };
+    $('#bkFile').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { let bk = null; try { bk = JSON.parse(r.result); } catch (er){}
+        if (!bk || bk.app !== 'Guitar Flow' || !bkIsO(bk.data)) return main('Ese archivo no es una copia de Guitar Flow. Elegí el que empieza con <b>guitar-flow-copia</b>.');
+        preview(bk); };
+      r.onerror = () => main('No se pudo leer el archivo.');
+      r.readAsText(f);
+    };
+  }
+  function preview(bk){
+    const C = bkSum(bk.data), L = bkSum(bkLocal()), tr = (t, c, l) => `<tr><td>${t}</td><td><b>${c}</b></td><td>${l}</td></tr>`;
+    let sure = false;
+    view.innerHTML = head + `<div class="panel bk-p">
+      <h3>📂 Copia del ${fD(bk.fecha)}</h3>
+      <table class="bk-t"><tr><th></th><th>En la copia</th><th>En este equipo</th></tr>
+        ${tr('Lecciones hechas', C.lecc, L.lecc)}${tr('XP', C.xp, L.xp)}${tr('Récords de Velocidad', C.recs, L.recs)}${tr('Días de práctica', C.dias, L.dias)}${tr('Temas (sin audio)', C.temas, L.temas)}</table>
+      <div class="bk-opt"><button class="btn big" id="bkMix">🔀 Combinar (recomendado)</button><span>Junta las dos cosas y se queda con lo mejor de cada una: el récord más alto, todas las lecciones hechas, el XP mayor. No perdés nada de ningún lado. Los ajustes de este equipo (afinación, nombres de notas, sonido) se mantienen.</span></div>
+      <div class="bk-opt"><button class="btn ghost" id="bkRep">Reemplazar todo</button><span>Este equipo queda exactamente como estaba en la copia. Lo que hiciste acá después de esa fecha se pierde.</span></div>
+      <button class="btn ghost" id="bkNo" style="margin-top:6px">Cancelar</button></div>`;
+    const done = t => { toast(t); setTimeout(() => location.reload(), 900); };
+    $('#bkMix').onclick = () => { bkApply(bk.data, 'mix'); done('✓ Copia combinada'); };
+    $('#bkRep').onclick = () => {
+      if (!sure){ sure = true; $('#bkRep').textContent = '¿Seguro? Tocá de nuevo para reemplazar'; return; }
+      bkApply(bk.data, 'rep'); done('✓ Copia recuperada');
+    };
+    $('#bkNo').onclick = () => main();
+  }
+  main();
   return {};
 };
 VIEWS.herr = () => {
@@ -2516,7 +2648,7 @@ VIEWS.ear1 = () => {
     <div class="panel setup">
       <p class="lead">Suena una nota sola, sin ninguna referencia, y tenés que decir cuál es. Arrancás con pocas notas y se suma una nueva cuando acertás 9 de cada 10. Es entrenamiento de a poquito: unos minutos por día rinden más que una hora de golpe.</p>
       <div class="ap-pool">${pool().map(pc => `<span class="chip ap-n">${N(pc)}${acc(pc) != null ? `<small>${acc(pc)}%</small>` : ''}</span>`).join('')}
-        <span class="ap-lvl">${lvl} de 12 notas</span></div>
+        ${lvStep('ap', lvl, 2, 12, lvl + ' de 12 notas')}<span class="lv-hint">Se suma una nota sola cuando acertás 9 de 10. Con − y + elegís vos cuántas.</span></div>
       <div class="opts" style="margin-top:12px">
         <div class="opt"><span>Borrador</span>${chips('wipe', [['1','Sí'],['0','No']], wipe ? '1' : '0')}</div>
       </div>
@@ -2527,6 +2659,7 @@ VIEWS.ear1 = () => {
       </div>
     </div>`;
     bindChips(view, (k, v) => { wipe = v === '1'; store.set('apWipe', wipe); });
+    lvStepBind('ap', lvl, 2, 12, n => { lvl = n; recent = []; store.set('apLevel', lvl); store.set('apRecent', recent); setup(); });
     $('#start').onclick = start;
     $('#review').onclick = () => {
       if (!S.sound) return noSound();
@@ -2659,11 +2792,12 @@ VIEWS.ear2 = () => {
   function intSetup(){
     $('#pane').innerHTML = `<div class="panel setup">
       <p class="lead">Suenan dos notas y decís qué distancia hay entre ellas. Es la base para sacar temas de oído: con esto reconocés un power chord, un riff o el salto de una melodía. Arrancás con 3 intervalos y se suman más cuando acertás 9 de cada 10.</p>
-      <div class="ap-pool">${ipool().map(x => `<span class="chip">${x.n}</span>`).join('')}<span class="ap-lvl">${ilvl} de 12</span></div>
+      <div class="ap-pool">${ipool().map(x => `<span class="chip">${x.n}</span>`).join('')}${lvStep('int', ilvl, 2, 12, ilvl + ' de 12')}<span class="lv-hint">Con − y + elegís vos cuántos intervalos entran.</span></div>
       <div class="opts" style="margin-top:12px"><div class="opt"><span>Cómo suenan</span>${chips('imode', [['up','Una después de otra'],['tog','Juntas']], imode)}</div></div>
       <div class="r-btns" style="justify-content:flex-start;margin-top:14px"><button class="btn big" id="start">Empezar · 15</button>
       <button class="btn ghost" id="review">🔊 Escuchar cada intervalo</button></div></div>`;
     bindChips(view, (k, v) => { imode = v; store.set('intMode', v); });
+    lvStepBind('int', ilvl, 2, 12, n => { ilvl = n; irecent = []; store.set('intLevel', ilvl); store.set('intRecent', irecent); intSetup(); });
     $('#start').onclick = intStart;
     $('#review').onclick = () => {
       if (!S.sound) return noSound();
@@ -2712,9 +2846,10 @@ VIEWS.ear2 = () => {
   function mmSetup(){
     $('#pane').innerHTML = `<div class="panel setup">
       <p class="lead">Suena un acorde, primero nota por nota y después junto, y decís de qué tipo es. Arranca con mayor o menor: el mayor suena más abierto y "luminoso"; el menor, más oscuro, como muchos temas de grunge. Cuando acertás 9 de cada 10 se suman tipos nuevos: el power chord, los de séptima y más.</p>
-      <div class="ap-pool">${cpool().map(c => `<span class="chip">${c.n}</span>`).join('')}<span class="ap-lvl">${clvl} de ${CH.length}</span></div>
+      <div class="ap-pool">${cpool().map(c => `<span class="chip">${c.n}</span>`).join('')}${lvStep('ch', clvl, 2, CH.length, clvl + ' de ' + CH.length)}<span class="lv-hint">Con − y + elegís vos cuántos tipos entran.</span></div>
       <div class="r-btns" style="justify-content:flex-start;margin-top:14px"><button class="btn big" id="start">Empezar · 15</button>
       <button class="btn ghost" id="review">🔊 Escuchar cada tipo</button></div></div>`;
+    lvStepBind('ch', clvl, 2, CH.length, n => { clvl = n; crecent = []; store.set('chLevel', clvl); store.set('chRecent', crecent); mmSetup(); });
     $('#start').onclick = mmStart;
     $('#review').onclick = () => { if (!S.sound) return noSound(); cpool().forEach((c, i) => { later(() => toast(c.n), i * 2700); playChord(45, c.iv, i * 2.7); }); };
   }
@@ -2753,8 +2888,9 @@ VIEWS.ear2 = () => {
   function melSetup(){
     $('#pane').innerHTML = `<div class="panel setup">
       <p class="lead">Suena una melodía corta. Te digo cuál es la primera nota y vos buscás las demás ${MIC.on ? '<b>tocándolas en la guitarra</b> (o tocando el mástil de acá abajo)' : 'en el mástil de acá abajo (o tocándolas en la guitarra si activás el 🎤)'}. Es tocar de oído en chiquito. Las melodías salen de la pentatónica menor, la escala de casi todos los solos de grunge.</p>
-      <div class="ap-pool"><span class="chip">${mlen} notas por melodía</span><span class="ap-lvl">sube cuando sacás 4 de 5 casi sin errores</span></div>
+      <div class="ap-pool">${lvStep('mel', mlen, 3, 6, mlen + ' notas')}<span class="lv-hint">Sube sola cuando sacás 4 de 5 casi sin errores. Con − y + elegís vos el largo.</span></div>
       <div class="r-btns" style="justify-content:flex-start;margin-top:14px"><button class="btn big" id="start">Empezar · 5 melodías</button></div></div>`;
+    lvStepBind('mel', mlen, 3, 6, n => { mlen = n; store.set('melLen', mlen); melSetup(); });
     $('#start').onclick = melStart;
   }
   function melStart(){
@@ -3572,7 +3708,7 @@ const SPEX = (() => {
       desc:'El final clásico de cada vuelta de blues: la 1ª cuerda queda fija en el traste 5 y la 3ª baja de a un traste (8, 7, 6, 5). Termina en Mi, que te lleva de vuelta al principio.',
       tip:'El dedo 1 hace de cejilla chica en el traste 5; los otros dedos bajan por la 3ª cuerda.',
       notes: [chord([[1,5,1],[3,8,4]]), chord([[1,5,1],[3,7,3]]), chord([[1,5,1],[3,6,2]]), chord([[1,5,1],[3,5,1]]), nt(5,7,3,{ len:4, vib:true })] },
-    // ===== Niveles nuevos (v0.61): se agregan al final de cada familia para no mover los niveles que ya tenías =====
+    // ===== Niveles agregados en v0.60 (el orden de dificultad dentro de cada familia lo da ORD, más abajo) =====
     // Cromático
     { id:'c5', fam:'crom', name:'Araña 1-4-2-3', r0:55, goal:85, npb:4, win:[4,9], pick:'alt',
       desc:'El orden más incómodo: 1, 4, 2, 3 en cada cuerda, de la 6ª a la 1ª y vuelta. Obliga a cada dedo a moverse solo.',
@@ -5059,7 +5195,7 @@ VIEWS.spx = () => {
     if (st.playSec > 20){ addXP(xp); markPracticed(); }
     const last = quick && quick.i >= quick.list.length - 1;
     const tips = [];
-    if (st.unlocked) tips.push(`🔓 <b>Se abrió el nivel ${st.unlocked.lvl} de ${SPF[ex.fam]}:</b> ${esc(st.unlocked.name)}`);
+    if (st.unlocked) tips.push(`⭐ <b>Pasaste la meta. Ahora te recomendamos el nivel ${st.unlocked.lvl} de ${SPF[ex.fam]}:</b> ${esc(st.unlocked.name)}`);
     const cv = saveCurve(), np = countPractice();
     if (cv) tips.push(cv.prev ? `📐 <b>Curva nueva:</b> techo ${cv.prev.t} → <b>${cv.now.t}</b> · trabajo ${cv.prev.w} → <b>${cv.now.w}</b>. Desde ahora la práctica corre sola con esta curva.`
       : `📐 <b>Tu curva quedó guardada:</b> techo <b>${cv.now.t}</b> · trabajo <b>${cv.now.w}</b>. La próxima vez la práctica corre sola.`);
@@ -5295,7 +5431,7 @@ VIEWS.ritmo = () => {
   let inp = store.get('rtIn', 'gtr'), tab = store.get('rtTab', 'leer');
   let lv = store.get('rtLv', 0), maxLv = store.get('rtMax', 0);
   const G = CAM_RET.on && CAM_RET.kind === 'ritmo'; CAM_RET.on = false;
-  if (G){ lv = Math.min(CAM_RET.lv, maxLv + 1); tab = 'leer'; }
+  if (G){ lv = CAM_RET.lv; tab = 'leer'; }
   let pat = rtPattern(lv), run = null, timer = 0, raf = 0, SG = null;
   const lat = () => store.get('rtLat_' + inp, null);
   const outLat = () => (AC && (AC.outputLatency || AC.baseLatency)) || 0;
@@ -5332,10 +5468,10 @@ VIEWS.ritmo = () => {
     $('#rtPane').innerHTML = `<div class="panel" id="sgHost"></div>`;
     SG = strumPlayer($('#sgHost'), { pat:store.get('sgPat', 'pop'), pats:STRUMS.map(x => x.id), progs:SG_PROGS, chords:SG_PROGS[store.get('sgProg', 0)] || SG_PROGS[0], bars:8, base:'pop', baseChoice:true, remember:true });
   }
-  const lvChips = () => `<div class="chips rt-lv">${RT_LV.map((L, i) => `<button data-lv="${i}" class="${i === lv ? 'on' : ''}">${i + 1} · ${L.n}${i > maxLv + 1 ? ' 🔒' : ''}</button>`).join('')}</div>`;
+  const lvChips = () => `<div class="chips rt-lv">${RT_LV.map((L, i) => `<button data-lv="${i}" class="${i === lv ? 'on' : ''}">${i + 1} · ${L.n}${i === Math.min(maxLv, RT_LV.length - 1) && i !== lv ? ' ⭐' : ''}</button>`).join('')}</div>`;
   const bindLv = again => $$('.rt-lv [data-lv]').forEach(b => b.onclick = () => {
     const i = +b.dataset.lv;
-    if (i > maxLv + 1){ toast('Primero el nivel ' + (maxLv + 1)); return; }
+    if (i > maxLv + 1) toast('Te recomendamos antes el nivel ' + (maxLv + 1) + ', pero dale si querés');
     lv = i; store.set('rtLv', lv); pat = rtPattern(lv); again();
   });
   const tipHTML = () => inp === 'gtr'
@@ -5541,8 +5677,8 @@ VIEWS.ritmo = () => {
     // sube de nivel: dos rondas seguidas de 85% o más
     let up = '';
     const hist = store.get('rtHist', {}), h = (hist[lv] || []).concat([pct]).slice(-5); hist[lv] = h; store.set('rtHist', hist);
-    if (h.length >= 2 && h.slice(-2).every(x => x >= 85) && lv === maxLv && maxLv < RT_LV.length - 1){
-      maxLv++; store.set('rtMax', maxLv); up = `🔓 ¡Nivel ${maxLv + 1} desbloqueado: ${RT_LV[maxLv].n}!`; confetti();
+    if (h.length >= 2 && h.slice(-2).every(x => x >= 85) && lv >= maxLv && lv < RT_LV.length - 1){
+      maxLv = lv + 1; store.set('rtMax', maxLv); up = `⭐ ¡Pasaste! Ahora te recomendamos el nivel ${maxLv + 1}: ${RT_LV[maxLv].n}`; confetti();
     } else if (stars === 3) sfx('win');
     const bleedMsg = inp === 'gtr' && ex > 2 && bleed > (store.get('rtHitE', null) || 1) * 0.3 ? '🔈 El micrófono escucha bastante el click. Si te marca golpes que no hiciste, bajá el volumen o usá auriculares.' : '';
     if (G){ CAM_RET.done = true; CAM_RET.ok = CAM_RET.ok || pct >= 60; }
