@@ -1,5 +1,5 @@
 // Guitar Flow: primero busca la versión nueva en internet; si no hay conexión (o tarda mucho), usa la guardada.
-const CACHE = 'guitar-flow-v64';
+const CACHE = 'guitar-flow-v65';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './soundtouch.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

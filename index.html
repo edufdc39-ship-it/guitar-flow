@@ -951,7 +951,11 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 .tm-mk{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid rgba(108,196,240,.45);background:rgba(108,196,240,.1);color:var(--ink);cursor:pointer}
 .tm-mk small{color:var(--mute)}.tm-mk.add{border-color:var(--line);background:none;color:var(--mute)}
 .tm-mk.ed{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 8px}.tm-mk.ed input{background:none;border:0;color:var(--ink);font:inherit;width:110px}
-.tm-tr{display:grid;gap:10px}.tm-time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;margin-left:6px}
+.tm-tr{display:grid;gap:10px}
+.tm-tp{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.tm-tp .btn{min-height:48px}.tm-tp .btn.ghost{min-width:56px;font-size:17px}.tm-tp #tmHome,.tm-tp #tmStop{font-size:20px}.tm-tp #tmPlay{min-width:170px}
+.tm-tpt{display:flex;justify-content:center;align-items:baseline;gap:14px;flex-wrap:wrap}.tm-keys{font-size:12px;color:var(--mute)}
+@media (pointer:coarse){ .tm-keys{display:none} }
+@media (max-width:420px){ .tm-tp{gap:5px}.tm-tp .btn.ghost{min-width:0;padding-left:10px;padding-right:10px}.tm-tp #tmPlay{min-width:0;flex:1 1 100%;order:-1}.tm-tp #tmPlay kbd{display:none} }.tm-time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;margin-left:6px}
 .tm-abv{font-variant-numeric:tabular-nums;font-size:14px;min-width:70px}
 .btn.on{border-color:var(--amber);color:var(--amber2)}
 .tm-big{font-size:18px;min-width:52px}
@@ -974,7 +978,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.63</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.64</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -1034,7 +1038,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.63';
+const APP_V = 'v0.64';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1881,7 +1885,7 @@ VIEWS.home = () => {
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.63 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.64 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
@@ -9524,7 +9528,8 @@ VIEWS.temas = () => {
         <canvas id="tmWave" class="tm-wave"></canvas>
         <div class="tm-mks" id="tmMks"></div>
         <div class="tm-tr">
-          <div class="tm-row"><button class="btn ghost" id="tmRw" title="Atrás 5 s (←)">⏪ 5 s</button><button class="btn big" id="tmPlay">▶ Tocar <kbd>Espacio</kbd></button><button class="btn ghost" id="tmFw" title="Adelante 5 s (→)">5 s ⏩</button><span class="tm-time" id="tmTime"></span></div>
+          <div class="tm-tp"><button class="btn ghost" id="tmHome" title="Al principio (tecla Inicio)">⏮</button><button class="btn ghost" id="tmRw" title="Atrás 5 s (←)">⏪ 5 s</button><button class="btn big" id="tmPlay">▶ Tocar <kbd>Espacio</kbd></button><button class="btn ghost" id="tmFw" title="Adelante 5 s (→)">5 s ⏩</button><button class="btn ghost" id="tmStop" title="Stop: para y vuelve al principio (S)">⏹</button></div>
+          <div class="tm-tpt"><span class="tm-time" id="tmTime"></span><span class="tm-keys">Teclas: Espacio tocar/pausa · ← → 5 s · Inicio al principio · S stop</span></div>
           <div class="tm-row tm-ab"><button class="btn ghost" id="tmA">Marcar A</button><span class="tm-abv" id="tmAv"></span><button class="btn ghost" id="tmB">Marcar B</button><span class="tm-abv" id="tmBv"></span><button class="btn ghost ${m.loop ? 'on' : ''}" id="tmLoop">🔁 Repetir A-B</button></div>
         </div>
         <p class="cm-note tm-help">Arrastrá sobre la onda para elegir el pedacito a repetir, o tocá en la onda para ir a ese momento.</p>
@@ -9626,6 +9631,12 @@ VIEWS.temas = () => {
     $('#tmBack').onclick = () => list();
     $('#tmPlay').onclick = () => playing ? pause() : play();
     $('#tmRw').onclick = () => seek(now() - 5);
+    // Al principio (o a A si el loop está prendido): si estaba sonando, sigue sonando desde ahí. Stop: para y queda ahí.
+    const startAt = () => m.loop && m.A != null ? m.A : 0;
+    const toStart = () => { seek(startAt()); save(); };
+    const stop = () => { pause(); seek(startAt()); save(); };
+    $('#tmHome').onclick = toStart;
+    $('#tmStop').onclick = stop;
     $('#tmFw').onclick = () => seek(now() + 5);
     $('#tmSp').oninput = e => { m.speed = +e.target.value; applySpeed(); };
     $('#tmUp').onclick = () => { m.up = !m.up; $('#tmUp').classList.toggle('on', m.up); save(); };
@@ -9646,6 +9657,8 @@ VIEWS.temas = () => {
         if (e.code === 'Space'){ if (!e.repeat) $('#tmPlay').click(); return true; }
         if (e.code === 'ArrowLeft'){ seek(now() - 5); return true; }
         if (e.code === 'ArrowRight'){ seek(now() + 5); return true; }
+        if (e.code === 'Home'){ toStart(); return true; }
+        if (e.code === 'KeyS'){ stop(); return true; }
         if (e.code === 'KeyA'){ $('#tmA').click(); return true; }
         if (e.code === 'KeyB'){ $('#tmB').click(); return true; }
         if (e.code === 'KeyL'){ $('#tmLoop').click(); return true; }
