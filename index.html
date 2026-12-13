@@ -902,13 +902,25 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
   .cm-nav{position:sticky;bottom:0;background:var(--bg);padding:8px 0;z-index:5}
   .cm-nav #cmSkip{font-size:12px;padding:6px 8px}
 }
+.mn{display:block;width:100%;max-width:520px;margin:8px 0 2px;background:#17130f;border:1px solid var(--line);border-radius:12px;padding:4px}
+.mt{display:block;width:100%;max-width:260px}
+.ans .mt{pointer-events:none}
+.cm-fb .mt{display:inline-block;max-width:200px;vertical-align:middle}
+.sh-info{font-size:14px;color:var(--mute);margin:10px 2px 6px}.sh-info b{color:var(--ink);font-size:16px}
+.sh-all button{font-size:13px}
+.boardwrap.sm{margin-bottom:10px}
+.sg-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:10px 0}
+.sg-ex{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#1d1813;border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);cursor:pointer;font:inherit}
+.sg-ex:hover{border-color:var(--amber)}.sg-ex small{font-size:11px;letter-spacing:.06em;color:var(--mute);font-weight:700}.sg-ex b{font-size:16px}.sg-ex span{font-size:13px;color:var(--mute)}.sg-ex i{font-style:normal;color:var(--amber);font-weight:700;font-size:13px;margin-top:4px}
+.cm-note{font-size:13px;color:var(--mute);margin:6px 0}
+.cm-info.sm p{font-size:14px;margin:4px 0}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.55</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.56</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -965,7 +977,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.55';
+const APP_V = 'v0.56';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1744,9 +1756,10 @@ const CAMINO = [
   { n:1, t:'Primeros pasos', d:'De cero a tus primeros acordes y a tocar con una base.' },
   { n:2, t:'Tocar temas', d:'Power chords, cejillas, rasgueos, arpegios y capo.' },
   { n:3, t:'Entender y solear', d:'Tonalidad, escalas e improvisar sobre bases.' },
-  { n:4, t:'Leer partitura', d:'Del pentagrama a la guitarra: notas, ritmo, alteraciones y armadura.' }
+  { n:4, t:'Leer partitura', d:'Del pentagrama a la guitarra: notas, ritmo, alteraciones y armadura.' },
+  { n:5, t:'Avanzado', d:'Todo el mástil (CAGED y 3 notas por cuerda), arpegios, modos, legato, sweep, tapping y sacar solos de oído.' }
 ];
-const etq = e => e === 4 ? 'LEER PARTITURA' : 'ETAPA ' + e;
+const etq = e => e === 4 ? 'LEER PARTITURA' : e === 5 ? 'AVANZADO' : 'ETAPA ' + e;
 function hmRevHTML(){
   const favs = chFavs(), due = chDue(), qd = qDue().length;
   if (qd) return `<div class="hm-k" style="margin-top:12px">REPASO DEL DÍA <span>${qd + due.length} para hoy</span></div><button class="hm-ch hm-rev" data-go="repaso">🔁 Repasar (${qd + due.length})</button>`;
@@ -1800,7 +1813,7 @@ VIEWS.home = () => {
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.55 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.56 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
@@ -4122,7 +4135,8 @@ VIEWS.spx = () => {
   const famTxt = ex.song ? 'MIS TEMAS' : `${SPF[ex.fam].toUpperCase()} · NIVEL ${ex.lvl} DE ${ex.nLv}`;
   const kindTxt = { down2:'bajando a tu tempo de trabajo', fix:'tempo fijo', cue:'escuchá el pulso: ahora viene el ejemplo', demo:'🔊 escuchá: así se toca', count:'te toca a vos',  climb:'subiendo', down:'bajando: Espacio cuando salga limpio', burst:'⚡ tu techo: soltate, puede salir sucio', rest:'respirá', work:'tu tempo: 45 segundos y termina solo' };
 
-  view.innerHTML = `<div class="ghead sp-head"><button class="back" data-go="speed">← Velocidad</button>
+  const fromCam = CAM_RET.on && CAM_RET.kind === 'speed';
+  view.innerHTML = `<div class="ghead sp-head">${fromCam ? '<button class="back" data-go="leccion">← Volver a la lección</button>' : '<button class="back" data-go="speed">← Velocidad</button>'}
     <h2><small>${famTxt}</small>${esc(ex.name)}</h2>
     ${quick ? `<span class="sp-qs">Sesión rápida · ${quick.i + 1} de ${quick.list.length}</span>` : ''}
     ${ex.song ? '' : `<div class="seg" id="spMode">${ex.lane ? '<button data-v="lane">Cuerdas</button>' : ''}<button data-v="board">Mástil</button><button data-v="tab">Tab</button></div>`}
@@ -6420,7 +6434,13 @@ const IMP_SCALES = {
   pM:{ n:'Pentatónica mayor', iv:[0, 2, 4, 7, 9], rel:9 },
   blues:{ n:'Blues', iv:[0, 3, 5, 6, 7, 10], rel:0, blue:6 },
   nat:{ n:'Menor natural', iv:[0, 2, 3, 5, 7, 8, 10], rel:0 },
-  maj:{ n:'Mayor', iv:[0, 2, 4, 5, 7, 9, 11], rel:9 }
+  maj:{ n:'Mayor', iv:[0, 2, 4, 5, 7, 9, 11], rel:9 },
+  dor:{ n:'Dórico', iv:[0, 2, 3, 5, 7, 9, 10], rel:0, adv:1 },
+  mix:{ n:'Mixolidio', iv:[0, 2, 4, 5, 7, 9, 10], rel:9, adv:1 },
+  lyd:{ n:'Lidio', iv:[0, 2, 4, 6, 7, 9, 11], rel:9, adv:1 },
+  phr:{ n:'Frigio', iv:[0, 1, 3, 5, 7, 8, 10], rel:0, adv:1 },
+  harm:{ n:'Menor armónica', iv:[0, 2, 3, 5, 7, 8, 11], rel:0, adv:1 },
+  arp:{ n:'Arpegio del acorde', iv:[0, 4, 7], rel:0, arp:true, adv:1 }
 };
 const BL = (a, b, c) => [a, a, a, a, b, b, a, a, c, b, a, c];
 const IMP_PROGS = {
@@ -6429,14 +6449,22 @@ const IMP_PROGS = {
     { id:'rock', n:'Rock menor', r:'i – VII – VI – VII', d:[[0, 'm'], [10, 'M'], [8, 'M'], [10, 'M']] },
     { id:'bal', n:'Balada menor', r:'i – VI – III – VII', d:[[0, 'm'], [8, 'M'], [3, 'M'], [10, 'M']] },
     { id:'ivv', n:'Menor clásica', r:'i – iv – v – i', d:[[0, 'm'], [5, 'm'], [7, 'm'], [0, 'm']] },
-    { id:'blues', n:'Blues menor (12)', r:'i · iv · v', d:BL([0, 'm'], [5, 'm'], [7, 'm']) }
+    { id:'blues', n:'Blues menor (12)', r:'i · iv · v', d:BL([0, 'm'], [5, 'm'], [7, 'm']) },
+    { id:'dor', n:'Dórico', r:'i7 – IV', d:[[0, 'm7'], [5, 'M']], adv:1 },
+    { id:'harm', n:'Menor armónica', r:'i – iv – V7 – i', d:[[0, 'm'], [5, 'm'], [7, '7'], [0, 'm']], adv:1 },
+    { id:'phr', n:'Frigio', r:'i – bII', d:[[0, 'm'], [1, 'M']], adv:1 },
+    { id:'jz', n:'Jazz menor', r:'iiø – V7 – i7', d:[[2, 'm7b5'], [7, '7'], [0, 'm7'], [0, 'm7']], adv:1 }
   ],
   M:[
     { id:'vamp', n:'Un solo acorde', r:'I', d:[[0, 'M']] },
     { id:'pop', n:'Pop', r:'I – V – vi – IV', d:[[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']] },
     { id:'rock', n:'Rock', r:'I – IV – V – IV', d:[[0, 'M'], [5, 'M'], [7, 'M'], [5, 'M']] },
     { id:'bal', n:'Balada', r:'I – vi – IV – V', d:[[0, 'M'], [9, 'm'], [5, 'M'], [7, 'M']] },
-    { id:'blues', n:'Blues (12)', r:'I7 · IV7 · V7', d:BL([0, '7'], [5, '7'], [7, '7']) }
+    { id:'blues', n:'Blues (12)', r:'I7 · IV7 · V7', d:BL([0, '7'], [5, '7'], [7, '7']) },
+    { id:'v7', n:'Un acorde con 7', r:'I7', d:[[0, '7']], adv:1 },
+    { id:'mix', n:'Mixolidio', r:'I – bVII', d:[[0, 'M'], [10, 'M']], adv:1 },
+    { id:'lyd', n:'Lidio', r:'Imaj7 – II', d:[[0, 'maj7'], [2, 'M']], adv:1 },
+    { id:'jz', n:'Jazz (ii–V–I)', r:'ii7 – V7 – Imaj7', d:[[2, 'm7'], [7, '7'], [0, 'maj7'], [0, 'maj7']], adv:1 }
   ]
 };
 const IMP_STY = {
@@ -6445,10 +6473,21 @@ const IMP_STY = {
   pop:{ n:'Pop', base:'pop', pat:'D-DU-UDU', bpm:88 },
   balada:{ n:'Balada', base:'balada', pat:'D---D-DU', bpm:68 },
   grunge:{ n:'Grunge', base:'grunge', pat:'D-D-DUD-', five:true, bpm:84 },
-  reggae:{ n:'Reggae', base:'reggae', pat:'-u-u-u-u', bpm:76 }
+  reggae:{ n:'Reggae', base:'reggae', pat:'-u-u-u-u', bpm:76 },
+  metal:{ n:'Metal', base:'rock', pat:'PPPPPPPP', five:true, bpm:110 },
+  jazz:{ n:'Jazz', base:'blues', pat:'D--D--D-', bpm:96 }
 };
 const DEGN = ['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'];
-const ROMAN = { 0:'I', 2:'II', 3:'III', 4:'III', 5:'IV', 7:'V', 8:'VI', 9:'VI', 10:'VII', 11:'VII' };
+const ROMAN = { 0:'I', 1:'bII', 2:'II', 3:'III', 4:'III', 5:'IV', 7:'V', 8:'VI', 9:'VI', 10:'VII', 11:'VII' };
+const romanOf = (o, id) => ROMAN[o] ? (['m', 'm7', 'm7b5'].includes(id) ? ROMAN[o].toLowerCase() : ROMAN[o]) + ({ '7':'7', m7:'7', maj7:'maj7', m7b5:'ø' }[id] || '') : '';
+// Arpegio del acorde que suena: sus notas dentro de la caja elegida (o en todo el mástil)
+function impArp(ch, cfg){
+  const pcs = impChordPcs(ch.pc, ch.id), o = open(), out = [];
+  let lo = 0, hi = 15;
+  if (cfg.box !== 'all'){ const bx = impBox(cfg.mode === 'M' ? 'pM' : 'pm', cfg.key, cfg.box); lo = Math.max(0, Math.min(...bx.map(n => n.f)) - 1); hi = Math.max(...bx.map(n => n.f)) + 1; }
+  for (let s = 0; s < 6; s++) for (let f = lo; f <= hi; f++) if (pcs.includes(pcOf(o[s] + f))) out.push({ s, f });
+  return out;
+}
 // Los 12 puntos de una caja de la pentatónica (la forma sale de la pentatónica menor de la "relativa")
 function impBox(sc, key, box){
   const S0 = IMP_SCALES[sc], tp = pcOf(key + S0.rel), pent = [0, 3, 5, 7, 10].map(i => pcOf(tp + i)), o = open();
@@ -6512,7 +6551,12 @@ function jamCore(cfg){
     cfg, bar:-1, phrase:null,
     prog(){ return (IMP_PROGS[cfg.mode] || IMP_PROGS.m).find(p => p.id === cfg.prog) || IMP_PROGS[cfg.mode][1]; },
     chordAt(b){ const d = S.prog().d, [o, id] = d[((b % d.length) + d.length) % d.length]; return { pc:pcOf(cfg.key + o), id, o }; },
-    pool(){ const bx = cfg.box === 'all' ? 0 : cfg.box; return impNotes(cfg.scale === 'nat' || cfg.scale === 'maj' ? (cfg.scale === 'maj' ? 'pM' : 'pm') : cfg.scale, cfg.key, bx); },
+    pool(b){
+      const bx = cfg.box === 'all' ? 0 : cfg.box;
+      if (IMP_SCALES[cfg.scale] && IMP_SCALES[cfg.scale].arp) return impArp(S.chordAt(b || 0), Object.assign({}, cfg, { box:bx }));
+      if (IMP_SCALES[cfg.scale] && IMP_SCALES[cfg.scale].adv) return impNotes(cfg.scale, cfg.key, bx);
+      return impNotes(cfg.scale === 'nat' || cfg.scale === 'maj' ? (cfg.scale === 'maj' ? 'pM' : 'pm') : cfg.scale, cfg.key, bx);
+    },
     events(b, tb, spb){
       const evs = [], sty = IMP_STY[cfg.style] || IMP_STY.rock, st = BASES[sty.base], ch = S.chordAt(b), sw = !!st.sw;
       const slot = spb / 2, ts = k => tb + k * slot + (sw && k % 2 ? spb / 6 : 0);
@@ -6524,7 +6568,7 @@ function jamCore(cfg){
       }
       const solo = cfg.solo, cyc = b % 4;
       if (solo === 'demo' || (solo === 'qa' && cyc < 2)){
-        if (b % 2 === 0) S.phrase = impPhrase(S.pool(), impChordPcs(S.chordAt(b + 1).pc, S.chordAt(b + 1).id), cfg.key);
+        if (b % 2 === 0) S.phrase = impPhrase(S.pool(b + 1), impChordPcs(S.chordAt(b + 1).pc, S.chordAt(b + 1).id), cfg.key);
         if (S.phrase) S.phrase[b % 2].forEach(({ at, n }) => evs.push({ t:ts(at), sn:n, slot, end:ts(Math.min(8, at + n.len)) }));
       }
       return evs;
@@ -6538,7 +6582,7 @@ function jamFire(e, ctx){
   if (e.f) e.f(e.t);
   if (e.m) bassNote(e.m, e.t);
   if (e.g) strumAt(e.g.v, e.t, e.g.k, (e.g.a ? 1.06 : 1) * (e.g.vol || 1));
-  if (e.sn) spPlayNote(Object.assign({}, e.sn), e.t, e.slot, 1.4);
+  if (e.sn) spPlayNote(Object.assign({}, e.sn), e.t, e.slot, 1.4, e.prev || null);
 }
 
 // La pantalla (o el paso de una lección). cfg: key, mode, prog, style, bpm, scale, box, lab, solo, band, rhythm, chordHl, bars, lock{}, remember
@@ -6552,13 +6596,14 @@ function jamPlayer(host, cfg0, onEnd){
   const nm = (pc, id) => chSym(pc, id);
   const keyName = () => `${NAMES[S.names][cfg.key]} ${cfg.mode === 'm' ? 'menor' : 'mayor'}`;
   function marks(curChord, hot){
-    const notes = impNotes(cfg.scale, cfg.key, cfg.box), ct = cfg.chordHl && curChord ? impChordPcs(curChord.pc, curChord.id) : [];
-    const S0 = IMP_SCALES[cfg.scale], extra = [];
-    // en "caja", el resto de la escala se ve tenue para ubicarte
-    if (cfg.box !== 'all') impNotes(cfg.scale, cfg.key, 'all').forEach(n => { if (!notes.some(q => q.s === n.s && q.f === n.f)) extra.push(n); });
+    const S0 = IMP_SCALES[cfg.scale], extra = [], isArp = !!S0.arp;
+    const notes = isArp ? impArp(curChord || core.chordAt(0), cfg) : impNotes(cfg.scale, cfg.key, cfg.box), ct = (cfg.chordHl || isArp) && curChord ? impChordPcs(curChord.pc, curChord.id) : isArp ? impChordPcs(core.chordAt(0).pc, core.chordAt(0).id) : [];
+    // en "caja", el resto de la escala se ve tenue para ubicarte (en arpegio: la escala de la tonalidad, tenue)
+    if (isArp) impNotes(cfg.mode === 'M' ? 'maj' : 'nat', cfg.key, cfg.box).forEach(n => { if (!notes.some(q => q.s === n.s && q.f === n.f)) extra.push(n); });
+    else if (cfg.box !== 'all') impNotes(cfg.scale, cfg.key, 'all').forEach(n => { if (!notes.some(q => q.s === n.s && q.f === n.f)) extra.push(n); });
     const lab = m => cfg.lab === 'notes' ? nn(m) : cfg.lab === 'deg' ? DEGN[pcOf(m - cfg.key)] : '';
     const mk = (n, faint) => {
-      const m = midiAt(n.s, n.f), pc = pcOf(m), root = pc === cfg.key, blue = S0.blue && pcOf(pc - cfg.key) === S0.blue, chd = ct.includes(pc);
+      const m = midiAt(n.s, n.f), pc = pcOf(m), root = pc === cfg.key, blue = S0.blue && pcOf(pc - cfg.key) === S0.blue, chd = ct.includes(pc) && !(isArp && root);
       const isHot = hot && hot.s === n.s && hot.f === n.f;
       return { s:n.s, f:n.f, label:lab(m), cls:[faint ? 'faint' : '', isHot ? 'target' : '', root ? 'root' : '', chd && !faint ? 'chord' : '', blue ? 'blue' : ''].join(' ') };
     };
@@ -6571,16 +6616,16 @@ function jamPlayer(host, cfg0, onEnd){
       <div class="jm-set">
         ${lock.style ? '' : `<div class="jm-row"><span>Estilo</span>${seg('style', Object.entries(IMP_STY).map(([k, s]) => [k, s.n]), cfg.style)}</div>`}
         ${lock.key ? '' : `<div class="jm-row"><span>Tonalidad</span><select id="jmKey">${[...Array(12).keys()].map(pc => `<option value="${pc}" ${pc === cfg.key ? 'selected' : ''}>${NAMES[S.names][pc]}</option>`).join('')}</select>${seg('mode', [['m', 'menor'], ['M', 'mayor']], cfg.mode)}</div>`}
-        ${lock.prog ? '' : `<div class="jm-row"><span>Acordes</span>${seg('prog', IMP_PROGS[cfg.mode].map(p => [p.id, `${p.n} <small>${p.r}</small>`]), cfg.prog)}</div>`}
-        ${lock.scale ? '' : `<div class="jm-row"><span>Escala</span>${seg('scale', Object.entries(IMP_SCALES).map(([k, s]) => [k, s.n]), cfg.scale)}</div>`}
+        ${lock.prog ? '' : `<div class="jm-row"><span>Acordes</span>${seg('prog', IMP_PROGS[cfg.mode].filter(p => !p.adv).map(p => [p.id, `${p.n} <small>${p.r}</small>`]), cfg.prog)}</div><div class="jm-row"><span>Más</span>${seg('prog', IMP_PROGS[cfg.mode].filter(p => p.adv).map(p => [p.id, `${p.n} <small>${p.r}</small>`]), cfg.prog)}</div>`}
+        ${lock.scale ? '' : `<div class="jm-row"><span>Escala</span>${seg('scale', Object.entries(IMP_SCALES).filter(([, s]) => !s.adv).map(([k, s]) => [k, s.n]), cfg.scale)}</div><div class="jm-row"><span>Avanzado</span>${seg('scale', Object.entries(IMP_SCALES).filter(([, s]) => s.adv).map(([k, s]) => [k, s.n]), cfg.scale)}</div>`}
         ${lock.box ? '' : `<div class="jm-row"><span>Dónde</span>${seg('box', [['0', 'Caja 1'], ['1', 'Caja 2'], ['2', 'Caja 3'], ['3', 'Caja 4'], ['4', 'Caja 5'], ['all', 'Todo el mástil']], cfg.box)}${seg('lab', [['notes', 'Notas'], ['deg', 'Grados'], ['none', 'Nada']], cfg.lab)}</div>`}
       </div>
       <div class="jm-top">
         <div class="jm-now"><small>${keyName()}</small><b id="jmCh">${nm(core.chordAt(0).pc, core.chordAt(0).id)}</b><span id="jmNx">${d.length > 1 ? `después: ${nm(core.chordAt(1).pc, core.chordAt(1).id)}` : 'todo el tiempo'}</span></div>
-        <div class="cp-chart ${d.length > 6 ? 'long' : ''} jm-chart" id="jmChart">${d.map((x, i) => `<div data-i="${i}">${nm(pcOf(cfg.key + x[0]), x[1])}<small>${ROMAN[x[0]] ? (x[1] === 'm' ? ROMAN[x[0]].toLowerCase() : ROMAN[x[0]]) + (x[1] === '7' ? '7' : '') : ''}</small></div>`).join('')}</div>
+        <div class="cp-chart ${d.length > 6 ? 'long' : ''} jm-chart" id="jmChart">${d.map((x, i) => `<div data-i="${i}">${nm(pcOf(cfg.key + x[0]), x[1])}<small>${romanOf(x[0], x[1])}</small></div>`).join('')}</div>
       </div>
       <div class="boardwrap" id="jmBoard"></div>
-      <div class="legend jm-leg"><span><i style="background:var(--amber)"></i>Tónica: la nota "casa" (${NAMES[S.names][cfg.key]})</span><span><i style="background:#79c97b"></i>Notas del acorde que suena: seguras para terminar una frase</span><span><i style="background:var(--ink)"></i>Resto de la escala</span>${IMP_SCALES[cfg.scale].blue ? '<span><i style="background:#6cc4f0"></i>Blue note: de paso</span>' : ''}</div>
+      <div class="legend jm-leg"><span><i style="background:var(--amber)"></i>Tónica: la nota "casa" (${NAMES[S.names][cfg.key]})</span><span><i style="background:#79c97b"></i>Notas del acorde que suena: seguras para terminar una frase</span><span><i style="background:${IMP_SCALES[cfg.scale].arp ? 'rgba(241,232,218,.25)' : 'var(--ink)'}"></i>${IMP_SCALES[cfg.scale].arp ? 'Resto de la escala (de paso)' : 'Resto de la escala'}</span>${IMP_SCALES[cfg.scale].blue ? '<span><i style="background:#6cc4f0"></i>Blue note: de paso</span>' : ''}</div>
       <div class="sg-ctl">
         <div class="cp-bpm"><button class="btn ghost" id="jmS">−</button><b id="jmBpm">${cfg.bpm}</b> BPM<button class="btn ghost" id="jmF">+</button></div>
         ${lock.solo ? '' : `<div class="jm-row"><span>Solo de ejemplo</span>${seg('solo', [['off', 'No'], ['demo', 'Sonando'], ['qa', 'Pregunta y respuesta']], cfg.solo)}</div>`}
@@ -7152,7 +7197,7 @@ const CAM_STEPS = {
   // Una frase (tab) con la guitarra de ejemplo y, si querés, la banda atrás
   lick(st, b, api){
     const ex = { notes:st.notes.map(n => Object.assign({ len:1 }, n)) };
-    const slots = ex.notes.reduce((a, n) => a + n.len, 0), barsN = Math.ceil(slots / 8);
+    const slots = ex.notes.reduce((a, n) => a + n.len, 0) + (st.off || 0), barsN = Math.ceil(slots / 8 - 1e-6);
     let bpm = st.bpm || 72, run = null, timer = 0, raf = 0;
     const stop = () => { clearInterval(timer); cancelAnimationFrame(raf); timer = 0; raf = 0; if (run) gChoke(ac().currentTime + 0.05, 0.06); run = null; };
     const draw = () => {
@@ -7182,8 +7227,8 @@ const CAM_STEPS = {
           if (core) core.events(r * barsN + bb, T0, spb).forEach(e => evs.push(e));
           else for (let k = 0; k < 4; k++) evs.push({ t:T0 + k * spb, c:k === 0, soft:true });
         }
-        let at = 0;
-        ex.notes.forEach((n, i) => { const t = tb(r) + at * slot + (sw && at % 2 ? spb / 6 : 0); if (demo || store.get('sgEj', true)) evs.push({ t, sn:n, slot }); hits.push({ t, i }); at += n.len; });
+        let at = st.off || 0;
+        ex.notes.forEach((n, i) => { const t = tb(r) + at * slot + (sw && Math.abs(at % 2 - 1) < 1e-6 ? spb / 6 : 0); if (demo || store.get('sgEj', true)) evs.push({ t, sn:n, slot, prev:ex.notes[i - 1] || null }); hits.push({ t, i }); at += n.len; });
       }
       evs.sort((a, x) => a.t - x.t);
       const tEnd = tb(rounds) + 0.2;
@@ -7196,14 +7241,14 @@ const CAM_STEPS = {
         if (!run) return;
         const now = ctx.currentTime; let j = -1;
         for (const h of hits){ if (h.t <= now + 0.02) j = h.i; else break; }
-        if (j !== cur){ cur = j; spTab($('#lkTab'), ex, j); }
+        if (j !== cur){ cur = j; spTab($('#lkTab'), ex, j); if (st.onNote) st.onNote(j >= 0 ? ex.notes[j] : null); }
         const sg = $('#lkSign'), bt = (now - t0) / spb;
         if (sg) sg.innerHTML = bt < 0 ? '' : bt < lead * 4 ? `Preparate… <b>${Math.floor(bt) + 1}</b>` : demo ? 'Escuchá y seguí la tab' : `Vuelta ${Math.min(rounds, Math.floor((bt - lead * 4) / (4 * barsN)) + 1)} de ${rounds}`;
         raf = requestAnimationFrame(f);
       };
       raf = requestAnimationFrame(f);
       if (demo) $('#lkHear').textContent = '■ Parar'; else $('#lkGo').innerHTML = '■ Parar <kbd>Espacio</kbd>';
-      function end(){ const d = run && run.demo; stop(); draw(); if (d) return; markPracticed(); $('#lkRes').innerHTML = '<div class="cm-fb ok">✓ ¡Listo! Cuando salga sin mirar, subí el tempo con +.</div>'; api.done(); }
+      function end(){ const d = run && run.demo; stop(); draw(); if (st.onNote) st.onNote(null); if (d) return; markPracticed(); $('#lkRes').innerHTML = '<div class="cm-fb ok">✓ ¡Listo! Cuando salga sin mirar, subí el tempo con +.</div>'; api.done(); }
     }
     draw();
     api.onStop = stop;
@@ -7740,6 +7785,420 @@ const E3_PROGS = [
   { n:'vi – IV – I – V', d:['vi', 'IV', 'I', 'V'], why:'La misma de pop pero empezando triste, en el vi.' },
   { n:'I – vi – IV – V', d:['I', 'vi', 'IV', 'V'], why:'La de las baladas de los 50 y 60.' }
 ];
+/* ============ Formas en el mástil: CAGED (acorde, arpegio, escala) y 3 notas por cuerda ============ */
+// s = 0 es la 1ª cuerda (aguda), s = 5 la 6ª (grave), como en todo el programa.
+// Cada forma CAGED: cuerda donde está la tónica (rs) y la "agarrada" del acorde relativa al traste de la tónica.
+const CAGED = {
+  M:{
+    C:{ rs:4, g:{ 4:0, 3:-1, 2:-3, 1:-2, 0:-3 } },
+    A:{ rs:4, g:{ 4:0, 3:2, 2:2, 1:2, 0:0 } },
+    G:{ rs:5, g:{ 5:0, 4:-1, 3:-3, 2:-3, 1:-3, 0:0 } },
+    E:{ rs:5, g:{ 5:0, 4:2, 3:2, 2:1, 1:0, 0:0 } },
+    D:{ rs:3, g:{ 3:0, 2:2, 1:3, 0:2 } }
+  },
+  m:{
+    C:{ rs:4, g:{ 4:0, 3:-2, 2:-3, 1:-2, 0:-4 } },
+    A:{ rs:4, g:{ 4:0, 3:2, 2:2, 1:1, 0:0 } },
+    G:{ rs:5, g:{ 5:0, 4:-2, 3:-3, 2:-3, 1:-4, 0:0 } },
+    E:{ rs:5, g:{ 5:0, 4:2, 3:2, 2:0, 1:0, 0:0 } },
+    D:{ rs:3, g:{ 3:0, 2:2, 1:3, 0:1 } }
+  }
+};
+const CAGED_ORD = ['C', 'A', 'G', 'E', 'D'];
+const SC_IV = {
+  maj:[0, 2, 4, 5, 7, 9, 11], min:[0, 2, 3, 5, 7, 8, 10], dor:[0, 2, 3, 5, 7, 9, 10], mix:[0, 2, 4, 5, 7, 9, 10],
+  lyd:[0, 2, 4, 6, 7, 9, 11], phr:[0, 1, 3, 5, 7, 8, 10], harm:[0, 2, 3, 5, 7, 8, 11], pm:[0, 3, 5, 7, 10], pM:[0, 2, 4, 7, 9]
+};
+const STD_OPEN = [64, 59, 55, 50, 45, 40];
+const shOpen = () => (typeof open === 'function' ? open() : STD_OPEN);
+const pc12 = x => ((x % 12) + 12) % 12;
+// Ubica una forma en el mástil: lo más abajo posible sin trastes negativos
+function cagedShape(key, q, L){
+  const D = CAGED[q][L], o = shOpen();
+  let r = pc12(key - o[D.rs]);
+  const fr = s => r + D.g[s];
+  while (Object.keys(D.g).some(s => fr(s) < 0)) r += 12;
+  while (Object.keys(D.g).every(s => fr(s) >= 12)) r -= 12;
+  const grip = Object.keys(D.g).map(s => ({ s:+s, f:fr(+s) }));
+  const fs = grip.map(n => n.f);
+  return { L, q, key, r, rs:D.rs, grip, lo:Math.min(...fs), hi:Math.max(...fs) };
+}
+// Las notas de una escala (o arpegio) alrededor de una forma: ventana de un dedo por traste
+function cagedNotes(sh, iv){
+  const o = shOpen(), pcs = iv.map(i => pc12(sh.key + i));
+  // ventana: desde un traste antes de la forma hasta que entren 4 o 5 trastes
+  let best = null;
+  for (let a = sh.lo - 3; a <= sh.lo; a++){
+    for (const w of [4, 5]){
+      const b = a + w - 1;
+      if (a < 0 || b < sh.hi) continue;
+      let ns = [];
+      for (let s = 5; s >= 0; s--) for (let f = a; f <= b; f++) if (pcs.includes(pc12(o[s] + f))) ns.push({ s, f, m:o[s] + f });
+      // la misma altura en dos cuerdas: queda la de la cuerda más aguda si la grave quedaría estirada
+      ns = ns.filter(n => !ns.some(q => q.m === n.m && q.s < n.s && n.f - a >= 3));
+      ns = ns.filter((n, i) => ns.findIndex(q => q.m === n.m) === i);
+      const per = [0, 1, 2, 3, 4, 5].map(s => ns.filter(n => n.s === s).length);
+      const bad = per.filter(c => c > (iv.length > 5 ? 3 : 2) || c === 0).length;
+      // que no falte ninguna nota de la escala entre la más grave y la más aguda
+      const ms = ns.map(n => n.m).sort((x, y) => x - y); let gaps = 0;
+      for (let k = 1; k < ms.length; k++){ let x = ms[k - 1] + 1; while (!pcs.includes(pc12(x))) x++; if (x !== ms[k]) gaps++; }
+      const score = gaps * 50 + bad * 10 + (w === 5 ? 1 : 0) + Math.abs(a - (sh.lo - 1)) * 0.1;
+      if (!best || score < best.score) best = { score, a, b, ns };
+    }
+  }
+  return { a:best.a, b:best.b, notes:best.ns.map(({ s, f }) => ({ s, f })) };
+}
+// Las 5 formas de una tonalidad, ordenadas por dónde caen en el mástil (de la cejuela hacia el cuerpo)
+function cagedAll(key, q){
+  return CAGED_ORD.map(L => cagedShape(key, q, L)).sort((x, y) => x.lo - y.lo);
+}
+// 3 notas por cuerda: arranca en el grado "deg" de la escala sobre la 6ª cuerda y sigue subiendo
+function nps3(key, iv, deg){
+  const o = shOpen(), pcs = iv.map(i => pc12(key + i));
+  let m = o[5] + pc12(pcs[deg] - o[5]);
+  const scaleUp = x => { x++; while (!pcs.includes(pc12(x))) x++; return x; };
+  const out = [];
+  for (let s = 5; s >= 0; s--){
+    for (let k = 0; k < 3; k++){ out.push({ s, m }); m = scaleUp(m); }
+  }
+  let fr = out.map(n => ({ s:n.s, f:n.m - o[n.s] }));
+  while (Math.min(...fr.map(n => n.f)) >= 12) fr = fr.map(n => ({ s:n.s, f:n.f - 12 }));
+  // sin cuerdas al aire (así los dedos quedan iguales en todas las posiciones), si entra en el mástil
+  if (Math.min(...fr.map(n => n.f)) === 0 && Math.max(...fr.map(n => n.f)) + 12 <= 17) fr = fr.map(n => ({ s:n.s, f:n.f + 12 }));
+  return fr;
+}
+// Qué dedo va en cada nota (una posición): un dedo por traste; con 3 notas por cuerda, 1-2-4 o 1-3-4
+function shFingers(notes, sys){
+  const out = {};
+  if (sys === '3nps'){
+    [0, 1, 2, 3, 4, 5].forEach(s => {
+      const fs = notes.filter(n => n.s === s).map(n => n.f).sort((a, b) => a - b);
+      if (fs.length !== 3) return;
+      if (fs[0] === 0){ out[s + ':0'] = 0; out[s + ':' + fs[1]] = Math.min(4, fs[1]); out[s + ':' + fs[2]] = Math.min(4, fs[2]); return; }
+      const mid = fs[1] - fs[0] === 1 ? 2 : fs[2] - fs[1] === 1 ? 3 : 2;
+      out[s + ':' + fs[0]] = 1; out[s + ':' + fs[1]] = mid; out[s + ':' + fs[2]] = 4;
+    });
+    return out;
+  }
+  const lo = Math.min(...notes.map(n => n.f).filter(f => f > 0).concat(99));
+  notes.forEach(n => { out[n.s + ':' + n.f] = n.f === 0 ? 0 : Math.max(1, Math.min(4, n.f - lo + 1)); });
+  return out;
+}
+
+SC_IV.loc = [0, 1, 3, 5, 6, 8, 10];
+const SC_NAME = { maj:'Escala mayor', min:'Menor natural', dor:'Dórico', mix:'Mixolidio', lyd:'Lidio', phr:'Frigio', harm:'Menor armónica', loc:'Locrio' };
+// Escala "madre" de cada arpegio (de ahí sale la ventana de la forma)
+const ARP_SC = { M:'maj', m:'min', maj7:'maj', '7':'mix', m7:'dor', m7b5:'loc' };
+const ARP_Q = id => ['m', 'm7', 'm7b5'].includes(id) ? 'm' : 'M';
+const shSort = ns => ns.slice().sort((a, b) => midiAt(a.s, a.f) - midiAt(b.s, b.f) || b.s - a.s);
+const shPcs = (key, id) => chT(id).iv.map(i => pcOf(key + i));
+// Todas las posiciones de una escala: las 5 formas CAGED o las 7 de 3 notas por cuerda (ordenadas de la cejuela al cuerpo)
+function shPositions(o){
+  const iv = SC_IV[o.scale || (o.q === 'm' ? 'min' : 'maj')];
+  if (o.sys === '3nps'){
+    return [0, 1, 2, 3, 4, 5, 6].map(d => { const ns = nps3(o.key, iv, d); return { deg:d, notes:ns, fr:Math.min(...ns.map(n => n.f)) }; })
+      .sort((a, b) => a.fr - b.fr).map((p, i) => Object.assign(p, { label:`Posición ${i + 1}`, short:String(i + 1) }));
+  }
+  return cagedAll(o.key, o.q).map(sh => { const r = cagedNotes(sh, iv); return { sh, notes:r.notes, fr:r.a, label:`Forma ${sh.L}`, short:sh.L }; });
+}
+
+/* ---------- Mástil chiquito (para preguntas): marks {s, f, label, cls: root | chord | q | dim} ---------- */
+function miniNeck(marks, o = {}){
+  const fs = marks.map(m => m.f), from = o.from ?? Math.max(0, Math.min(...fs) - 1);
+  const to = o.to ?? Math.max(from + 4, Math.max(...fs) + 1), n = to - from + 1, cw = 44;
+  const W = 34 + n * cw + 6, H = 152, y = s => 16 + s * 21, cx = f => 34 + (f - from) * cw + cw / 2;
+  let g = `<svg class="mn" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,system-ui,sans-serif">`;
+  const x0 = 34 + (from === 0 ? cw : 0);
+  g += `<rect x="${x0}" y="${y(0) - 6}" width="${W - 6 - x0}" height="${y(5) - y(0) + 12}" rx="3" fill="#3a2214"/>`;
+  for (let f = Math.max(from, 1); f <= to; f++){
+    if ([3, 5, 7, 9, 15, 17].includes(f)) g += `<circle cx="${cx(f)}" cy="${(y(2) + y(3)) / 2}" r="5" fill="#e3d8c6" opacity=".45"/>`;
+    if (f === 12) [(y(1) + y(2)) / 2, (y(3) + y(4)) / 2].forEach(c => g += `<circle cx="${cx(f)}" cy="${c}" r="5" fill="#e3d8c6" opacity=".45"/>`);
+  }
+  for (let f = from; f <= to; f++){
+    const xr = 34 + (f - from + 1) * cw, nut = f === 0;
+    g += `<line x1="${xr}" x2="${xr}" y1="${y(0) - 6}" y2="${y(5) + 6}" stroke="${nut ? '#ece3d0' : '#b3ab9e'}" stroke-width="${nut ? 6 : 2.5}"/>`;
+    if (f > 0) g += `<text x="${cx(f)}" y="${H - 6}" fill="${[3, 5, 7, 9, 12, 15].includes(f) ? '#cfc4b2' : '#7d7466'}" font-size="12" font-weight="600" text-anchor="middle">${f}</text>`;
+  }
+  if (from > 0) g += `<line x1="34" x2="34" y1="${y(0) - 6}" y2="${y(5) + 6}" stroke="#b3ab9e" stroke-width="2.5"/>`;
+  for (let s = 0; s < 6; s++){
+    g += `<line x1="${from === 0 ? 30 : 34}" x2="${W - 6}" y1="${y(s)}" y2="${y(s)}" stroke="${s >= 3 ? '#bfa98a' : '#dcd6cc'}" stroke-width="${(1 + s * 0.4).toFixed(1)}"/>`;
+    g += `<text x="14" y="${y(s) + 4}" fill="#a89b88" font-size="11" font-weight="600" text-anchor="middle">${nn(open()[s])}</text>`;
+  }
+  marks.forEach(m => {
+    const c = m.cls === 'root' ? '#f0a83a' : m.cls === 'chord' ? '#79c97b' : m.cls === 'dim' ? 'rgba(241,232,218,.22)' : m.cls === 'q' ? '#f0a83a' : '#f1e8da';
+    if (m.cls === 'q') g += `<circle cx="${cx(m.f)}" cy="${y(m.s)}" r="14" fill="none" stroke="#f0a83a" stroke-width="2.5"/>`;
+    g += `<circle cx="${cx(m.f)}" cy="${y(m.s)}" r="9.5" fill="${c}"/>`;
+    if (m.label != null && m.label !== '') g += `<text x="${cx(m.f)}" y="${y(m.s) + 4}" fill="${m.cls === 'dim' ? '#cfc4b2' : '#17110b'}" font-size="11" font-weight="800" text-anchor="middle">${m.label}</text>`;
+  });
+  return g + '</svg>';
+}
+// Tab chiquita para elegir entre opciones (notas {s, f, t})
+function miniTab(notes){
+  const cw = 34, W = 30 + notes.length * cw + 10, y = s => 12 + s * 13;
+  let g = `<svg class="mt" viewBox="0 0 ${W} 86" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,system-ui,sans-serif">`;
+  for (let s = 0; s < 6; s++) g += `<line x1="22" x2="${W - 4}" y1="${y(s)}" y2="${y(s)}" stroke="#7d7466" stroke-width="1"/><text x="10" y="${y(s) + 4}" fill="#7d7466" font-size="9" text-anchor="middle">${nn(open()[s])}</text>`;
+  notes.forEach((n, i) => { const x = 30 + i * cw + cw / 2; g += `<rect x="${x - 9}" y="${y(n.s) - 7}" width="18" height="14" rx="3" fill="#17130f"/><text x="${x}" y="${y(n.s) + 4}" fill="#f1e8da" font-size="12" font-weight="700" text-anchor="middle">${n.f}</text>`; });
+  return g + '</svg>';
+}
+// Tocar notas del mástil una tras otra (y avisar cuál suena)
+function shPlaySeq(ns, gap = 0.26, onHot){
+  if (!S.sound){ noSound(); return []; }
+  const t0 = ac().currentTime + 0.1, T = [];
+  ns.forEach((n, k) => { gNote(5 - n.s, midiAt(n.s, n.f), t0 + k * gap, 0.5); if (onHot) T.push(setTimeout(() => onHot(n), k * gap * 1000 + 100)); });
+  if (onHot) T.push(setTimeout(() => onHot(null), ns.length * gap * 1000 + 300));
+  return T;
+}
+function shStrum(ns){ if (!S.sound) return noSound(); const t0 = ac().currentTime + 0.08; shSort(ns).forEach((n, k) => gNote(5 - n.s, midiAt(n.s, n.f), t0 + k * 0.03, 0.42)); }
+
+/* ---------- Secuencias para corridas: de lo más fácil a lo más difícil ---------- */
+const RUN_PATS = {
+  ud:{ n:'Subir y bajar', f:a => a.concat(a.slice(0, -1).reverse()) },
+  g3:{ n:'Grupos de 3', f:a => { const u = [], d = [], r = a.slice().reverse(); for (let i = 0; i + 2 < a.length; i++) u.push(a[i], a[i + 1], a[i + 2]); for (let i = 0; i + 2 < r.length; i++) d.push(r[i], r[i + 1], r[i + 2]); return u.concat(d); } },
+  g4:{ n:'Grupos de 4', f:a => { const u = [], d = [], r = a.slice().reverse(); for (let i = 0; i + 3 < a.length; i++) u.push(a[i], a[i + 1], a[i + 2], a[i + 3]); for (let i = 0; i + 3 < r.length; i++) d.push(r[i], r[i + 1], r[i + 2], r[i + 3]); return u.concat(d); } },
+  th:{ n:'Terceras', f:a => { const u = [], d = [], r = a.slice().reverse(); for (let i = 0; i + 2 < a.length; i++) u.push(a[i], a[i + 2]); for (let i = 0; i + 2 < r.length; i++) d.push(r[i], r[i + 2]); return u.concat(d); } },
+  zz:{ n:'Sube 3, baja 1', f:a => { const u = []; for (let i = 0; i + 2 < a.length; i += 2) u.push(a[i], a[i + 1], a[i + 2], a[i + 1]); u.push(a[a.length - 1]); return u.concat(u.slice(0, -1).reverse()); } }
+};
+const RUN_SUB = { e:{ n:'Corcheas', len:1, d:'2 notas por tiempo' }, t:{ n:'Tresillos', len:2 / 3, d:'3 notas por tiempo' }, s:{ n:'Semicorcheas', len:0.5, d:'4 notas por tiempo' }, x:{ n:'Seisillos', len:1 / 3, d:'6 notas por tiempo' } };
+// Púa: alternada (abajo-arriba siempre), economy (al cambiar de cuerda sigue en la misma dirección) o legato (una púa por cuerda, el resto ligado)
+function runNotes(seq, tech, len, fing){
+  let last = null, k = 0, prev = null;
+  return seq.map((n, i) => {
+    const o = { s:n.s, f:n.f, len, d:fing ? (fing[n.s + ':' + n.f] ?? '') : '' };
+    const mi = midiAt(n.s, n.f), pm = prev ? midiAt(prev.s, prev.f) : null;
+    if (tech === 'leg' && prev && prev.s === n.s){ o.t = mi > pm ? 'h' : 'p'; }
+    else if (tech === 'eco' && prev && prev.s !== n.s){
+      const toHigh = n.s < prev.s;   // hacia la 1ª cuerda
+      o.p = toHigh && last === 'd' ? 'd' : !toHigh && last === 'u' ? 'u' : (last === 'd' ? 'u' : 'd');
+    } else o.p = tech === 'leg' ? 'd' : (k % 2 ? 'u' : 'd');
+    if (o.p){ last = o.p; k = o.p === 'd' ? 1 : 0; }
+    if (i === seq.length - 1){ o.len = Math.max(len, 2); }
+    prev = n;
+    return o;
+  });
+}
+
+/* ---------- Preguntas generadas ---------- */
+const SH_KEYS = [0, 2, 4, 5, 7, 9, 11];
+// ¿Qué nota es? (cualquier lugar del mástil)
+function qNeckNote(maxF = 12, strs = [0, 1, 2, 3, 4, 5]){
+  const s = strs[rnd(strs.length)], f = 1 + rnd(maxF), m = midiAt(s, f);
+  const others = [...Array(12).keys()].filter(pc => pc !== pcOf(m) && [0, 2, 4, 5, 7, 9, 11].includes(pc) === [0, 2, 4, 5, 7, 9, 11].includes(pcOf(m))).sort(() => Math.random() - 0.5).slice(0, 3);
+  return { q:`¿Qué nota es la marcada? <small>(cuerda ${s + 1}, traste ${f})</small>${miniNeck([{ s, f, cls:'q' }], { from:Math.max(0, f - 3), to:Math.max(f + 2, 5) })}`,
+    ch:[nn(m), ...others.map(pc => NAMES[S.names][pc])], ok:0, after:() => pluck(m, 0, 0.5),
+    why:`Truco: buscá la nota de la cuerda al aire y contá trastes, o usá la octava (2 cuerdas más arriba y 2 trastes más adelante).` };
+}
+// ¿Qué forma CAGED es?
+function qShapeName(q = 'M'){
+  const key = SH_KEYS[rnd(SH_KEYS.length)], L = CAGED_ORD[rnd(5)], sh = cagedShape(key, q, L);
+  const marks = sh.grip.map(n => ({ s:n.s, f:n.f, cls:pcOf(midiAt(n.s, n.f)) === key ? 'root' : '', label:pcOf(midiAt(n.s, n.f)) === key ? 'R' : '' }));
+  return { q:`¿Qué forma es este acorde? <small>(R = la tónica)</small>${miniNeck(marks)}`, ch:CAGED_ORD.map(x => `Forma ${x}`), ok:CAGED_ORD.indexOf(L), after:() => shStrum(sh.grip),
+    why:`Es la forma de ${L}${q === 'm' ? 'm' : ''} abierto, corrida al traste ${sh.lo}: la tónica más grave está en la cuerda ${sh.rs + 1}.` };
+}
+// ¿Qué acorde es? (forma CAGED en cualquier lugar)
+function qShapeChord(q = 'M'){
+  const key = rnd(12), L = CAGED_ORD[rnd(5)], sh = cagedShape(key, q, L), name = chSym(key, q);
+  const others = [...Array(12).keys()].filter(pc => pc !== key).sort(() => Math.random() - 0.5).slice(0, 3).map(pc => chSym(pc, q));
+  const marks = sh.grip.map(n => ({ s:n.s, f:n.f, cls:pcOf(midiAt(n.s, n.f)) === key ? 'root' : '' }));
+  return { q:`¿Qué acorde es? <small>(la tónica en naranja)</small>${miniNeck(marks)}`, ch:[name, ...others], ok:0, after:() => shStrum(sh.grip),
+    why:`Forma de ${L}: la tónica está en la cuerda ${sh.rs + 1}, traste ${sh.grip.find(n => n.s === sh.rs).f} = ${nn(midiAt(sh.rs, sh.grip.find(n => n.s === sh.rs).f))}.` };
+}
+// ¿Qué grado es la nota marcada? (dentro de una forma)
+function qDegreeIn(o = {}){
+  const key = o.key ?? SH_KEYS[rnd(SH_KEYS.length)], q = o.q || 'M', P = shPositions({ sys:'caged', key, q }), p = P[rnd(P.length)];
+  const t = p.notes[rnd(p.notes.length)], deg = DEGN[pcOf(midiAt(t.s, t.f) - key)];
+  const pool = (q === 'm' ? ['1', '2', 'b3', '4', '5', 'b6', 'b7'] : ['1', '2', '3', '4', '5', '6', '7']).filter(d => d !== deg).sort(() => Math.random() - 0.5).slice(0, 3);
+  const marks = p.notes.map(n => { const r = pcOf(midiAt(n.s, n.f)) === key; return n === t ? { s:n.s, f:n.f, cls:'q', label:'?' } : { s:n.s, f:n.f, cls:r ? 'root' : 'dim', label:r ? '1' : '' }; });
+  return { q:`${knm(key, q)}, ${p.label}. ¿Qué grado es la nota marcada?${miniNeck(marks)}`, ch:[deg, ...pool], ok:0, after:() => shPlaySeq([p.notes.find(n => pcOf(midiAt(n.s, n.f)) === key) || t, t], 0.45),
+    why:`Contá desde la tónica (1, en naranja). Es ${nn(midiAt(t.s, t.f))}, el grado ${deg} de ${NAMES[S.names][key]}.` };
+}
+// ¿Qué arpegio suena?
+function qArpEar(ids = ['M', 'm']){
+  const id = ids[rnd(ids.length)], root = 45 + rnd(10), ms = chT(id).iv.map(i => root + i).concat([root + 12]);
+  const nm = x => ({ M:'Mayor (1 3 5)', m:'Menor (1 b3 5)', '7':'Séptima (1 3 5 b7)', maj7:'Séptima mayor (1 3 5 7)', m7:'Menor séptima (1 b3 5 b7)', m7b5:'Semidisminuido (1 b3 b5 b7)', dim:'Disminuido (1 b3 b5)', aug:'Aumentado (1 3 #5)' }[x]);
+  const play = () => { if (!S.sound) return noSound(); ms.forEach((m, k) => pluck(m, k * 0.34, 0.5)); ms.slice(0, -1).forEach((m, k) => pluck(m, ms.length * 0.34 + 0.15 + k * 0.02, 0.32)); };
+  return { q:'Escuchá el arpegio (y después todas juntas). ¿Cuál es?', ch:ids.map(nm), ok:ids.indexOf(id), play,
+    why:{ M:'Mayor: alegre, la tercera a 4 trastes.', m:'Menor: triste, la tercera a 3 trastes.', '7':'Séptima: mayor con tensión de blues (b7).', maj7:'Séptima mayor: suave, soñadora (la 7 está pegada a la tónica).', m7:'Menor séptima: menor pero relajado.', m7b5:'Semidisminuido: oscuro y tenso, la quinta bajada.', dim:'Disminuido: suspenso.', aug:'Aumentado: raro, como un sueño.' }[id] };
+}
+// ¿Qué modo suena? (acorde de fondo + la escala subiendo)
+const MODE_TXT = { maj:['Mayor (jónico)', 'Alegre, "normal".'], min:['Menor natural (eólico)', 'Triste: tiene b3, b6 y b7.'], dor:['Dórico', 'Menor pero con la 6 mayor: más luminoso, funky (Santana, Pink Floyd).'],
+  mix:['Mixolidio', 'Mayor con la b7: rockero, bluesero (AC/DC, Beatles).'], lyd:['Lidio', 'Mayor con la #4: flota, suena a película (Joe Satriani).'], phr:['Frigio', 'Menor con la b2: suena a flamenco o metal.'], harm:['Menor armónica', 'Menor con la 7 mayor: suena "árabe" o neoclásico (Malmsteen).'] };
+function modeSound(md, root = 45){
+  if (!S.sound) return noSound();
+  const iv = SC_IV[md], t0 = ac().currentTime + 0.1, v = chVoicings(pcOf(root), iv[2] === 3 ? 'm' : 'M')[0];
+  strumAt(v, t0, 'D', 0.8); bassNote(root - 12, t0);
+  iv.concat([12]).forEach((i, k) => gNote(null, root + 12 + i, t0 + 0.9 + k * 0.3, 0.5));
+  bassNote(root - 12, t0 + 0.9); bassNote(root - 12, t0 + 2.1);
+}
+function qModeEar(modes = ['maj', 'min', 'dor', 'mix']){
+  const md = modes[rnd(modes.length)], root = 45 + rnd(8);
+  const play = () => modeSound(md, root);
+  return { q:'Escuchá el acorde y la escala. ¿Qué sonido tiene?', ch:modes.map(m => MODE_TXT[m][0]), ok:modes.indexOf(md), play, why:MODE_TXT[md][1] };
+}
+// Sacar de oído: ¿qué tab es la que sonó? (pentatónica de La menor, caja 1)
+function qLickEar(len = 4){
+  const P = shSort(PENT1.map(n => ({ s:n.s, f:n.f })));
+  let i = 2 + rnd(P.length - 4); const seq = [i];
+  for (let k = 1; k < len; k++){ i = Math.max(0, Math.min(P.length - 1, i + [-2, -1, -1, 1, 1, 2][rnd(6)])); if (i === seq[seq.length - 1]) i = i > 0 ? i - 1 : 1; seq.push(i); }
+  const mk = ix => ix.map(j => P[j]), right = mk(seq), opts = [right], keyOf = ns => ns.map(n => n.s + ':' + n.f).join(' ');
+  let guard = 0;
+  while (opts.length < 3 && guard++ < 50){
+    const v = seq.slice(), at = 1 + rnd(len - 1); v[at] = Math.max(0, Math.min(P.length - 1, v[at] + [-1, 1, 2, -2][rnd(4)]));
+    if (Math.random() < 0.4 && len > 3){ const at2 = 1 + rnd(len - 1); v[at2] = Math.max(0, Math.min(P.length - 1, v[at2] + [-1, 1][rnd(2)])); }
+    const ns = mk(v); if (!opts.some(o => keyOf(o) === keyOf(ns))) opts.push(ns);
+  }
+  const play = () => shPlaySeq(right, 0.38);
+  return { q:`Escuchá la frase (pentatónica de La menor, caja 1). ¿Cuál es la tab? <small>Arranca siempre en la misma nota que la respuesta.</small>`, ch:opts.map(o => miniTab(o)), ok:0, play, tabs:true,
+    why:'Escuchá si cada nota sube o baja, y si salta mucho o poquito. Cantala por dentro y después buscala en la caja.' };
+}
+// ¿La frase sube, baja o sube y baja?
+function qContour(){
+  const P = shSort(PENT1.map(n => ({ s:n.s, f:n.f }))), kind = rnd(3);
+  let i = kind === 1 ? 7 + rnd(4) : 1 + rnd(3); const seq = [P[i]];
+  for (let k = 1; k < 5; k++){ i += kind === 0 ? 1 : kind === 1 ? -1 : (k < 3 ? 1 : -1); seq.push(P[i]); }
+  return { q:'Escuchá. ¿La frase…?', ch:['Sube', 'Baja', 'Sube y después baja'], ok:kind, play:() => shPlaySeq(seq, 0.36), why:'Primero hay que escuchar la dirección: es el 50% de sacar un solo de oído.' };
+}
+
+/* ---------- Pasos nuevos de las lecciones avanzadas ---------- */
+Object.assign(CAM_STEPS, {
+  // Formas en el mástil: CAGED (acorde / arpegio / escala) o 3 notas por cuerda
+  shapes(st, b, api){
+    const sys = st.sys || 'caged', views = st.views || ['scale'];
+    let key = st.key ?? 7, q = st.q || 'M', what = st.what || views[0], lab = st.lab || 'deg', all = !!st.all, T = [], board = null, arp = st.arp || null;
+    const arpId = () => arp || q;
+    const qq = () => arp ? ARP_Q(arp) : q;
+    const scale = () => st.scale || (arp ? ARP_SC[arp] : (q === 'm' ? 'min' : 'maj'));
+    const posList = () => shPositions({ sys, key, q:qq(), scale:scale() });
+    let pi = st.posL ? Math.max(0, posList().findIndex(p => p.short === st.posL)) : (st.pos ?? 0);
+    const notesOf = p => what === 'chord' && p.sh ? p.sh.grip : what === 'arp' ? p.notes.filter(n => shPcs(key, arpId()).includes(pcOf(midiAt(n.s, n.f)))) : p.notes;
+    const title = () => arp ? `${chSym(key, arp)} <small>(${chT(arp).n})</small>` : st.scale && !['maj', 'min'].includes(st.scale) ? `${NAMES[S.names][key]} ${SC_NAME[st.scale].toLowerCase()}` : knm(key, q);
+    const draw = hot => {
+      const P = posList(); pi = Math.min(pi, P.length - 1);
+      const p = P[pi], ns = notesOf(p), fing = shFingers(ns, sys === '3nps' && what === 'scale' ? '3nps' : 'caged'), ct = shPcs(key, arpId());
+      const lb = n => { const m = midiAt(n.s, n.f); return lab === 'notes' ? nn(m) : lab === 'deg' ? DEGN[pcOf(m - key)] : lab === 'fing' ? String(fing[n.s + ':' + n.f] ?? '') : ''; };
+      const marks = [];
+      if (all) P.forEach((pp, j) => { if (j === pi) return; notesOf(pp).forEach(n => { if (!ns.some(x => x.s === n.s && x.f === n.f) && !marks.some(x => x.s === n.s && x.f === n.f)) marks.push({ s:n.s, f:n.f, label:lab === 'fing' ? '' : lb(n), cls:'faint' + (pcOf(midiAt(n.s, n.f)) === key ? ' root' : '') }); }); });
+      ns.forEach(n => { const pc = pcOf(midiAt(n.s, n.f)); marks.push({ s:n.s, f:n.f, label:lb(n), cls:[pc === key ? 'root' : what === 'scale' && st.hlChord !== false && ct.includes(pc) ? 'chord' : '', hot && hot.s === n.s && hot.f === n.f ? 'target' : ''].join(' ') }); });
+      board.set(marks);
+      const inf = $('#shInfo', b);
+      if (inf) inf.innerHTML = `<b>${title()}</b> · ${p.label} <small>(${p.fr === 0 ? 'al aire' : 'desde el traste ' + p.fr})</small> · ${what === 'chord' ? 'el acorde' : what === 'arp' ? 'arpegio' : 'escala'}`;
+    };
+    const P0 = posList();
+    b.innerHTML = `${st.html ? `<div class="cm-info">${st.html()}</div>` : ''}
+      ${st.keySel ? `<div class="jm-row"><span>Tonalidad</span><select id="shKey">${[...Array(12).keys()].map(pc => `<option value="${pc}" ${pc === key ? 'selected' : ''}>${NAMES[S.names][pc]}</option>`).join('')}</select>${st.qSel ? chips('shq', [['M', 'mayor'], ['m', 'menor']], q) : ''}</div>` : ''}
+      ${st.arpSel ? `<div class="jm-row"><span>Acorde</span>${chips('sha', st.arpSel.map(id => [id, `${chT(id).sym || 'mayor'} <small>${chT(id).dg.join(' ')}</small>`]), arp)}</div>` : ''}
+      <div class="jm-row"><span>${sys === '3nps' ? 'Posición' : 'Forma'}</span><div id="shPos">${chips('shp', P0.map((p, i) => [String(i), p.short]), String(pi))}</div></div>
+      <div class="jm-row">${views.length > 1 ? chips('shw', views.map(v => [v, { chord:'Acorde', arp:'Arpegio', scale:'Escala' }[v]]), what) : ''}${chips('shl', [['deg', 'Grados'], ['notes', 'Notas'], ['fing', 'Dedos'], ['none', 'Nada']], lab)}<div class="seg sh-all"><button class="${all ? 'on' : ''}" id="shAll">Ver las demás ${sys === '3nps' ? 'posiciones' : 'formas'}</button></div></div>
+      <div class="sh-info" id="shInfo"></div>
+      <div class="boardwrap" id="shBoard"></div>
+      <div class="legend"><span><i style="background:var(--amber)"></i>Tónica</span>${what === 'scale' && st.hlChord !== false ? '<span><i style="background:#79c97b"></i>Notas del acorde: las más seguras</span>' : ''}<span><i style="background:var(--ink)"></i>${what === 'chord' ? 'Notas del acorde' : what === 'arp' ? 'Notas del arpegio' : 'Resto de la escala'}</span>${all ? '<span><i style="background:rgba(241,232,218,.25)"></i>Las otras formas: se pegan una con otra</span>' : ''}</div>
+      <div class="rt-btns"><button class="btn" id="shPlay">🔊 Escuchar</button><button class="btn ghost" id="shNext">Siguiente ${sys === '3nps' ? 'posición' : 'forma'} →</button></div>`;
+    board = makeBoard($('#shBoard', b), { frets:17 });
+    const redraw = () => { T.forEach(clearTimeout); T = []; draw(); };
+    const bindPos = () => bindChips($('#shPos', b), (k, v) => { pi = +v; redraw(); });
+    const rebuild = () => { const P = posList(); pi = Math.min(pi, P.length - 1); $('#shPos', b).innerHTML = chips('shp', P.map((p, i) => [String(i), p.short]), String(pi)); bindPos(); redraw(); };
+    $$('.chips', b).forEach(c => { if (c.dataset.k === 'shp') return; c.addEventListener('click', e => {
+      const x = e.target.closest('button'); if (!x) return;
+      $$('button', c).forEach(y => y.classList.toggle('on', y === x));
+      const k = c.dataset.k, v = x.dataset.v;
+      if (k === 'shw') what = v; else if (k === 'shl') lab = v;
+      else if (k === 'shq'){ q = v; return rebuild(); } else if (k === 'sha'){ arp = v; return rebuild(); }
+      redraw();
+    }); });
+    bindPos(); draw();
+    if ($('#shKey', b)) $('#shKey', b).onchange = e => { key = +e.target.value; rebuild(); };
+    $('#shAll', b).onclick = () => { all = !all; $('#shAll', b).classList.toggle('on', all); redraw(); };
+    $('#shNext', b).onclick = () => { const P = posList(); pi = (pi + 1) % P.length; $$('#shPos button', b).forEach(x => x.classList.toggle('on', +x.dataset.v === pi)); redraw(); };
+    $('#shPlay', b).onclick = () => {
+      T.forEach(clearTimeout); T = [];
+      const p = posList()[pi], ns = notesOf(p);
+      if (what === 'chord') return shStrum(ns);
+      const up = shSort(ns), seq = up.concat(up.slice(0, -1).reverse());
+      T = shPlaySeq(seq, what === 'arp' ? 0.3 : 0.24, h => draw(h));
+    };
+    api.onStop = () => { T.forEach(clearTimeout); T = []; };
+    api.done();
+  },
+  // Corridas: posición × patrón × figura × técnica, con la guitarra de ejemplo (de fácil a muy difícil)
+  run(st, b, api){
+    const sys = st.sys || 'caged', key = st.key ?? 7, q = st.q || 'M';
+    const pats = st.pats || ['ud', 'g3', 'g4', 'th'], subs = st.subs || ['e', 't', 's'], techs = st.techs || ['alt'];
+    let pat = pats[0], sub = subs[0], tech = techs[0], inner = null, board = null;
+    const scale = st.scale || (st.arp ? ARP_SC[st.arp] : q === 'm' ? 'min' : 'maj');
+    const P = shPositions({ sys, key, q:st.arp ? ARP_Q(st.arp) : q, scale });
+    let pi = st.posL ? Math.max(0, P.findIndex(p => p.short === st.posL)) : (st.pos ?? 0);
+    const notesOf = p => st.arp ? p.notes.filter(n => shPcs(key, st.arp).includes(pcOf(midiAt(n.s, n.f)))) : p.notes;
+    const TECH = { alt:'Púa alternada', eco:'Economy', leg:'Legato' };
+    const bpmOf = () => Math.round((st.bpm || 80) * ({ e:1, t:0.85, s:0.72, x:0.6 }[sub]) * (pat === 'ud' ? 1 : 0.92));
+    b.innerHTML = `${st.html ? `<div class="cm-info">${st.html()}</div>` : ''}
+      <div class="jm-set">
+        ${st.fixPos ? '' : `<div class="jm-row"><span>${sys === '3nps' ? 'Posición' : 'Forma'}</span>${chips('rp', P.map((p, i) => [String(i), p.short]), String(pi))}</div>`}
+        ${pats.length > 1 ? `<div class="jm-row"><span>Patrón</span>${chips('rt', pats.map(k => [k, RUN_PATS[k].n]), pat)}</div>` : ''}
+        ${subs.length > 1 ? `<div class="jm-row"><span>Figura</span>${chips('rs', subs.map(k => [k, `${RUN_SUB[k].n} <small>${RUN_SUB[k].d}</small>`]), sub)}</div>` : ''}
+        ${techs.length > 1 ? `<div class="jm-row"><span>Técnica</span>${chips('rq', techs.map(k => [k, TECH[k]]), tech)}</div>` : ''}
+      </div>
+      <div class="boardwrap sm" id="rnBoard"></div><div id="rnLick"></div>`;
+    board = makeBoard($('#rnBoard', b), { frets:17 });
+    const mark = hot => { const ns = notesOf(P[pi]); board.set(ns.map(n => ({ s:n.s, f:n.f, label:DEGN[pcOf(midiAt(n.s, n.f) - key)], cls:[pcOf(midiAt(n.s, n.f)) === key ? 'root' : '', hot && hot.s === n.s && hot.f === n.f ? 'target' : ''].join(' ') }))); };
+    const build = () => {
+      if (inner && api.onStop) api.onStop();
+      const ns = notesOf(P[pi]), up = shSort(ns), seq = RUN_PATS[pat].f(up);
+      const fing = shFingers(ns, sys === '3nps' && !st.arp ? '3nps' : 'caged');
+      const notes = runNotes(seq, tech, RUN_SUB[sub].len, fing);
+      mark();
+      inner = { notes, bpm:bpmOf(), back:st.back, rounds:1, onNote:n => mark(n) };
+      CAM_STEPS.lick(inner, $('#rnLick', b), api);
+    };
+    bindChips(b, (k, v) => { if (k === 'rp') pi = +v; else if (k === 'rt') pat = v; else if (k === 'rs') sub = v; else if (k === 'rq') tech = v; build(); });
+    build();
+  },
+  // Licks con niveles: Fácil · Medio · Difícil (st.lv = [{ n, notes, bpm, back, html }])
+  licks(st, b, api){
+    let i = 0;
+    b.innerHTML = `${st.html ? `<div class="cm-info">${st.html()}</div>` : ''}<div class="jm-row"><span>Nivel</span>${chips('lkl', st.lv.map((l, k) => [String(k), l.n]), '0')}</div><div class="cm-info sm" id="lkTxt"></div><div id="lkIn"></div>`;
+    const show = () => { if (api.onStop) api.onStop(); const L = st.lv[i]; $('#lkTxt', b).innerHTML = L.html ? L.html() : ''; $('#lkTxt', b).style.display = L.html ? '' : 'none'; CAM_STEPS.lick(Object.assign({ back:st.back, rounds:st.rounds }, L, { html:null }), $('#lkIn', b), api); };
+    bindChips(b, (k, v) => { i = +v; show(); });
+    show();
+  },
+  // Encontrá todas las notas X en el mástil (tocando en el mástil)
+  neckfind(st, b, api){
+    const N = st.n || 4, strs = st.strs || [0, 1, 2, 3, 4, 5], maxF = st.maxF || 12;
+    let round = 0, target = 0, found = [], miss = 0, board = null, used = [];
+    const all = pc => { const out = []; strs.forEach(s => { for (let f = 0; f <= maxF; f++) if (pcOf(midiAt(s, f)) === pc) out.push({ s, f }); }); return out; };
+    const next = () => {
+      if (round >= N){ b.innerHTML = `<div class="cm-fb ok">✓ ¡Listo! Encontraste ${N} notas en todo el mástil${miss ? ` (con ${miss} toque${miss > 1 ? 's' : ''} de más)` : ' sin errores'}. Tocá Siguiente.</div>`; api.done(); return; }
+      const pool = (st.notes || [0, 2, 4, 5, 7, 9, 11]).filter(pc => !used.includes(pc)); target = pool[rnd(pool.length)]; used.push(target); found = [];
+      const goal = all(target);
+      b.innerHTML = `<div class="cm-qn">${round + 1} de ${N}</div><div class="cm-q">Tocá en el mástil <b>todos los ${NAMES[S.names][target]}</b> ${strs.length < 6 ? `de las cuerdas ${strs.map(s => s + 1).sort((a, x) => x - a).join(' y ')}` : ''} hasta el traste ${maxF} <small>(son ${goal.length})</small></div>
+        <div class="boardwrap" id="nfBoard"></div><div class="rt-btns"><span class="sg-sign" id="nfSign">Encontraste 0 de ${goal.length}</span><button class="btn ghost" id="nfHelp">Mostrar uno</button></div>`;
+      board = makeBoard($('#nfBoard', b), { frets:maxF, onClick:(s, f) => {
+        if (!strs.includes(s)) return;
+        const g = goal.find(n => n.s === s && n.f === f);
+        if (g && !found.includes(g)){ found.push(g); sfx('ok'); pluck(midiAt(s, f), 0, 0.45); board.pop(s, f, '✓'); }
+        else if (!g){ miss++; sfx('bad'); board.pop(s, f, nn(midiAt(s, f)), 'bad'); }
+        paint();
+        if (found.length === goal.length){ $('#nfSign').innerHTML = '✓ ¡Todos!'; api.later(() => { round++; next(); }, 1100); }
+      } });
+      const paint = () => { board.set(found.map(n => ({ s:n.s, f:n.f, label:nn(midiAt(n.s, n.f)), cls:'ok' }))); const sg = $('#nfSign'); if (sg) sg.textContent = `Encontraste ${found.length} de ${goal.length}`; };
+      if (strs.length < 6) board.band && strs.length === 1 && board.band(strs[0]);
+      $('#nfHelp').onclick = () => { const left = goal.filter(n => !found.includes(n)); if (!left.length) return; const h = left[rnd(left.length)]; found.push(h); miss++; paint(); board.pop(h.s, h.f, '👀'); if (found.length === goal.length) api.later(() => { round++; next(); }, 1100); };
+      paint();
+    };
+    next();
+  },
+  // Practicar en Velocidad (con la curva de tempo) y volver a la lección
+  speedgo(st, b, api){
+    if (CAM_RET.kind === 'speed') CAM_RET.on = false;
+    const R = spRecs();
+    b.innerHTML = `${st.html ? `<div class="cm-info">${st.html()}</div>` : ''}<div class="sg-list">${st.ids.map(id => {
+      const ex = SPEX.find(e => e.id === id); if (!ex) return '';
+      const r = R[id] && R[id].rec;
+      return `<button class="sg-ex" data-sp="${id}"><small>${SPF[ex.fam].toUpperCase()} · NIVEL ${ex.lvl}</small><b>${esc(ex.name)}</b><span>${r ? `Tu récord: <b>${r}</b> · meta ${ex.goal}` : `Meta: ${ex.goal} BPM`}</span><i>Practicar →</i></button>`;
+    }).join('')}</div><p class="cm-note">Se abre en <b>Velocidad</b>, con la curva que sube el tempo de a poco. Volvés con <b>← Volver a la lección</b>.</p>`;
+    $$('[data-sp]', b).forEach(x => x.onclick = () => { Object.assign(CAM_RET, { on:true, kind:'speed', lesson:api.L.id, step:api.si }); api.save(); SP.quick = null; SP.cur = x.dataset.sp; go('spx'); });
+    api.done();
+  }
+});
+
 // Licks (cuerda 1–6, traste, dedo, extras)
 const LK = {
   caja1:upDown(PENT1).map((n, i, a) => Object.assign({}, n, { len:i === a.length - 1 ? 2 : 1 })).slice(0, 23).concat([Object.assign({}, PENT1[0], { len:1 })]),
@@ -8105,6 +8564,279 @@ const DESAFP = { id:'pdes', e:4, n:13, des:true, t:'Desafío de lectura', s:'Un 
 ]};
 
 LECC.push(...LECC_P, DESAFP);
+/* ============ Etapa 5: Avanzado ============ */
+Object.assign(GLOS, {
+  CAGED:'Un sistema para ver el mástil entero: los 5 acordes abiertos (C, A, G, E, D) corridos hacia arriba se enganchan uno con otro y cubren todo el mástil.',
+  arpegio:'Las notas de un acorde tocadas de a una. Suena "al acorde": por eso es lo más seguro para solear.',
+  modo:'Una escala que usa las mismas notas que otra pero con otra "casa" (tónica). Cada modo tiene su color: dórico, mixolidio, lidio…',
+  legato:'Tocar ligado: solo la primera nota con la púa, las demás con hammer-on y pull-off. Suena fluido.',
+  'economy picking':'Púa que aprovecha el viaje: al cambiar de cuerda sigue en la misma dirección en vez de alternar.',
+  'híbrido':'Tocar con la púa y con los dedos medio y anular de la mano derecha a la vez.',
+  sweep:'Barrido: la púa pasa por varias cuerdas en un solo movimiento (como un rasguido lento) y la mano izquierda va apretando de a una nota.',
+  tapping:'Tocar una nota apretando el traste con un dedo de la mano derecha, y sacarla con un pull-off.',
+  tresillo:'Tres notas iguales en un tiempo: "ta-ka-ta".',
+  semicorchea:'Cuatro notas en un tiempo: "ta-ka-ta-ka".',
+  contratiempo:'El "y" entre los tiempos: 1 y 2 y… Empezar una frase ahí suena con más swing.',
+  'nota objetivo':'La nota del acorde a la que apuntás cuando cambia el acorde: hace que el solo "siga" la canción.'
+});
+const OCT = (pcs, from = 0, to = 12) => { const out = []; for (let s = 0; s < 6; s++) for (let f = from; f <= to; f++) if (pcs.includes(pcOf(midiAt(s, f)))) out.push({ s, f, cls:pcOf(midiAt(s, f)) === pcs[0] ? 'root' : '', label:nn(midiAt(s, f)) }); return out; };
+const tri = (a, len = 2 / 3) => a.map(n => Object.assign({}, n, { len }));
+const rep = (a, k) => [].concat(...Array(k).fill(0).map(() => a.map(n => Object.assign({}, n))));
+const AB = (style = 'rock') => ({ key:9, mode:'m', prog:'vamp', style });
+// Licks de la etapa
+const LK5 = {
+  target:[nt(3, 4, 3), nt(2, 3, 2), nt(1, 3, 2, { len:2 }), nt(1, 2, 1), nt(2, 5, 4), nt(2, 3, 2, { len:2 }),
+          nt(3, 2, 1), nt(2, 3, 2), nt(1, 2, 1, { len:2 }), nt(2, 5, 4), nt(2, 3, 2), nt(3, 2, 1), nt(4, 4, 3),
+          nt(4, 5, 4), nt(3, 4, 3), nt(2, 5, 4, { len:2 }), nt(2, 3, 2), nt(3, 4, 3), nt(4, 5, 4, { len:2 }),
+          nt(3, 5, 4, { len:2 }), nt(2, 5, 4, { len:2 }), nt(1, 3, 2, { len:4, vib:true })],
+  legE:[nt(2, 5, 1, { p:'d' }), nt(2, 8, 4, { t:'h' }), nt(1, 5, 1, { p:'d' }), nt(1, 8, 4, { t:'h' }), nt(1, 5, 1, { t:'p' }), nt(2, 8, 4, { p:'u' }), nt(2, 5, 1, { t:'p' }), nt(3, 7, 3, { p:'d' }),
+        nt(3, 5, 1, { p:'d' }), nt(3, 7, 3, { t:'h' }), nt(3, 5, 1, { t:'p' }), nt(4, 7, 3, { p:'d' }), nt(4, 5, 1, { t:'p' }), nt(5, 7, 3, { p:'d' }), nt(4, 7, 3, { p:'d', len:2, vib:true })],
+  legM:tri([nt(3, 5, 1, { p:'d' }), nt(3, 7, 3, { t:'h' }), nt(3, 9, 4, { t:'h' }), nt(2, 6, 1, { p:'d' }), nt(2, 8, 3, { t:'h' }), nt(2, 10, 4, { t:'h' }), nt(1, 7, 1, { p:'d' }), nt(1, 8, 2, { t:'h' }), nt(1, 10, 4, { t:'h' }),
+            nt(1, 10, 4, { p:'d' }), nt(1, 8, 2, { t:'p' }), nt(1, 7, 1, { t:'p' }), nt(2, 10, 4, { p:'d' }), nt(2, 8, 3, { t:'p' }), nt(2, 6, 1, { t:'p' }), nt(3, 9, 4, { p:'d' }), nt(3, 7, 3, { t:'p' }), nt(3, 5, 1, { t:'p' })]).concat([nt(4, 7, 3, { p:'d', len:2, vib:true })]),
+  legD:tri(rep([nt(1, 10, 4, { p:'d' }), nt(1, 8, 2, { t:'p' }), nt(1, 7, 1, { t:'p' }), nt(2, 10, 4, { p:'d' }), nt(2, 8, 2, { t:'p' }), nt(2, 6, 1, { t:'p' })], 2)
+        .concat(rep([nt(1, 8, 4, { p:'d' }), nt(1, 7, 3, { t:'p' }), nt(1, 5, 1, { t:'p' }), nt(2, 8, 4, { p:'d' }), nt(2, 6, 2, { t:'p' }), nt(2, 5, 1, { t:'p' })], 2)), 1 / 3).concat([nt(4, 7, 3, { p:'d', len:4, vib:true })]),
+  hybE:rep([nt(4, 7, 3, { rh:'P' }), nt(2, 5, 1, { rh:'m' })], 4).concat(rep([nt(4, 7, 3, { rh:'P' }), nt(2, 7, 3, { rh:'m' })], 2), rep([nt(4, 7, 3, { rh:'P' }), nt(2, 5, 1, { rh:'m' })], 2)),
+  hybM:rep([nt(5, 0, 0, { rh:'P' }), nt(3, 6, 2, { rh:'m' }), nt(4, 2, 1, { rh:'P' }), nt(2, 5, 3, { rh:'a' })], 4),
+  hybD:tri(rep([nt(4, 7, 3, { rh:'P' }), nt(3, 5, 1, { rh:'P' }), nt(2, 5, 1, { rh:'m' }), nt(1, 5, 1, { rh:'a' }), nt(2, 5, 1, { rh:'m' }), nt(3, 5, 1, { rh:'P' }), nt(4, 7, 3, { rh:'P' }), nt(1, 8, 4, { rh:'a' })], 4), 0.5),
+  swE:tri([].concat(
+      rep([nt(3, 5, 1, { p:'d' }), nt(2, 5, 1, { p:'d' }), nt(1, 5, 1, { p:'d' }), nt(1, 8, 4, { t:'h' }), nt(1, 5, 1, { t:'p' }), nt(2, 5, 1, { p:'u' })], 2),
+      rep([nt(3, 7, 3, { p:'d' }), nt(2, 6, 2, { p:'d' }), nt(1, 5, 1, { p:'d' }), nt(1, 10, 4, { t:'h' }), nt(1, 5, 1, { t:'p' }), nt(2, 6, 2, { p:'u' })], 2),
+      rep([nt(3, 5, 1, { p:'d' }), nt(2, 5, 1, { p:'d' }), nt(1, 5, 1, { p:'d' }), nt(1, 8, 4, { t:'h' }), nt(1, 5, 1, { t:'p' }), nt(2, 5, 1, { p:'u' })], 2),
+      rep([nt(3, 4, 2, { p:'d' }), nt(2, 5, 3, { p:'d' }), nt(1, 4, 1, { p:'d' }), nt(1, 7, 4, { t:'h' }), nt(1, 4, 1, { t:'p' }), nt(2, 5, 3, { p:'u' })], 2))),
+  swM:tri([].concat(
+      rep([nt(4, 7, 3, { p:'d' }), nt(3, 5, 1, { p:'d' }), nt(2, 5, 1, { p:'d' }), nt(1, 5, 1, { p:'d' }), nt(1, 8, 4, { t:'h' }), nt(1, 5, 1, { t:'p' }), nt(2, 5, 1, { p:'u' }), nt(3, 5, 1, { p:'u' })], 2),
+      rep([nt(4, 7, 3, { p:'d' }), nt(3, 7, 3, { p:'d' }), nt(2, 6, 2, { p:'d' }), nt(1, 5, 1, { p:'d' }), nt(1, 10, 4, { t:'h' }), nt(1, 5, 1, { t:'p' }), nt(2, 6, 2, { p:'u' }), nt(3, 7, 3, { p:'u' })], 2),
+      rep([nt(4, 7, 3, { p:'d' }), nt(3, 5, 1, { p:'d' }), nt(2, 5, 1, { p:'d' }), nt(1, 5, 1, { p:'d' }), nt(1, 8, 4, { t:'h' }), nt(1, 5, 1, { t:'p' }), nt(2, 5, 1, { p:'u' }), nt(3, 5, 1, { p:'u' })], 2),
+      rep([nt(4, 6, 3, { p:'d' }), nt(3, 4, 1, { p:'d' }), nt(2, 5, 2, { p:'d' }), nt(1, 4, 1, { p:'d' }), nt(1, 7, 4, { t:'h' }), nt(1, 4, 1, { t:'p' }), nt(2, 5, 2, { p:'u' }), nt(3, 4, 1, { p:'u' })], 2)), 0.5),
+  swD:tri(rep([nt(5, 12, 1, { p:'d' }), nt(5, 15, 4, { t:'h' }), nt(4, 14, 3, { p:'d' }), nt(3, 14, 3, { p:'d' }), nt(2, 13, 2, { p:'d' }), nt(1, 12, 1, { p:'d' }),
+               nt(1, 17, 4, { t:'h' }), nt(1, 12, 1, { t:'p' }), nt(2, 13, 2, { p:'u' }), nt(3, 14, 3, { p:'u' }), nt(4, 14, 3, { p:'u' }), nt(5, 15, 4, { p:'u' })], 4), 1 / 3).concat([nt(5, 12, 1, { t:'p', len:4, vib:true })]),
+  tapE:tri([].concat(
+      rep([nt(1, 12, '', { rh:'T', t:'t' }), nt(1, 5, 1, { t:'p' }), nt(1, 8, 4, { t:'h' })], 4),
+      rep([nt(1, 13, '', { rh:'T', t:'t' }), nt(1, 5, 1, { t:'p' }), nt(1, 8, 4, { t:'h' })], 4),
+      rep([nt(1, 15, '', { rh:'T', t:'t' }), nt(1, 7, 1, { t:'p' }), nt(1, 10, 4, { t:'h' })], 4),
+      rep([nt(1, 12, '', { rh:'T', t:'t' }), nt(1, 5, 1, { t:'p' }), nt(1, 8, 4, { t:'h' })], 4))),
+  tapM:tri([].concat(
+      rep([nt(1, 12, '', { rh:'T', t:'t' }), nt(1, 5, 1, { t:'p' }), nt(1, 8, 4, { t:'h' }), nt(1, 5, 1, { t:'p' })], 4),
+      rep([nt(1, 13, '', { rh:'T', t:'t' }), nt(1, 5, 1, { t:'p' }), nt(1, 8, 4, { t:'h' }), nt(1, 5, 1, { t:'p' })], 4),
+      rep([nt(1, 15, '', { rh:'T', t:'t' }), nt(1, 7, 1, { t:'p' }), nt(1, 10, 4, { t:'h' }), nt(1, 7, 1, { t:'p' })], 4),
+      rep([nt(1, 12, '', { rh:'T', t:'t' }), nt(1, 5, 1, { t:'p' }), nt(1, 8, 4, { t:'h' }), nt(1, 5, 1, { t:'p' })], 4)), 0.5),
+  tapD:tri([].concat(
+      rep([nt(1, 12, '', { rh:'T', t:'t' }), nt(1, 5, 1, { t:'p' }), nt(1, 8, 4, { t:'h' }), nt(2, 13, '', { rh:'T' }), nt(2, 5, 1, { t:'p' }), nt(2, 8, 4, { t:'h' })], 2),
+      rep([nt(1, 13, '', { rh:'T', t:'t' }), nt(1, 5, 1, { t:'p' }), nt(1, 8, 4, { t:'h' }), nt(2, 13, '', { rh:'T' }), nt(2, 6, 1, { t:'p' }), nt(2, 10, 4, { t:'h' })], 2),
+      rep([nt(1, 15, '', { rh:'T', t:'t' }), nt(1, 7, 1, { t:'p' }), nt(1, 10, 4, { t:'h' }), nt(2, 15, '', { rh:'T' }), nt(2, 8, 1, { t:'p' }), nt(2, 12, 4, { t:'h' })], 2),
+      rep([nt(1, 12, '', { rh:'T', t:'t' }), nt(1, 5, 1, { t:'p' }), nt(1, 8, 4, { t:'h' }), nt(2, 13, '', { rh:'T' }), nt(2, 5, 1, { t:'p' }), nt(2, 8, 4, { t:'h' })], 2)))
+};
+// El mismo motivo con distintos ritmos (lección "Ritmo en el solo")
+const MOT = [nt(2, 5, 1), nt(2, 8, 4), nt(1, 5, 1), nt(1, 8, 4), nt(1, 5, 1), nt(2, 8, 4), nt(2, 5, 1), nt(3, 7, 3)];
+const motif = (lens, k) => { const out = []; for (let i = 0; i < k; i++) out.push(Object.assign({}, MOT[i % MOT.length], { len:lens[i % lens.length] })); return out.concat([nt(4, 7, 3, { len:4, vib:true })]); };
+
+const LECC_E5 = [
+  { id:'e5l1', e:5, n:1, t:'El mástil completo', s:'Cualquier nota, en cualquier lugar', steps:[
+    { type:'info', k:'ENTENDÉ', t:'La misma nota está en muchos lugares', html:() => `<p>Para solear con libertad tenés que saber dónde está cada nota <b>en todo el mástil</b>, no solo en la primera posición. Acá están todos los <b>Do</b> hasta el traste 12:</p>${miniNeck(OCT([0]), { from:0, to:12 })}
+      <p>Hay 3 atajos para encontrar la ${gw('octava')} (la misma nota, más aguda):</p><ol class="cm-ol"><li>Desde la <b>cuerda 6 o 5</b>: <b>2 cuerdas más abajo y 2 trastes más adelante</b> (Do en 5ª traste 3 → Do en 3ª traste 5).</li><li>Desde la <b>cuerda 4 o 3</b>: <b>2 cuerdas más abajo y 3 trastes más adelante</b> (la cuerda Si corre todo un traste).</li><li>El <b>traste 12</b> es la misma nota que la cuerda al aire: a partir de ahí todo se repite.</li></ol>`,
+      btns:[['🔊 Do en 3 octavas', () => shPlaySeq([{ s:4, f:3 }, { s:2, f:5 }, { s:1, f:13 }], 0.5)]] },
+    { type:'neckfind', k:'JUGÁ · FÁCIL', t:'Encontralas en las cuerdas 6 y 5', strs:[5, 4], n:3 },
+    { type:'neckfind', k:'JUGÁ · MEDIO', t:'Ahora en las 6 cuerdas', n:4 },
+    { type:'earq', k:'JUGÁ', t:'¿Qué nota es?', n:8, need:6, gen:() => qNeckNote(12) },
+    { type:'neckfind', k:'JUGÁ · DIFÍCIL', t:'Sostenidos y bemoles', n:3, notes:[1, 3, 6, 8, 10] },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['Si tenés un Sol en la cuerda 6 traste 3, la octava de arriba está en…', ['Cuerda 4, traste 5', 'Cuerda 5, traste 5', 'Cuerda 4, traste 3'], 0],
+      ['El traste 12 de cada cuerda es…', ['La misma nota que la cuerda al aire, una octava arriba', 'Siempre un Do', 'La quinta de la cuerda'], 0],
+      ['Desde la cuerda 3, la octava está 2 cuerdas abajo y…', ['3 trastes más adelante', '2 trastes más adelante', 'En el mismo traste'], 0]] }
+  ]},
+  { id:'e5l2', e:5, n:2, t:'CAGED: las 5 formas', s:'Un acorde en 5 lugares', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Los 5 acordes abiertos son un mapa', html:() => `<p>Ya sabés los acordes abiertos <b>C, A, G, E y D</b>. El sistema ${gw('CAGED')} dice algo muy simple: <b>cada una de esas formas se puede correr hacia arriba</b> (con el índice haciendo de cejuela) y sirve para cualquier acorde.</p>
+      <p>Y lo mejor: para un mismo acorde, las 5 formas <b>se enganchan una con otra</b>, siempre en ese orden: C → A → G → E → D → C… Así cubrís todo el mástil.</p><ul class="cm-ul"><li>Ya conocés dos: la cejilla de <b>Mi</b> (forma E) y la de <b>La</b> (forma A).</li><li>La forma te dice <b>dónde está la tónica</b>: con eso ubicás cualquier acorde.</li></ul>` },
+    { type:'shapes', k:'MIRÁ', t:'Do mayor en 5 lugares', views:['chord', 'arp'], key:0, lab:'deg', all:true, html:() => '<p>Es el <b>mismo acorde de Do</b> en las 5 formas. Tocá <b>Siguiente forma</b> y fijate cómo cada una empieza donde termina la anterior (las de color tenue son las otras). Tocá 🔊 para escuchar.</p>' },
+    { type:'info', k:'ENTENDÉ', t:'Dónde está la tónica en cada forma', html:() => `<table class="cm-tbl"><tr><th>Forma</th><th>Tónica más grave</th><th>Ejemplo</th></tr><tr><td><b>C</b></td><td>cuerda 5, con el anular</td><td>C en traste 3</td></tr><tr><td><b>A</b></td><td>cuerda 5, con el índice</td><td>C en traste 3 (cejilla en el 3)</td></tr><tr><td><b>G</b></td><td>cuerda 6, con el meñique o anular</td><td>C en traste 8</td></tr><tr><td><b>E</b></td><td>cuerda 6, con el índice</td><td>C en traste 8 (cejilla en el 8)</td></tr><tr><td><b>D</b></td><td>cuerda 4, con el índice</td><td>C en traste 10</td></tr></table><p>Regla práctica: <b>las formas C y A comparten la tónica de la cuerda 5</b>, y <b>G y E la de la cuerda 6</b>. La D tiene la tónica en la cuerda 4.</p>` },
+    { type:'earq', k:'JUGÁ · FÁCIL', t:'¿Qué forma es?', n:6, need:4, gen:() => qShapeName('M') },
+    { type:'shapes', k:'PROBALO', t:'Ahora en cualquier tonalidad', views:['chord', 'arp'], key:7, keySel:true, lab:'notes', html:() => '<p>Elegí una tonalidad y recorré las 5 formas. Tocalas en tu guitarra una por una: no hace falta que suenen perfectas, es para ubicarte.</p>' },
+    { type:'earq', k:'JUGÁ · DIFÍCIL', t:'¿Qué acorde es?', n:6, need:4, gen:() => qShapeChord('M') },
+    { type:'shapes', k:'MIRÁ', t:'Y en menor', views:['chord', 'arp'], key:9, q:'m', keySel:true, qSel:true, lab:'deg', all:true, html:() => '<p>Con los acordes menores pasa lo mismo: las formas de <b>Am, Em y Dm</b> son las más usadas (Cm y Gm son más incómodas como acorde, pero sirven mucho como arpegio).</p>' },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿En qué orden se enganchan las formas?', ['C – A – G – E – D', 'A – B – C – D – E', 'E – A – D – G – C'], 0],
+      ['La cejilla de Mi que ya sabés es la forma…', ['E', 'A', 'G'], 0],
+      ['Las formas G y E tienen la tónica en la cuerda…', ['6', '5', '4'], 0]] }
+  ]},
+  { id:'e5l3', e:5, n:3, t:'La escala mayor en todo el mástil', s:'Una escala por cada forma', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Cada forma tiene su escala alrededor', html:() => `<p>La escala mayor tiene 7 notas: <b>1 2 3 4 5 6 7</b> (Do Re Mi Fa Sol La Si en Do). Alrededor de cada forma CAGED hay una <b>posición de la escala</b> que se toca casi sin mover la mano: <b>un dedo por traste</b>.</p><ul class="cm-ul"><li>En <b style="color:#79c97b">verde</b> vas a ver las notas del acorde (1, 3, 5) dentro de la escala: son las más seguras para empezar y terminar frases.</li><li>Las 5 posiciones juntas son <b>todo el mástil</b>: aprendé una por semana.</li></ul>` },
+    { type:'shapes', k:'MIRÁ', t:'Sol mayor: las 5 posiciones', views:['scale', 'chord'], key:7, posL:'E', lab:'deg', html:() => '<p>Arrancá por la <b>forma E</b> (la cejilla de Sol en el traste 3), que es la más cómoda. Con <b>Dedos</b> ves qué dedo va en cada nota. Probá <b>Ver las demás formas</b> para ver cómo se pegan.</p>' },
+    { type:'run', k:'TOCALO', t:'Corridas: de fácil a difícil', key:7, posL:'E', pats:['ud', 'g3', 'g4', 'th', 'zz'], subs:['e', 't', 's'], bpm:84, html:() => `<p>Cómo practicar (de fácil a difícil):</p><ol class="cm-ol"><li><b>Subir y bajar</b> en corcheas, lento, sin mirar el mástil.</li><li><b>Grupos de 3 y de 4</b>: suenan "a solo" de verdad.</li><li><b>Terceras</b> y <b>Sube 3, baja 1</b>: obligan a saber la escala, no a recitarla.</li><li>Después cambiá a <b>tresillos</b> y <b>semicorcheas</b>, y subí el tempo con +.</li><li>Repetí todo en las otras 4 formas.</li></ol>` },
+    { type:'earq', k:'JUGÁ', t:'¿Qué grado es?', n:6, need:4, gen:() => qDegreeIn({ key:7 }) },
+    { type:'shapes', k:'PROBALO', t:'Escala menor y cualquier tonalidad', views:['scale', 'chord'], key:9, q:'m', keySel:true, qSel:true, lab:'deg', html:() => '<p>La <b>menor natural</b> es la escala mayor de su relativa: La menor usa las mismas notas que Do mayor. Fijate que las formas son las mismas, pero la casa (naranja) está en otro lado.</p>' },
+    { type:'speedgo', k:'VELOCIDAD', t:'Para sumar velocidad', ids:['e3', 'p4'], html:() => '<p>Estos dos de Velocidad trabajan la escala con la curva que sube el tempo de a poco.</p>' },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Cuántas posiciones CAGED de la escala mayor hay?', ['5', '7', '12'], 0],
+      ['En la escala, las notas del acorde (1, 3, 5) sirven para…', ['Empezar y terminar frases: suenan seguras', 'Nada especial', 'Solo para acompañar'], 0],
+      ['La menor usa las mismas notas que…', ['Do mayor', 'La mayor', 'Mi mayor'], 0]] }
+  ]},
+  { id:'e5l4', e:5, n:4, t:'Arpegios', s:'El acorde nota por nota', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Por qué los arpegios son tan importantes', html:() => `<p>Un ${gw('arpegio')} son las notas del acorde tocadas de a una: en un acorde mayor, <b>1 – 3 – 5</b>; en uno menor, <b>1 – b3 – 5</b>.</p><ul class="cm-ul"><li>Si soleás con las notas del arpegio, el solo <b>suena al acorde</b>: "dice" la armonía.</li><li>Es la diferencia entre un solo que pasea por la escala y uno que <b>sigue la canción</b>.</li><li>Cada forma CAGED tiene su arpegio: son las notas del acorde, pero en todas las cuerdas.</li></ul>`,
+      btns:[['🔊 Arpegio mayor', () => { if (!S.sound) return noSound(); [48, 52, 55, 60, 64, 67, 72].forEach((m, k) => pluck(m, k * 0.28, 0.5)); }], ['🔊 Arpegio menor', () => { if (!S.sound) return noSound(); [45, 48, 52, 57, 60, 64, 69].forEach((m, k) => pluck(m, k * 0.28, 0.5)); }]] },
+    { type:'shapes', k:'MIRÁ', t:'Arpegios en las 5 formas', views:['arp', 'chord', 'scale'], key:7, posL:'E', q:'M', keySel:true, qSel:true, lab:'deg', html:() => '<p>Pasá de <b>Acorde</b> a <b>Arpegio</b> y vas a ver que el arpegio es el acorde "estirado": las mismas notas en más cuerdas.</p>' },
+    { type:'run', k:'TOCALO', t:'Arpegio mayor (Sol)', key:7, arp:'M', posL:'E', pats:['ud', 'g3', 'g4'], subs:['e', 't', 's'], techs:['alt', 'eco'], bpm:80, html:() => `<p>Primero <b>Subir y bajar</b> con <b>púa alternada</b>. Después probá <b>Economy</b>: cuando pasás a la cuerda de al lado, la púa sigue en la misma dirección (es el primer paso al ${gw('sweep')}).</p>` },
+    { type:'earq', k:'JUGÁ', t:'¿Mayor o menor?', n:6, need:4, gen:() => qArpEar(['M', 'm']) },
+    { type:'run', k:'TOCALO', t:'Arpegio menor (La menor)', key:9, q:'m', arp:'m', posL:'E', pats:['ud', 'g3', 'g4'], subs:['e', 't', 's'], techs:['alt', 'eco'], bpm:80, back:AB('balada') },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['El arpegio mayor tiene los grados…', ['1 – 3 – 5', '1 – 2 – 3', '1 – 4 – 5'], 0],
+      ['¿Qué cambia entre un arpegio mayor y uno menor?', ['La tercera: en el menor está un traste más abajo', 'La quinta', 'Nada'], 0],
+      ['Solear con las notas del arpegio hace que el solo…', ['Suene al acorde y siga la canción', 'Suene desafinado', 'Sea más lento'], 0]] }
+  ]},
+  { id:'e5l5', e:5, n:5, t:'Arpegios de séptima', s:'maj7, 7, m7 y m7b5', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Cuatro notas: más color', html:() => `<p>Si al arpegio le sumás la <b>séptima</b>, aparecen los colores del blues, el jazz, el funk y el soul:</p><table class="cm-tbl"><tr><th>Acorde</th><th>Grados</th><th>Suena…</th></tr><tr><td><b>maj7</b></td><td>1 3 5 7</td><td style="text-align:left">suave, soñador</td></tr><tr><td><b>7</b></td><td>1 3 5 b7</td><td style="text-align:left">blues, tensión que pide resolver</td></tr><tr><td><b>m7</b></td><td>1 b3 5 b7</td><td style="text-align:left">menor relajado, funk</td></tr><tr><td><b>m7b5</b></td><td>1 b3 b5 b7</td><td style="text-align:left">oscuro, tenso (jazz, menor)</td></tr></table>`,
+      btns:[['🔊 Cmaj7', () => playChords([[0, 'maj7']])], ['🔊 C7', () => playChords([[0, '7']])], ['🔊 Cm7', () => playChords([[0, 'm7']])], ['🔊 Cm7b5', () => playChords([[0, 'm7b5']])]] },
+    { type:'shapes', k:'MIRÁ', t:'Los 4 arpegios en todo el mástil', views:['arp', 'scale'], key:9, arp:'7', arpSel:['maj7', '7', 'm7', 'm7b5'], keySel:true, lab:'deg', all:true, html:() => '<p>Elegí el acorde arriba. Fijate qué nota cambia de uno a otro: con eso ya entendés la diferencia de sonido.</p>' },
+    { type:'earq', k:'JUGÁ · MEDIO', t:'¿Qué séptima es?', n:6, need:4, gen:() => qArpEar(['7', 'maj7', 'm7']) },
+    { type:'run', k:'TOCALO', t:'A7: el arpegio del blues', key:9, arp:'7', posL:'E', pats:['ud', 'g3', 'g4'], subs:['e', 't', 's'], techs:['alt', 'eco'], bpm:80, back:{ key:9, mode:'M', prog:'vamp', style:'blues' } },
+    { type:'run', k:'TOCALO', t:'Am7: el arpegio del funk y el soul', key:9, arp:'m7', posL:'E', pats:['ud', 'g3', 'g4'], subs:['e', 't', 's'], techs:['alt', 'eco'], bpm:80, back:{ key:9, mode:'m', prog:'dor', style:'pop' } },
+    { type:'earq', k:'JUGÁ · DIFÍCIL', t:'¿Cuál es? (todos)', n:8, need:5, gen:() => qArpEar(['M', 'm', '7', 'maj7', 'm7', 'm7b5']) },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Qué tiene el 7 (dominante) que no tiene el maj7?', ['La b7 en vez de la 7', 'La b3', 'La b5'], 0],
+      ['El m7b5 es un m7 con…', ['La quinta bajada (b5)', 'La tercera mayor', 'La novena'], 0],
+      ['Sobre un blues en La, el arpegio que más "dice" el acorde es…', ['A7', 'Amaj7', 'Am7b5'], 0]] }
+  ]},
+  { id:'e5l6', e:5, n:6, t:'Solear siguiendo los acordes', s:'Notas objetivo', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Apuntá a las notas del acorde', html:() => `<p>El secreto de los grandes solos: cuando <b>cambia el acorde</b>, caer en una <b>nota de ese acorde</b>. Se llama ${gw('nota objetivo')}.</p><ol class="cm-ol"><li>Mirá qué acorde viene.</li><li>Elegí una de sus notas (la <b>3</b> es la que más "dice" el acorde).</li><li>Llegá a esa nota justo en el <b>tiempo 1</b> del acorde nuevo.</li><li>Entre medio, usá la escala para viajar.</li></ol>` },
+    { type:'jam', k:'TOCALO · FÁCIL', t:'Solo con las notas del acorde', cfg:{ key:7, mode:'M', prog:'pop', style:'pop', scale:'arp', box:1, bpm:80, lab:'deg', lock:{ scale:true, style:true } }, html:() => '<p>El mástil muestra <b>solo las notas del acorde que suena</b>, y cambian con cada acorde. Tocá únicamente esas: aunque toques poquito, suena a que seguís la canción.</p>' },
+    { type:'lick', k:'ESCUCHÁ', t:'Un ejemplo que sigue los acordes', notes:LK5.target, bpm:80, back:{ key:7, mode:'M', prog:'pop', style:'pop' }, html:() => '<p>G – D – Em – C: cada compás arranca en una nota del acorde nuevo (Si sobre G, La sobre D, Sol sobre Em, Do sobre C) y termina en Sol, la casa.</p>' },
+    { type:'jam', k:'TOCALO · MEDIO', t:'Toda la escala, apuntando a las verdes', cfg:{ key:7, mode:'M', prog:'pop', style:'pop', scale:'maj', box:1, bpm:84, chordHl:true, lock:{ style:true } }, html:() => '<p>Ahora tenés toda la escala, pero <b>cuando cambia el acorde, caé en una verde</b>.</p>' },
+    { type:'jam', k:'TOCALO · DIFÍCIL', t:'Pregunta y respuesta sobre los cambios', cfg:{ key:9, mode:'m', prog:'bal', style:'balada', scale:'nat', box:'all', bpm:72, solo:'qa', chordHl:true, lock:{ style:true } }, html:() => '<p>La app hace una frase y vos respondés. Tu respuesta tiene que <b>terminar en una nota verde</b>. Usá todo el mástil.</p>' },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['Una "nota objetivo" es…', ['Una nota del acorde a la que llegás cuando cambia el acorde', 'La nota más aguda del solo', 'Una nota fuera de la escala'], 0],
+      ['¿Qué nota del acorde es la que más lo "dice"?', ['La tercera', 'La tónica', 'La quinta'], 0],
+      ['¿Cuándo conviene llegar a la nota objetivo?', ['En el tiempo 1 del acorde nuevo', 'En cualquier momento', 'Al final de la canción'], 0]] }
+  ]},
+  { id:'e5l7', e:5, n:7, t:'3 notas por cuerda', s:'El sistema de los rápidos', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Otra forma de tocar la misma escala', html:() => `<p>CAGED es el mejor <b>mapa</b> (acordes + arpegios + escala). Para <b>velocidad</b>, los guitarristas rápidos usan el sistema de <b>3 notas por cuerda</b>:</p><ul class="cm-ul"><li>Siempre 3 notas en cada cuerda: la púa hace el <b>mismo dibujo</b> en todas (abajo-arriba-abajo, arriba-abajo-arriba).</li><li>Las posiciones son más largas: con una sola cubrís casi dos octavas y media.</li><li>Ideal para ${gw('legato')} y corridas rápidas.</li><li>Son <b>7 posiciones</b> (una desde cada nota de la escala). Son las mismas notas que CAGED, tocadas de otra forma.</li></ul>` },
+    { type:'shapes', k:'MIRÁ', t:'Sol mayor en 3 notas por cuerda', sys:'3nps', key:7, lab:'fing', html:() => '<p>Con <b>Dedos</b>: en cada cuerda va <b>1-2-4</b> o <b>1-3-4</b>. Recorré las 7 posiciones con <b>Siguiente posición</b>.</p>' },
+    { type:'run', k:'TOCALO', t:'Corridas de 3 notas por cuerda', sys:'3nps', key:7, pats:['ud', 'g3', 'g4', 'th', 'zz'], subs:['e', 't', 's', 'x'], techs:['alt', 'eco', 'leg'], bpm:90, html:() => `<p>Probá las tres técnicas con la misma corrida: <b>Púa alternada</b> (la base), <b>Economy</b> (más rápida al cambiar de cuerda) y <b>Legato</b> (una púa por cuerda). Con <b>Tresillos</b> cada cuerda cae justo en un tiempo: es el sonido clásico.</p>` },
+    { type:'speedgo', k:'VELOCIDAD', t:'Para llevarlo a velocidad', ids:['p4', 'e7', 't2'] },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Por qué el sistema de 3 notas por cuerda es bueno para velocidad?', ['La púa repite el mismo dibujo en todas las cuerdas', 'Tiene menos notas', 'No usa la púa'], 0],
+      ['¿Cuántas posiciones de 3 notas por cuerda tiene la escala mayor?', ['7', '5', '3'], 0],
+      ['CAGED y 3 notas por cuerda…', ['Tienen las mismas notas, tocadas de otra forma', 'Son escalas distintas', 'Solo sirven para acordes'], 0]] }
+  ]},
+  { id:'e5l8', e:5, n:8, t:'Modos (1): dórico y mixolidio', s:'Los dos más usados', steps:[
+    { type:'info', k:'ENTENDÉ', t:'¿Qué es un modo?', html:() => `<p>Un ${gw('modo')} es una escala con un "color" propio. La forma más fácil de entenderlos es compararlos con la mayor o la menor que ya conocés:</p>
+      <table class="cm-tbl"><tr><th>Modo</th><th>Es como…</th><th>Suena</th></tr>${['maj', 'min', 'dor', 'mix', 'lyd', 'phr'].map(m => `<tr><td><b>${MODE_TXT[m][0]}</b></td><td>${{ maj:'la mayor', min:'la menor', dor:'menor con <b>6</b>', mix:'mayor con <b>b7</b>', lyd:'mayor con <b>#4</b>', phr:'menor con <b>b2</b>' }[m]}</td><td style="text-align:left">${MODE_TXT[m][1]}</td></tr>`).join('')}</table>
+      <p>Para usarlos no hace falta teoría complicada: <b>el acorde de fondo te dice el modo</b>. Un vamp Am7 – D es dórico; uno E – D es mixolidio.</p>`,
+      btns:[['🔊 Menor', () => modeSound('min')], ['🔊 Dórico', () => modeSound('dor')], ['🔊 Mayor', () => modeSound('maj')], ['🔊 Mixolidio', () => modeSound('mix')]] },
+    { type:'earq', k:'JUGÁ', t:'¿Qué color tiene?', n:6, need:4, gen:() => qModeEar(['maj', 'min', 'dor', 'mix']) },
+    { type:'shapes', k:'MIRÁ', t:'La dórico en el mástil', key:9, q:'m', scale:'dor', posL:'E', keySel:true, lab:'deg', html:() => '<p>Es la menor con la <b>6 mayor</b> (Fa# en La). Buscá ese 6 en cada forma: es la nota que le da el color.</p>' },
+    { type:'jam', k:'TOCALO', t:'Dórico: Am7 – D', cfg:{ key:9, mode:'m', prog:'dor', style:'pop', scale:'dor', box:0, bpm:88, lock:{ prog:true, scale:true } }, html:() => '<p>El sonido de "Oye como va" o "Another Brick in the Wall". Apoyate en la pentatónica menor y agregá el <b>6</b> (Fa#) de paso.</p>' },
+    { type:'jam', k:'TOCALO', t:'Mixolidio: E – D', cfg:{ key:4, mode:'M', prog:'mix', style:'rock', scale:'mix', box:0, bpm:96, lock:{ prog:true, scale:true } }, html:() => '<p>Rock clásico: mayor con la <b>b7</b> (Re en Mi). Mezclá la pentatónica mayor con la b7 y vas a sonar a AC/DC o los Stones.</p>' },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['El dórico es como la escala menor pero con…', ['La 6 mayor', 'La 7 mayor', 'La b2'], 0],
+      ['El mixolidio es como la mayor pero con…', ['La b7', 'La #4', 'La b3'], 0],
+      ['¿Qué te dice qué modo usar?', ['El acorde (o los acordes) de fondo', 'La afinación', 'El tempo'], 0]] }
+  ]},
+  { id:'e5l9', e:5, n:9, t:'Modos (2): lidio, frigio y menor armónica', s:'Colores especiales', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Tres colores fuertes', html:() => `<ul class="cm-ul"><li><b>Lidio</b>: mayor con la <b>#4</b>. Flota, suena a película o a Satriani. Fondo típico: <b>C – D</b> (I – II).</li><li><b>Frigio</b>: menor con la <b>b2</b>. Flamenco y metal. Fondo típico: <b>Em – F</b> (i – bII).</li><li><b>Menor armónica</b>: menor con la <b>7 mayor</b>. Suena "árabe" o neoclásico (Malmsteen), y es la que pide el acorde <b>E7</b> en La menor.</li></ul>`,
+      btns:[['🔊 Lidio', () => modeSound('lyd')], ['🔊 Frigio', () => modeSound('phr')], ['🔊 Menor armónica', () => modeSound('harm')]] },
+    { type:'earq', k:'JUGÁ', t:'¿Qué color tiene?', n:6, need:4, gen:() => qModeEar(['lyd', 'phr', 'harm', 'dor', 'mix']) },
+    { type:'jam', k:'TOCALO', t:'Lidio: Cmaj7 – D', cfg:{ key:0, mode:'M', prog:'lyd', style:'balada', scale:'lyd', box:'all', bpm:70, lock:{ prog:true, scale:true } }, html:() => '<p>Notas largas y el <b>#4</b> (Fa#) bien a la vista. Menos es más.</p>' },
+    { type:'jam', k:'TOCALO', t:'Frigio: Em – F', cfg:{ key:4, mode:'m', prog:'phr', style:'metal', scale:'phr', box:0, bpm:104, lock:{ prog:true, scale:true } }, html:() => '<p>Metal: el <b>b2</b> (Fa) contra el Mi grave suena oscurísimo. Probá frases cortas, con palm mute en tu cabeza.</p>' },
+    { type:'jam', k:'TOCALO', t:'Menor armónica: Am – Dm – E7 – Am', cfg:{ key:9, mode:'m', prog:'harm', style:'rock', scale:'harm', box:0, bpm:84, lock:{ prog:true, scale:true } }, html:() => '<p>Cuando suena el <b>E7</b>, usá el <b>Sol#</b> (la 7 de la menor armónica): es la nota que lleva de vuelta a La.</p>' },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['El lidio tiene…', ['La #4', 'La b2', 'La b7'], 0],
+      ['¿Qué modo suena a flamenco o metal?', ['Frigio', 'Lidio', 'Mixolidio'], 0],
+      ['En La menor, sobre el E7 conviene la menor armónica porque tiene…', ['Sol# (la 7 mayor)', 'Sol natural', 'Fa#'], 0]] }
+  ]},
+  { id:'e5l10', e:5, n:10, t:'Legato', s:'Hammer-on y pull-off a fondo', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Que suene parejo', html:() => `<p>${gw('legato')}: la púa toca solo la primera nota de cada cuerda; el resto lo hace la mano izquierda.</p><ol class="cm-ol"><li><b>Hammer-on (h)</b>: el dedo cae como un martillo, fuerte y justo detrás del traste.</li><li><b>Pull-off (p)</b>: no levantes el dedo: <b>tirá la cuerda hacia abajo</b> (hacia el piso) al soltarla, como pellizcándola.</li><li>El dedo de abajo ya tiene que estar apretando antes del pull-off.</li><li>Meta: que las notas ligadas suenen <b>igual de fuerte</b> que la que tocó la púa.</li><li>Apagá las otras cuerdas con la palma derecha y con la yema del índice izquierdo.</li></ol>` },
+    { type:'licks', k:'TOCALO', t:'Licks de legato', back:AB('rock'), lv:[
+      { n:'Fácil', notes:LK5.legE, bpm:72, html:() => '<p>Pares ligados en la caja 1 de La menor, en corcheas.</p>' },
+      { n:'Medio', notes:LK5.legM, bpm:72, html:() => '<p>3 notas por cuerda ligadas, en tresillos: subiendo con hammer-on, bajando con pull-off.</p>' },
+      { n:'Difícil', notes:LK5.legD, bpm:60, html:() => '<p>Seisillos bajando (estilo Satriani): 6 notas por tiempo, solo 2 púas por grupo.</p>' }] },
+    { type:'run', k:'TOCALO', t:'Escala ligada', sys:'3nps', key:9, q:'m', pats:['ud', 'g3', 'g4'], subs:['t', 's', 'x'], techs:['leg'], bpm:90, html:() => '<p>La menor en 3 notas por cuerda, todo ligado. Empezá en tresillos.</p>' },
+    { type:'speedgo', k:'VELOCIDAD', t:'Más legato con curva', ids:['l1', 'l3', 'l4', 'l5'] },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['En el pull-off, el dedo…', ['Tira la cuerda hacia abajo al soltarla', 'Se levanta derecho', 'Golpea la cuerda'], 0],
+      ['¿Qué buscás en el legato?', ['Que todas las notas suenen igual de fuerte', 'Que la primera suene más', 'Tocar sin púa'], 0],
+      ['En 3 notas por cuerda ligado, ¿cuántas veces toca la púa por cuerda?', ['Una', 'Tres', 'Ninguna'], 0]] }
+  ]},
+  { id:'e5l11', e:5, n:11, t:'Técnicas de púa', s:'Alternada, economy e híbrida', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Tres formas de usar la púa', html:() => `<ul class="cm-ul"><li><b>Alternada</b>: siempre abajo-arriba. Es la base de todo: precisa y con buen ritmo.</li><li><b>${gw('economy picking', 'Economy')}</b>: al cambiar de cuerda, si la púa ya va para ese lado, sigue de largo (como un mini barrido). Ahorra movimientos.</li><li><b>${gw('híbrido', 'Híbrida')}</b>: púa + dedos medio (m) y anular (a). Permite saltar cuerdas y tocar notas juntas; muy usada en country, funk y rock.</li></ul><p>Regla de oro para las tres: <b>movimientos chicos</b> (la púa apenas pasa la cuerda) y la muñeca suelta.</p>` },
+    { type:'run', k:'TOCALO', t:'Alternada contra economy', sys:'3nps', key:9, q:'m', pats:['ud', 'g3', 'g4'], subs:['e', 't', 's', 'x'], techs:['alt', 'eco'], bpm:90, html:() => '<p>Tocá la misma corrida con las dos técnicas. Mirá las flechas de la púa (↓ ↑) arriba de la tab: con <b>Economy</b> cambian al pasar de cuerda.</p>' },
+    { type:'licks', k:'TOCALO', t:'Híbrido: púa y dedos', back:{ key:9, mode:'M', prog:'vamp', style:'pop' }, lv:[
+      { n:'Fácil', notes:LK5.hybE, bpm:80, html:() => '<p><b>P</b> = púa (cuerda 4), <b>m</b> = dedo medio (cuerda 2). Las dos manos se turnan.</p>' },
+      { n:'Medio', notes:LK5.hybM, bpm:76, html:() => '<p>Púa en los bajos (P) y los dedos <b>m</b> y <b>a</b> en las agudas: suena a dos guitarras.</p>' },
+      { n:'Difícil', notes:LK5.hybD, bpm:64, html:() => '<p>Arpegio de La menor saltando cuerdas en semicorcheas: sin el híbrido sería muy difícil.</p>' }] },
+    { type:'speedgo', k:'VELOCIDAD', t:'Para llevarlo a velocidad', ids:['p3', 't2', 't3'] },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['En economy picking, al cambiar de cuerda…', ['Si la púa ya va para ese lado, sigue de largo', 'Siempre alterna', 'Se toca con los dedos'], 0],
+      ['El híbrido combina…', ['Púa y dedos de la mano derecha', 'Tapping y legato', 'Dos púas'], 0],
+      ['Para cualquier técnica de púa conviene…', ['Movimientos chicos y la muñeca suelta', 'Apretar fuerte la púa', 'Mover todo el brazo'], 0]] }
+  ]},
+  { id:'e5l12', e:5, n:12, t:'Sweep picking', s:'Arpegios barridos', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Un rasguido lento, nota por nota', html:() => `<ol class="cm-ol"><li>La púa baja (o sube) por varias cuerdas en <b>un solo movimiento</b>, como un rasguido lento.</li><li>La mano izquierda aprieta <b>solo la nota que está sonando</b> y la suelta enseguida: si dos notas suenan juntas, suena a acorde (y está mal).</li><li>Cuando dos notas seguidas están en el mismo traste, <b>"rodá" el dedo</b>: apretás con la yema y pasás a la otra cuerda doblando la falange.</li><li>Empezá <b>muy lento</b>. El sweep rápido sale solo si el lento suena limpio.</li><li>La palma derecha apaga las cuerdas graves que ya pasaste.</li></ol>` },
+    { type:'licks', k:'TOCALO', t:'Sweep de fácil a difícil', back:{ key:9, mode:'m', prog:'harm', style:'rock' }, lv:[
+      { n:'Fácil', notes:LK5.swE, bpm:56, html:() => '<p>3 cuerdas: Am – Dm – Am – E. Barrido hacia abajo, hammer-on, pull-off y vuelta.</p>' },
+      { n:'Medio', notes:LK5.swM, bpm:56, html:() => '<p>4 cuerdas, en semicorcheas. Mismo recorrido de acordes.</p>' },
+      { n:'Difícil', notes:LK5.swD, bpm:48, html:() => '<p>5 cuerdas en La menor (traste 12), en seisillos: el arpegio clásico del metal neoclásico.</p>' }] },
+    { type:'run', k:'TOCALO', t:'Arpegios con economy (camino al sweep)', key:9, q:'m', arp:'m', posL:'E', pats:['ud'], subs:['t', 's', 'x'], techs:['eco'], bpm:70 },
+    { type:'speedgo', k:'VELOCIDAD', t:'Sweep con curva', ids:['w1', 'w2', 'w3', 'w4'] },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['Si en el sweep dos notas suenan juntas…', ['Hay que soltar antes la nota anterior', 'Está perfecto', 'Hay que tocar más fuerte'], 0],
+      ['¿Qué hacés cuando dos notas seguidas están en el mismo traste?', ['Rodar el dedo', 'Usar dos dedos y cejilla', 'Saltar una'], 0],
+      ['¿Cómo se practica el sweep?', ['Muy lento y limpio primero', 'Rápido desde el principio', 'Sin púa'], 0]] }
+  ]},
+  { id:'e5l13', e:5, n:13, t:'Tapping', s:'Con la mano derecha en el mástil', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Cómo se hace', html:() => `<ol class="cm-ol"><li>Sostené la púa con el pulgar y el índice y hacé el ${gw('tapping')} con el <b>dedo medio</b> (o el índice).</li><li><b>Tap (T)</b>: golpeá la cuerda justo detrás del traste, firme.</li><li>Sacá el dedo con un <b>pull-off hacia abajo o hacia arriba</b>, para que suene la nota que aprieta la mano izquierda.</li><li>La izquierda hace pull-off y hammer-on como en el legato.</li><li>Apagá las otras cuerdas: la palma derecha sobre las graves y la izquierda sobre las agudas.</li></ol>` },
+    { type:'licks', k:'TOCALO', t:'Tapping de fácil a difícil', back:{ key:9, mode:'m', prog:'bal', style:'rock' }, lv:[
+      { n:'Fácil', notes:LK5.tapE, bpm:66, html:() => '<p>En la 1ª cuerda, en tresillos: Am – F – G – Am. T = tap con la mano derecha.</p>' },
+      { n:'Medio', notes:LK5.tapM, bpm:62, html:() => '<p>Lo mismo, en grupos de 4 (semicorcheas): tap, pull, hammer, pull.</p>' },
+      { n:'Difícil', notes:LK5.tapD, bpm:58, html:() => '<p>En dos cuerdas, cambiando de cuerda en cada tresillo.</p>' }] },
+    { type:'speedgo', k:'VELOCIDAD', t:'Tapping con curva', ids:['t1', 't4'] },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Con qué dedo se suele hacer el tapping?', ['El medio de la mano derecha', 'El pulgar izquierdo', 'Con la púa'], 0],
+      ['Después del tap, la nota de la izquierda suena por…', ['El pull-off del dedo que hizo el tap', 'Otra púa', 'Un bend'], 0],
+      ['Lo más difícil del tapping suele ser…', ['Apagar las cuerdas que no suenan', 'Encontrar el traste 12', 'Afinar'], 0]] }
+  ]},
+  { id:'e5l14', e:5, n:14, t:'Ritmo en el solo', s:'Las mismas notas, otro solo', steps:[
+    { type:'info', k:'ENTENDÉ', t:'El ritmo vale tanto como las notas', html:() => `<p>Con las <b>mismas 4 notas</b> podés hacer solos completamente distintos cambiando el ritmo:</p><ul class="cm-ul"><li><b>Corcheas</b> (2 por tiempo), ${gw('tresillo', 'tresillos')} (3) y ${gw('semicorchea', 'semicorcheas')} (4).</li><li>Mezclarlas: corcheas que de golpe aceleran a semicorcheas.</li><li>Empezar en el ${gw('contratiempo')} (en el "y") en vez de en el 1.</li><li><b>Silencios</b>: dejar espacio es lo que hace que una frase respire.</li><li><b>Repetir</b> una idea corta (motivo) y variarla.</li></ul>` },
+    { type:'licks', k:'TOCALO', t:'El mismo motivo, 5 ritmos', back:AB('rock'), lv:[
+      { n:'Corcheas', notes:motif([1], 16), bpm:84 },
+      { n:'Tresillos', notes:motif([2 / 3], 24), bpm:80 },
+      { n:'Semicorcheas', notes:motif([0.5], 32), bpm:76 },
+      { n:'Mezclado', notes:motif([1, 1, 0.5, 0.5, 0.5, 0.5, 2 / 3, 2 / 3, 2 / 3, 1, 1], 22), bpm:76 },
+      { n:'Desde el "y"', notes:motif([1], 15), bpm:84, off:1 }] },
+    { type:'jam', k:'TOCALO', t:'Frases con espacio', cfg:{ key:9, mode:'m', prog:'rock', style:'rock', scale:'pm', box:0, bpm:88, solo:'qa', lock:{} }, html:() => '<p>Respondé a la app usando <b>pocas notas y mucho ritmo</b>: una idea corta, repetida y variada. Dejá silencio entre frases.</p>' },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Cuántas notas hay en un tiempo con tresillos?', ['3', '2', '4'], 0],
+      ['Empezar una frase en el contratiempo es empezar en…', ['El "y" entre dos tiempos', 'El tiempo 1', 'El último compás'], 0],
+      ['Un motivo es…', ['Una idea corta que se repite y se varía', 'Un acorde', 'Una afinación'], 0]] }
+  ]},
+  { id:'e5l15', e:5, n:15, t:'Sacar solos de oído', s:'Escuchar, cantar, encontrar', steps:[
+    { type:'info', k:'ENTENDÉ', t:'El método', html:() => `<ol class="cm-ol"><li><b>Escuchá</b> la frase varias veces hasta poder <b>cantarla</b>.</li><li>¿<b>Sube o baja</b>? ¿Salta o va de a pasos?</li><li>Encontrá <b>la primera nota</b> en la guitarra probando.</li><li>Pensá en qué <b>escala o caja</b> está (casi siempre la pentatónica).</li><li>Seguí nota por nota y al final sumá el <b>ritmo</b>, los bends y el vibrato.</li></ol><p>Para temas reales: bajá la velocidad del audio (YouTube permite 0,75 o 0,5) y sacá de a <b>frases cortas</b>.</p>` },
+    { type:'earq', k:'JUGÁ · FÁCIL', t:'¿Sube o baja?', n:6, need:4, gen:() => qContour() },
+    { type:'earq', k:'JUGÁ · MEDIO', t:'¿Cuál es la tab? (3 notas)', n:6, need:4, gen:() => qLickEar(3) },
+    { type:'earq', k:'JUGÁ · MEDIO', t:'¿Cuál es la tab? (4 notas)', n:6, need:4, gen:() => qLickEar(4) },
+    { type:'earq', k:'JUGÁ · DIFÍCIL', t:'¿Cuál es la tab? (6 notas)', n:6, need:4, gen:() => qLickEar(6) },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Qué es lo primero para sacar una frase de oído?', ['Escucharla hasta poder cantarla', 'Buscar la tab en internet', 'Tocar rápido'], 0],
+      ['¿En qué escala están la mayoría de los solos de rock y blues?', ['La pentatónica', 'La lidia', 'La cromática'], 0],
+      ['Para sacar un solo rápido conviene…', ['Bajar la velocidad del audio y sacarlo por frases', 'Escucharlo una sola vez', 'Sacarlo todo de una'], 0]] }
+  ]},
+  { id:'e5l16', e:5, n:16, t:'Sonido limpio y expresión', s:'Lo que separa un buen solo', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Que no suenen las cuerdas que no tocás', html:() => `<ol class="cm-ol"><li><b>Mano derecha</b>: la palma (el costado) descansa sobre las cuerdas más graves que la que estás tocando.</li><li><b>Mano izquierda</b>: el dedo que aprieta toca apenas la cuerda de abajo (más aguda) y la apaga; el índice queda acostado suave sobre las cuerdas.</li><li>Al terminar una nota, <b>soltá la presión</b> sin levantar el dedo: la nota se corta limpia.</li><li>Con distorsión todo ruido se nota el doble: practicá con algo de distorsión.</li></ol>` },
+    { type:'info', k:'ENTENDÉ', t:'Expresión: lo que hace que suene a vos', html:() => `<ul class="cm-ul"><li><b>Vibrato</b> parejo y a tempo (ni nervioso ni lento).</li><li><b>Bends afinados</b>: compará con la nota real del traste de arriba.</li><li><b>Dinámica</b>: algunas notas suaves y otras fuertes. Tocar todo igual aburre.</li><li><b>Notas largas</b>: una nota bien sostenida con vibrato vale más que veinte rápidas.</li></ul>` },
+    { type:'info', k:'ENTENDÉ', t:'Grabate y escuchate', html:() => `<p>La mejor forma de saber si sonás bien: <b>grabate con el celular</b> tocando sobre una base y escuchalo al día siguiente. Revisá:</p><table class="cm-tbl"><tr><th>¿…?</th><th>Si pasa, practicá…</th></tr><tr><td style="text-align:left">¿Hay notas que no suenan o suenan "muertas"?</td><td style="text-align:left">Apretar justo detrás del traste</td></tr><tr><td style="text-align:left">¿Se escuchan cuerdas que no tocaste?</td><td style="text-align:left">Apagado (Velocidad → Apagado de cuerdas)</td></tr><tr><td style="text-align:left">¿Te adelantás o te atrasás?</td><td style="text-align:left">Más lento, con el click o la base</td></tr><tr><td style="text-align:left">¿Los bends quedan bajos?</td><td style="text-align:left">Bends con la nota de referencia</td></tr><tr><td style="text-align:left">¿Suena todo igual?</td><td style="text-align:left">Dinámica, silencios y ritmo</td></tr></table>` },
+    { type:'speedgo', k:'VELOCIDAD', t:'Para practicar la limpieza', ids:['p8', 'v3', 'v4', 'b3'] },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Con qué parte de la mano derecha se apagan las cuerdas graves?', ['El costado de la palma', 'Los dedos', 'La púa'], 0],
+      ['Para que una nota se corte limpia…', ['Soltás la presión sin levantar el dedo', 'Levantás el dedo rápido', 'Tocás otra nota encima'], 0],
+      ['¿Cuál es la mejor forma de saber si tu solo suena bien?', ['Grabarte y escucharte', 'Tocar más rápido', 'Subir el volumen'], 0]] }
+  ]}
+];
+const DESAF5 = { id:'e5des', e:5, n:17, des:true, t:'Desafío avanzado', s:'Todo junto', steps:[
+  { type:'earq', k:'DESAFÍO', t:'Mástil, formas y oído', n:10, need:7, gen:() => [() => qShapeName('M'), () => qShapeChord('M'), () => qShapeName('m'), () => qDegreeIn({}), () => qNeckNote(15), () => qArpEar(['M', 'm', '7', 'maj7', 'm7']), () => qModeEar(['maj', 'min', 'dor', 'mix', 'lyd', 'phr']), () => qLickEar(5)][rnd(8)]() },
+  { type:'run', k:'DESAFÍO', t:'Corrida rápida', sys:'3nps', key:4, q:'m', pats:['g4', 'th', 'zz'], subs:['s', 'x'], techs:['alt', 'eco', 'leg'], bpm:96, back:{ key:4, mode:'m', prog:'phr', style:'metal' }, html:() => '<p>Mi menor en 3 notas por cuerda, sobre una base de metal. Elegí patrón, figura y técnica, y llevalo al tempo más alto que te salga limpio.</p>' },
+  { type:'licks', k:'DESAFÍO', t:'Sweep y tapping', back:{ key:9, mode:'m', prog:'harm', style:'rock' }, lv:[{ n:'Sweep', notes:LK5.swD, bpm:52 }, { n:'Tapping', notes:LK5.tapD, bpm:62 }] },
+  { type:'jam', k:'DESAFÍO', t:'Solo libre sobre un cambio de modo', cfg:{ key:9, mode:'m', prog:'harm', style:'rock', scale:'harm', box:'all', bpm:88, solo:'qa', lock:{ prog:true } }, html:() => '<p>Am – Dm – E7 – Am. Usá todo: arpegios, notas objetivo, legato, ritmo. Cambiá de escala cuando quieras (probá pentatónica, menor natural y menor armónica).</p>' }
+]};
+
+LECC.push(...LECC_E5, DESAF5);
 const camStage = e => LECC.filter(l => l.e === e);
 const camN = e => camStage(e).filter(l => !l.des).length;
 const CAM_N = camN(1);
@@ -8137,6 +8869,7 @@ VIEWS.camino = () => {
   const intro = e === 1 ? 'De cero a tus primeros acordes. Cada lección son unos minutos: entendés, escuchás, lo probás con la guitarra y una mini prueba.'
     : e === 2 ? 'De tus primeros acordes a tocar temas: power chords, cejillas, rasgueos, arpegios y hojas de acordes. Siempre con un ejemplo sonando para tocar junto.'
     : e === 3 ? 'Entender lo que tocás (tonalidad, grados, progresiones) y solear: la pentatónica, frases, cajas, bends y vibrato, siempre con una banda sonando.'
+    : e === 5 ? 'Para llegar a tocar como un guitarrista avanzado: todo el mástil con CAGED y 3 notas por cuerda, arpegios, modos, solear siguiendo los acordes, legato, sweep, tapping, ritmo y sacar solos de oído. Cada ejercicio va de fácil a muy difícil: elegí el nivel y subí el tempo cuando salga limpio.'
     : 'Aprendé a leer partitura de guitarra desde cero: el pentagrama, todas las notas (con líneas adicionales), figuras, compás, sostenidos y bemoles, armadura y lectura a primera vista. Se puede hacer en paralelo con las otras etapas.';
   view.innerHTML = `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>EL CAMINO · ${etq(e)}</small>${CAMINO[e - 1].t}</h2></div>
     <div class="tabs cm-etapas">${CAMINO.map(c => `<button data-e="${c.n}" class="${c.n === e ? 'on' : ''}">${c.n} · ${c.t}${camStage(c.n).every(l => done[l.id]) ? ' ✓' : ''}</button>`).join('')}</div>
@@ -8145,11 +8878,12 @@ VIEWS.camino = () => {
       <div class="cm-prog"><span>${nDone} de ${N} lecciones</span><div class="xpbar"><i style="width:${nDone / N * 100}%"></i></div></div>
       ${L.map(l => row(l, done[l.id] ? 'ok' : l === nx ? 'now' : '')).join('')}
     </div>
-    ${all ? (e < 3 ? `<div class="cm-know"><span>🏆 Etapa ${e} completa.</span><button class="btn big" id="cmE2">Seguir con la Etapa ${e + 1}: ${CAMINO[e].t} →</button></div>` : e === 3 ? `<p class="hm-intro">🏆 Etapa 3 completa. Para seguir creciendo, un ratito de <b>Improvisar sobre bases</b> todos los días.</p>` : `<p class="hm-intro">🏆 ¡Ya leés partitura! Un ratito de <b>Lectura a primera vista</b> cada tanto para no perderlo.</p>`)
+    ${all ? (e < 3 ? `<div class="cm-know"><span>🏆 Etapa ${e} completa.</span><button class="btn big" id="cmE2">Seguir con la Etapa ${e + 1}: ${CAMINO[e].t} →</button></div>` : e === 3 ? `<div class="cm-know"><span>🏆 Etapa 3 completa.</span><button class="btn big" id="cmE5">Seguir con Avanzado →</button></div>` : e === 4 ? `<p class="hm-intro">🏆 ¡Ya leés partitura! Un ratito de <b>Lectura a primera vista</b> cada tanto para no perderlo.</p>` : `<p class="hm-intro">🏆 ¡Terminaste el Camino! Desde acá: <b>Improvisar sobre bases</b>, <b>Velocidad</b> y sacar temas de oído. Volvé a las corridas cada tanto con otra forma, otra figura y más tempo.</p>`)
       : `<div class="cm-know"><span>¿Ya tocás y sabés todo esto?</span><button class="btn ghost" id="cmKnow">Ya sé esto: saltear la etapa</button></div>`}`;
   $$('[data-l]').forEach(b => b.onclick = () => { CAM.cur = b.dataset.l; go('leccion'); });
   $$('.cm-etapas [data-e]').forEach(b => b.onclick = () => { CAM.e = +b.dataset.e; store.set('camE', CAM.e); VIEWS.camino(); });
   if ($('#cmE2')) $('#cmE2').onclick = () => { CAM.e = e + 1; store.set('camE', e + 1); VIEWS.camino(); };
+  if ($('#cmE5')) $('#cmE5').onclick = () => { CAM.e = 5; store.set('camE', 5); VIEWS.camino(); };
   let sure = false;
   if ($('#cmKnow')) $('#cmKnow').onclick = () => {
     if (!sure){ sure = true; $('#cmKnow').textContent = '¿Seguro? Tocá de nuevo para marcar la etapa como hecha'; return; }
