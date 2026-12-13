@@ -858,7 +858,14 @@ button.cm-l:not(.soon):hover b{color:var(--amber2)}
 .cm-step{padding:14px 18px;min-height:260px}
 .cm-step h3{font-family:var(--head);font-size:24px;margin:4px 0 10px;font-weight:600}
 .cm-info p,.cm-info li{font-size:15px;line-height:1.55;max-width:760px}
-.cm-ul{padding-left:20px;margin:8px 0}.lk-tab{background:#1a1511;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0 4px}.lk-tab svg{display:block;width:100%;height:auto}.cm-ol{padding-left:22px;margin:6px 0 10px;max-width:760px}.cm-ol li{font-size:15px;line-height:1.55;margin-bottom:7px}.cm-ol li::marker{color:var(--amber2);font-weight:800}
+.cm-ul{padding-left:20px;margin:8px 0}
+.st-wrap{background:#17130f;border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:8px 0;overflow-x:auto}.st-svg{display:block;width:100%;height:auto;min-width:520px}
+.st-q{max-width:320px;margin:8px 0 4px;background:#17130f;border:1px solid var(--line);border-radius:12px;padding:4px 8px}.st-q .st-svg{min-width:0}
+.st-12{display:flex;gap:0;max-width:320px;margin:-2px 0 6px;padding-left:120px}.st-12 span{flex:1;font-weight:800;color:var(--amber2)}
+.st-now{display:flex;align-items:baseline;gap:10px;margin:8px 0 4px;min-height:34px}.st-now b{font-family:var(--head);font-size:30px;color:var(--amber2)}.st-now span{color:var(--mute)}
+.st-opts{margin:2px 0 4px}
+.pk-wrap{max-width:420px;cursor:pointer;touch-action:manipulation}.pk-wrap .st-svg{min-width:0}
+.pk-acc{margin:6px 0}.lk-tab{background:#1a1511;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0 4px}.lk-tab svg{display:block;width:100%;height:auto}.cm-ol{padding-left:22px;margin:6px 0 10px;max-width:760px}.cm-ol li{font-size:15px;line-height:1.55;margin-bottom:7px}.cm-ol li::marker{color:var(--amber2);font-weight:800}
 svg.cm-svg{display:block;width:100%;max-width:620px;height:auto;margin:4px 0 8px}svg.gf-art{max-width:740px;margin:6px 0 12px}svg.gf-art text{font-family:var(--body,Inter,system-ui,sans-serif)}
 svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;background:#1a1511;border-radius:10px;border:1px solid var(--line)}
 .cm-tabw{overflow-x:auto}
@@ -901,7 +908,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.54</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.55</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -958,7 +965,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.54';
+const APP_V = 'v0.55';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1736,8 +1743,10 @@ const LOGROS = [
 const CAMINO = [
   { n:1, t:'Primeros pasos', d:'De cero a tus primeros acordes y a tocar con una base.' },
   { n:2, t:'Tocar temas', d:'Power chords, cejillas, rasgueos, arpegios y capo.' },
-  { n:3, t:'Entender y solear', d:'Tonalidad, escalas e improvisar sobre bases.' }
+  { n:3, t:'Entender y solear', d:'Tonalidad, escalas e improvisar sobre bases.' },
+  { n:4, t:'Leer partitura', d:'Del pentagrama a la guitarra: notas, ritmo, alteraciones y armadura.' }
 ];
+const etq = e => e === 4 ? 'LEER PARTITURA' : 'ETAPA ' + e;
 function hmRevHTML(){
   const favs = chFavs(), due = chDue(), qd = qDue().length;
   if (qd) return `<div class="hm-k" style="margin-top:12px">REPASO DEL DÍA <span>${qd + due.length} para hoy</span></div><button class="hm-ch hm-rev" data-go="repaso">🔁 Repasar (${qd + due.length})</button>`;
@@ -1791,7 +1800,7 @@ VIEWS.home = () => {
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.54 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.55 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
@@ -6660,6 +6669,243 @@ VIEWS.impro = () => {
   return { cleanup(){ J.stop(); }, key(e){ return J.key(e); } };
 };
 
+// Glifos de música (contornos de la fuente Bravura, licencia SIL OFL): 1 espacio del pentagrama = 360 unidades
+const GLY = {"gClef":"M541 -598C539 -615 541 -616 550 -625C706 -770 824 -953 824 -1174C824 -1299 789 -1423 730 -1509C708 -1541 671 -1581 655 -1581C635 -1581 590 -1544 562 -1512C455 -1394 420 -1214 420 -1064C420 -981 431 -887 441 -828C444 -811 445 -808 428 -793C220 -622 0 -416 0 -125C0 125 171 363 524 363C557 363 595 360 624 354C639 351 642 350 645 367C662 464 684 589 684 657C684 870 540 896 455 896C377 896 340 873 340 854C340 844 353 840 386 829C431 816 482 778 482 694C482 615 432 547 344 547C248 547 190 624 190 713C190 806 246 948 464 948C560 948 747 904 747 660C747 577 721 441 706 351C703 334 704 336 724 327C870 269 966 147 966 -16C966 -200 831 -363 619 -363C582 -363 582 -363 577 -389ZM677 -1358C724 -1358 763 -1319 763 -1240C763 -1080 626 -950 513 -851C503 -842 497 -844 494 -863C488 -900 485 -949 485 -995C485 -1220 589 -1358 677 -1358ZM520 -377C524 -350 524 -351 498 -343C372 -300 289 -186 289 -63C289 66 357 158 455 192C467 196 484 200 494 200C505 200 511 193 511 184C511 174 500 170 490 166C429 140 386 78 386 12C386 -71 442 -132 530 -157C553 -163 556 -161 559 -145L631 284C634 300 632 300 611 304C588 308 559 311 530 311C278 311 115 171 115 -29C115 -114 130 -228 249 -363C336 -459 402 -513 469 -567C484 -579 487 -577 490 -562ZM619 -148C616 -166 618 -170 635 -168C752 -158 848 -60 848 66C848 157 793 230 713 271C696 279 693 279 690 262Z","noteheadBlack":"M140 180C268 180 425 62 425 -60C425 -134 367 -180 285 -180C127 -180 0 -63 0 60C0 135 62 180 140 180Z","noteheadHalf":"M140 180C377 180 425 -13 425 -60C425 -134 366 -180 282 -180C68 -180 0 -14 0 60C0 137 60 180 140 180ZM108 125C78 125 60 109 50 92C46 84 42 73 42 63C42 -7 251 -121 318 -121C346 -121 361 -108 372 -91C376 -82 380 -73 380 -63C380 -1 177 125 108 125Z","noteheadWhole":"M311 -180C120 -180 0 -101 0 -3C0 94 82 180 297 180C533 180 608 98 608 -3C608 -105 445 -180 311 -180ZM160 -91C176 -141 229 -148 274 -148C373 -148 452 -42 452 45C452 89 433 130 386 141C372 145 356 147 341 147C289 147 236 112 206 72C177 39 156 -10 156 -56C156 -68 157 -79 160 -91Z","accidentalSharp":"M341 -170C351 -174 359 -186 359 -194L359 -297C359 -304 354 -308 348 -308C346 -308 344 -308 341 -307C341 -307 312 -295 305 -294C295 -294 285 -301 285 -312L285 -488C285 -497 276 -504 265 -504C251 -504 242 -497 242 -488L242 -301C240 -287 236 -268 223 -259C206 -249 157 -229 132 -223C120 -223 115 -240 115 -252L115 -425C115 -433 105 -441 95 -441C81 -441 72 -433 72 -425L72 -230C72 -210 63 -196 55 -192C46 -187 17 -176 17 -176C7 -173 0 -161 0 -153L0 -50C0 -42 4 -37 13 -37L16 -39C17 -39 39 -48 50 -53L52 -55C63 -55 72 -40 72 -29L72 114C72 130 65 143 56 147C48 150 17 163 17 163C7 166 0 177 0 186L0 288C0 297 4 301 13 301L16 300C17 300 37 291 50 287C52 285 53 285 55 285C65 285 72 301 72 308L72 485C72 494 81 501 91 501C105 501 115 494 115 485L115 285C115 266 122 256 130 253L217 217C217 217 219 217 219 217L222 216C235 216 242 233 242 242L242 422C242 431 251 438 261 438C276 438 285 431 285 422L285 217C285 206 291 189 301 184C311 180 341 168 341 168C351 164 359 153 359 144L359 42C359 35 354 30 348 30C346 30 344 30 341 32L304 46C295 46 285 37 285 20L285 -114C285 -124 292 -151 304 -156ZM242 65C233 94 166 122 132 122C124 122 117 120 115 115C112 109 111 78 111 43C111 -1 112 -52 115 -63C118 -88 184 -118 220 -118C230 -118 239 -115 242 -109C245 -102 248 -66 248 -27C248 12 245 52 242 65Z","accidentalFlat":"M17 245C22 251 26 252 30 252C35 252 39 249 39 249C82 225 117 186 153 161C281 72 325 -16 325 -82C325 -164 262 -216 196 -220C171 -220 137 -209 117 -196C108 -189 92 -176 85 -176C82 -176 81 -176 78 -177C68 -181 62 -192 62 -202C63 -233 72 -579 72 -608C72 -624 59 -632 45 -632C24 -632 1 -618 0 -592C0 -592 6 230 17 245ZM68 117C68 117 63 30 63 -27C63 -50 65 -68 66 -73C76 -102 134 -144 167 -144C209 -144 226 -96 226 -60C226 17 160 95 98 134C92 137 88 138 84 138C71 138 68 124 68 117Z","accidentalNatural":"M203 -261C200 -261 199 -259 197 -259C197 -259 105 -226 68 -226C59 -226 53 -228 53 -233L53 -474C53 -484 45 -491 36 -491L17 -491C7 -491 0 -484 0 -474L0 268C0 276 4 281 13 281L16 279C17 279 20 279 22 278C42 269 122 235 164 235C179 235 189 239 189 251L189 465C189 475 196 482 206 482L225 482C233 482 242 475 242 465L242 -258C242 -265 236 -269 230 -269C229 -269 226 -269 225 -268ZM53 -56C53 -76 141 -114 176 -114C184 -114 189 -112 189 -107L189 42C189 68 107 101 71 101C60 101 53 98 53 92Z","restQuarter":"M112 55C135 84 156 111 174 141C177 147 183 158 183 161C183 163 183 166 181 167C179 173 173 174 166 174C160 174 148 171 143 170C141 170 138 170 137 170L125 166C50 166 1 233 1 304C1 376 63 446 168 527C180 536 194 540 206 540C216 540 226 537 228 531C229 527 230 524 230 521C230 508 219 497 207 487C189 487 173 448 170 435C166 423 164 410 164 397C164 338 194 292 255 292C297 292 344 308 369 317L370 318C376 320 379 320 382 320C386 320 389 318 389 314C389 297 351 249 336 232C281 166 236 112 236 32C236 30 236 29 236 27L238 17C238 16 238 14 238 13C243 -71 295 -140 333 -199C337 -206 338 -213 338 -220C338 -235 333 -248 333 -248C333 -248 120 -501 95 -526C88 -533 78 -537 69 -537C55 -537 40 -527 40 -507C40 -500 42 -492 46 -484C52 -468 134 -395 134 -291C134 -238 112 -176 48 -108C33 -94 27 -78 27 -66C27 -46 42 -32 42 -32Z","restHalf":"M406 -35L406 -167C406 -189 389 -204 369 -204L37 -204C16 -204 0 -189 0 -167L0 -35C0 -14 16 3 37 3L369 3C389 3 406 -14 406 -35Z","restWhole":"M406 157L406 24C406 3 389 -13 369 -13L37 -13C16 -13 0 3 0 24L0 157C0 177 16 194 37 194L369 194C389 194 406 177 406 157Z","rest8th":"M193 -154C193 -207 150 -251 96 -251C43 -251 0 -207 0 -154C0 -124 17 -98 39 -81C62 -65 89 -56 117 -56C137 -56 157 -60 173 -66C193 -72 206 -78 225 -88C228 -89 230 -89 232 -89C238 -89 239 -84 239 -76C239 -72 239 -66 238 -60C233 -39 130 248 104 343C104 360 137 361 145 361C161 361 181 359 196 347C200 344 341 -161 341 -161C347 -187 354 -210 356 -217C356 -232 341 -239 338 -240C336 -240 331 -240 323 -235C312 -226 240 -140 193 -140Z","flag8thUp":"M343 1138C343 1138 380 1001 380 888C380 708 305 539 215 395C141 281 81 157 58 19C53 -4 42 -13 27 -13C12 -13 0 -9 0 9L0 353C95 370 232 566 284 688C305 737 318 819 318 904C318 969 308 1037 284 1102C281 1110 279 1117 279 1123C279 1146 294 1159 302 1165C311 1171 336 1162 343 1138Z","flag8thDown":"M346 -1094C366 -1034 376 -962 376 -897C376 -812 340 -691 318 -642C265 -521 193 -405 0 -340L0 -1C0 13 12 20 23 20C36 20 55 12 58 -12C82 -148 189 -274 262 -387C353 -530 441 -701 441 -881C441 -994 412 -1096 400 -1142C396 -1158 387 -1164 377 -1164C356 -1164 331 -1136 346 -1094Z","augmentationDot":"M144 0C144 -40 112 -72 72 -72C32 -72 0 -40 0 0C0 40 32 72 72 72C112 72 144 40 144 0Z","timeSig0":"M648 0C648 -200 510 -361 338 -361C167 -361 29 -200 29 0C29 199 167 360 338 360C510 360 648 199 648 0ZM338 -317C397 -317 446 -180 446 -10C446 158 397 295 338 295C278 295 230 158 230 -10C230 -180 278 -317 338 -317Z","timeSig1":"M35 -19C35 -19 29 -10 29 0C29 7 33 16 45 20C50 22 56 23 58 23C72 23 78 10 78 10C78 10 140 -89 156 -117C161 -127 167 -131 170 -131C176 -131 179 -120 179 -111L179 261C179 294 145 315 115 315C105 315 91 320 91 337C91 353 104 360 122 360L429 360C452 360 452 337 452 337C452 337 452 315 431 315C410 315 384 289 384 265L384 -328C384 -351 376 -360 356 -361C336 -361 300 -356 281 -356C253 -356 228 -357 206 -360C203 -360 200 -361 199 -361C184 -361 179 -347 173 -334Z","timeSig2":"M606 131C606 114 599 111 589 111C577 111 573 117 570 127L569 128C554 164 543 192 513 192C505 192 498 190 488 187C469 180 459 179 445 171C416 160 348 137 289 137C271 137 252 140 236 145C268 94 390 50 422 42C523 14 613 -27 613 -147C613 -300 464 -366 330 -366C229 -366 140 -357 69 -275C45 -245 29 -209 29 -170C29 -150 33 -130 42 -108C63 -63 108 -29 160 -29C248 -29 261 -120 261 -156C261 -242 161 -246 161 -275C164 -295 190 -330 275 -330C403 -330 405 -233 405 -192C405 -60 297 39 193 102C114 153 58 223 33 317L32 321C32 340 48 370 69 370C101 370 118 282 203 282C261 282 282 360 410 360C472 360 583 354 606 131Z","timeSig3":"M307 -357C305 -357 304 -357 301 -357L291 -359C289 -359 287 -359 285 -359C161 -359 37 -276 37 -200C37 -153 65 -89 154 -84L161 -84C225 -84 256 -130 256 -177L256 -189C252 -242 216 -245 209 -248C202 -251 180 -248 180 -268L180 -274C183 -298 228 -310 240 -310C363 -310 374 -233 374 -199L374 -189C374 -82 289 -40 199 -36C184 -35 164 -27 164 -12C164 6 189 6 200 6C366 6 379 118 379 137C379 289 301 307 269 307C264 307 258 305 256 305C245 304 217 304 216 282L216 275C216 243 248 222 249 180C249 120 207 76 145 76C140 76 135 76 130 78C105 82 78 96 60 115C36 137 29 171 29 203C32 315 134 359 275 361L288 361C431 361 577 288 577 161L577 151C575 109 564 82 537 50C528 39 517 29 503 20L472 3L425 -10C418 -12 413 -12 410 -17C409 -20 409 -22 409 -24C409 -30 410 -36 415 -37C431 -42 446 -43 459 -50C517 -78 547 -115 547 -181C547 -314 367 -353 307 -357Z","timeSig4":"M521 107L521 -202C521 -213 520 -226 504 -226C491 -226 484 -223 475 -213L338 -48C333 -40 325 -32 325 -14L325 107L131 107C246 9 477 -318 481 -336L482 -340C482 -353 472 -361 461 -361C448 -361 389 -359 363 -359C337 -359 272 -361 261 -361C248 -361 228 -357 228 -334C228 -156 86 45 43 105L35 117C35 117 35 118 35 118L33 120C30 127 29 132 29 137C29 151 40 161 58 161L325 161L325 252C325 291 294 302 268 302C245 302 235 315 235 330C235 344 240 360 262 360L569 360C583 360 598 350 598 330C598 310 580 301 566 301C552 301 521 292 521 246L521 161L626 161C641 161 648 151 648 134C648 117 642 107 626 107Z","timeSig5":"M109 -85C109 -85 115 -166 117 -179C118 -190 125 -197 138 -197L144 -197C158 -194 226 -184 285 -184C485 -184 492 -300 492 -323C492 -341 488 -353 472 -353C454 -353 341 -340 295 -340C249 -340 125 -351 101 -354C75 -354 68 -341 66 -330L50 -10L50 -7C50 12 65 14 79 14C94 14 95 1 111 -14C125 -29 160 -62 209 -62C258 -62 357 -35 357 125C357 284 272 304 235 304C223 304 212 304 202 300C194 295 186 289 184 279C184 269 194 264 202 259C235 239 256 203 256 163C256 99 206 50 144 50C66 50 35 107 30 157C29 166 29 174 29 183C29 302 107 361 284 361C456 361 552 255 552 125C552 -6 445 -112 314 -112C230 -112 168 -98 122 -71C120 -69 117 -69 115 -69C109 -69 109 -75 109 -79Z","timeSig6":"M439 -120C500 -120 554 -167 554 -229C554 -235 554 -239 553 -245C539 -337 426 -361 348 -361C239 -360 137 -307 85 -209C53 -148 29 -72 29 -4L29 1C30 68 42 143 73 200C132 307 203 359 324 359C389 359 461 348 513 307C563 266 596 202 596 137C596 24 490 -72 379 -72C333 -72 285 -55 248 -22C245 -19 242 -19 239 -19C230 -19 226 -30 226 -53C230 -320 315 -327 346 -327C374 -327 393 -320 393 -305C393 -285 366 -268 357 -251C350 -238 347 -223 347 -209C347 -187 354 -166 369 -150C379 -131 420 -120 439 -120ZM320 -3C366 -3 405 69 405 158C405 248 366 320 320 320C274 320 236 248 236 158C236 69 274 -3 320 -3Z","timeSig7":"M606 -294C606 -333 606 -351 582 -351C580 -351 557 -346 552 -336C541 -318 521 -236 485 -236C449 -236 382 -359 262 -359C179 -359 157 -325 137 -307C117 -288 108 -282 98 -281C86 -281 68 -301 60 -315C58 -321 50 -325 43 -325C36 -325 29 -321 29 -308L29 -71C29 -71 30 -48 45 -48C56 -48 60 -60 66 -76C81 -112 99 -196 164 -196C222 -196 291 -88 374 -88C415 -88 435 -109 446 -118C451 -121 456 -124 459 -124C465 -124 468 -120 469 -111C469 -71 359 10 272 112C217 176 173 259 173 315C173 346 173 360 200 360C226 360 258 347 294 347C330 347 397 360 412 360C426 360 435 348 435 307C435 66 606 -140 606 -288Z","timeSig8":"M481 -52C533 -85 567 -132 567 -204C567 -351 356 -373 317 -373C150 -373 36 -297 36 -176C36 -76 92 -23 161 16C86 52 29 99 29 190C29 315 158 373 301 373C445 373 599 311 599 117C599 30 549 -17 481 -52ZM406 -85C291 -125 168 -150 168 -240C168 -301 251 -331 314 -331C360 -331 482 -308 482 -207C482 -150 454 -112 406 -85ZM295 325C199 325 111 276 111 183C111 125 161 72 225 48C330 94 436 124 436 219C436 276 392 325 295 325Z","timeSig9":"M186 117C125 117 71 164 71 226C71 232 71 236 72 242C86 334 199 359 276 359C386 357 488 304 540 206C572 145 596 69 596 1L596 -4C595 -71 583 -145 552 -203C492 -310 422 -361 301 -361C236 -361 164 -351 112 -310C62 -269 29 -204 29 -140C29 -27 135 69 246 69C292 69 340 52 377 19C380 16 383 16 386 16C395 16 399 27 399 50C395 317 310 324 279 324C251 324 232 317 232 302C232 282 259 265 268 248C275 235 278 220 278 206C278 184 271 163 256 147C246 128 204 117 186 117ZM305 0C259 0 220 -72 220 -161C220 -251 259 -323 305 -323C351 -323 389 -251 389 -161C389 -72 351 0 305 0Z"};
+const GLYW = {"gClef":966,"noteheadBlack":425,"noteheadHalf":425,"noteheadWhole":608,"accidentalSharp":359,"accidentalFlat":325,"accidentalNatural":242,"restQuarter":389,"restHalf":406,"restWhole":406,"rest8th":356,"flag8thUp":380,"flag8thDown":441,"augmentationDot":144,"timeSig0":648,"timeSig1":452,"timeSig2":613,"timeSig3":577,"timeSig4":648,"timeSig5":552,"timeSig6":596,"timeSig7":606,"timeSig8":599,"timeSig9":596};
+/* ============ Pentagrama: clave de sol, compás, armadura, notas, figuras, silencios, puntillo, ligaduras, corcheas ============ */
+// pos: lugar en el pentagrama en pasos de letra desde el Do central (C4 = 0 · E4 = 2 es la 1ª línea · F5 = 10 la 5ª)
+const ST_LET = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], ST_PC = [0, 2, 4, 5, 7, 9, 11];
+const stPos = (letter, oct) => ST_LET.indexOf(letter) + 7 * (oct - 4);
+const ST_DUR = { w:4, h:2, q:1, e:0.5 };
+// Armaduras (lo que se dibuja al principio y qué notas cambia)
+const ST_KEYS = {
+  C:[], G:[['F', '#', 10]], D:[['F', '#', 10], ['C', '#', 7]], A:[['F', '#', 10], ['C', '#', 7], ['G', '#', 11]], E:[['F', '#', 10], ['C', '#', 7], ['G', '#', 11], ['D', '#', 8]],
+  F:[['B', 'b', 6]], Bb:[['B', 'b', 6], ['E', 'b', 9]], Eb:[['B', 'b', 6], ['E', 'b', 9], ['A', 'b', 5]]
+};
+const ST_KEYNAME = { C:'Do mayor (o La menor)', G:'Sol mayor (o Mi menor)', D:'Re mayor (o Si menor)', A:'La mayor (o Fa# menor)', E:'Mi mayor (o Do# menor)', F:'Fa mayor (o Re menor)', Bb:'Sib mayor (o Sol menor)', Eb:'Mib mayor (o Do menor)' };
+// De MIDI escrito a letra, octava y alteración (para preguntas sueltas)
+function stSpell(m, flats){
+  const pc = pcOf(m), oct = Math.floor(m / 12) - 1;
+  let li = ST_PC.indexOf(pc), acc = '';
+  if (li < 0){ if (flats){ li = ST_PC.indexOf(pc + 1); acc = 'b'; } else { li = ST_PC.indexOf(pc - 1); acc = '#'; } }
+  return { pos:li + 7 * (oct - 4), acc, letter:ST_LET[li], oct };
+}
+// "C4q D4e. F#4h~ Rq |" → eventos con tiempo, compás, altura escrita y si hay que dibujar la alteración
+function stScore(str, key = 'C'){
+  const KS = ST_KEYS[key] || [], evs = []; let beat = 0, bar = 0, barAcc = {};
+  str.trim().split(/\s+/).forEach(tok => {
+    if (tok === '|'){ bar++; barAcc = {}; evs.push({ bar:true, at:beat }); return; }
+    const m = tok.match(/^(R|[A-G])([#bn]?)(\d?)([whqe])(\.?)(~?)$/);
+    if (!m) throw new Error('nota mal escrita: ' + tok);
+    const d = m[4], dot = !!m[5], dur = ST_DUR[d] * (dot ? 1.5 : 1);
+    if (m[1] === 'R'){ evs.push({ rest:true, d, dot, dur, at:beat, barN:bar }); beat += dur; return; }
+    const letter = m[1], oct = +m[3], pos = stPos(letter, oct), id = letter + oct;
+    let acc = m[2] || null;
+    const keyAcc = (KS.find(k => k[0] === letter) || [])[1] || '';
+    let show = false;
+    if (acc){ show = (barAcc[id] ?? keyAcc) !== (acc === 'n' ? '' : acc) || true; barAcc[id] = acc === 'n' ? '' : acc; }
+    const eff = barAcc[id] ?? keyAcc;
+    const midi = 12 * (oct + 1) + ST_PC[ST_LET.indexOf(letter)] + (eff === '#' ? 1 : eff === 'b' ? -1 : 0);
+    evs.push({ letter, oct, pos, acc:show ? acc : null, midi, d, dot, dur, at:beat, tie:!!m[6], barN:bar });
+    beat += dur;
+  });
+  return evs;
+}
+// Dónde se toca en la 1ª posición (la guitarra suena una octava más grave que lo escrito)
+function gtrPos(written){
+  const snd = written - 12, o = STD6.slice().reverse();   // de la 1ª a la 6ª
+  let best = null;
+  o.forEach((op, s) => { const f = snd - op; if (f >= 0 && f <= 5 && (!best || f < best.f)) best = { s, f }; });
+  return best || { s:5, f:Math.max(0, snd - 40) };
+}
+// Dibuja la partitura. o: sp, key, time ('4/4'), perLine (compases por renglón), cur (índice de nota sonando), st (estado por índice), lab: 'name'|'tab'|'none'
+function staffScore(evs, o = {}){
+  const sp = o.sp || 11, k = sp / 360, x0 = 10, KS = ST_KEYS[o.key || 'C'] || [];
+  const clefW = 966 * k + 8, ksW = KS.length * sp * 1.05 + (KS.length ? 6 : 0), tsW = o.time ? sp * 2.6 : 0;
+  const tabH = o.lab === 'tab' ? sp * 6.6 : 0, labH = o.lab === 'name' ? sp * 2.4 : 0, below = sp * (o.low === false ? 2.6 : 4.4);
+  const topPad = sp * 4.2, lineH = topPad + sp * 4 + below + labH + tabH + sp * 0.8;
+  const wOf = e => e.bar ? sp * 1.4 : sp * (2.3 + 2.4 * Math.pow(e.dur, 0.62)) + (e.acc ? sp * 1.1 : 0) + (e.dot ? sp * 0.6 : 0);
+  // cortar en renglones por compases
+  const bars = [[]]; evs.forEach((e, i) => { e.i = i; bars[bars.length - 1].push(e); if (e.bar) bars.push([]); });
+  if (!bars[bars.length - 1].length) bars.pop();
+  const per = o.perLine || 4, lines = [];
+  for (let b = 0; b < bars.length; b += per) lines.push(bars.slice(b, b + per).flat());
+  if (!lines.length) lines.push([]);
+  const headW = 425 * k;
+  const startX = li => x0 + clefW + ksW + (li === 0 ? tsW : 0) + sp * 1.2;
+  const lw = lines.map((L, li) => startX(li) + L.reduce((a, e) => a + wOf(e), 0) + sp * 0.4);
+  const W = o.w || Math.max(...lw) + 6, H = lines.length * lineH;
+  const col = i => { const s = (o.st || {})[i]; return i === o.cur ? '#f0a83a' : s === 'ok' ? '#79c97b' : s === 'bad' ? '#ef6a5e' : s === 'dim' ? '#6f6456' : '#f1e8da'; };
+  let g = `<svg class="st-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const noteXY = {};
+  lines.forEach((L, li) => {
+    const yTop = topPad + li * lineH, yB = yTop + 4 * sp, yOf = p => yB - (p - 2) * sp / 2;
+    const xEnd = lines.length > 1 && li === lines.length - 1 ? lw[li] : W - 4, yLab = yB + below + sp * 1.5, yTab = yB + below + labH + sp * 0.9;
+    for (let i = 0; i < 5; i++) g += `<line x1="${x0}" x2="${xEnd}" y1="${yTop + i * sp}" y2="${yTop + i * sp}" stroke="#8a7d6a" stroke-width="1.2"/>`;
+    g += `<line x1="${x0}" x2="${x0}" y1="${yTop}" y2="${yB}" stroke="#8a7d6a" stroke-width="1.2"/>`;
+    g += `<path d="${GLY.gClef}" transform="translate(${x0 + 5} ${yOf(4)}) scale(${k})" fill="#f1e8da"/>`;
+    KS.forEach((a, i) => g += `<path d="${a[1] === 'b' ? GLY.accidentalFlat : GLY.accidentalSharp}" transform="translate(${x0 + clefW + 4 + i * sp * 1.05} ${yOf(a[2])}) scale(${k})" fill="#ffcf7a"/>`);
+    if (li === 0 && o.time){
+      const [a, b] = o.time.split('/'); const tx = x0 + clefW + ksW + 4;
+      g += `<path d="${GLY['timeSig' + a]}" transform="translate(${tx} ${yOf(8)}) scale(${k})" fill="#f1e8da"/><path d="${GLY['timeSig' + b]}" transform="translate(${tx} ${yOf(4)}) scale(${k})" fill="#f1e8da"/>`;
+    }
+    if (o.lab === 'tab'){
+      const ty = yTab;
+      for (let s = 0; s < 6; s++) g += `<line x1="${x0}" x2="${xEnd}" y1="${ty + s * sp * 0.95}" y2="${ty + s * sp * 0.95}" stroke="#5a4c3e" stroke-width="1"/>`;
+      ['T', 'A', 'B'].forEach((c, i) => g += `<text x="${x0 + 10}" y="${ty + sp * (1 + i * 1.5)}" font-size="${sp * 1.05}" font-weight="800" fill="#6f6456" text-anchor="middle">${c}</text>`);
+    }
+    let x = startX(li);
+    L.forEach((e, j) => {
+      if (e.bar){
+        const last = e.i === evs.length - 1;
+        g += `<line x1="${x + sp * 0.5}" x2="${x + sp * 0.5}" y1="${yTop}" y2="${yB}" stroke="#8a7d6a" stroke-width="${last ? 3 : 1.4}"/>`;
+        if (last) g += `<line x1="${x + sp * 0.5 - 5}" x2="${x + sp * 0.5 - 5}" y1="${yTop}" y2="${yB}" stroke="#8a7d6a" stroke-width="1.2"/>`;
+        if (o.lab === 'tab'){ const ty = yTab; g += `<line x1="${x + sp * 0.5}" x2="${x + sp * 0.5}" y1="${ty}" y2="${ty + 5 * sp * 0.95}" stroke="#5a4c3e" stroke-width="1.2"/>`; }
+        x += wOf(e); return;
+      }
+      const c = col(e.i), nx = x + (e.acc ? sp * 1.1 : 0) + sp * 0.4;
+      if (e.i === o.cur) g += `<rect x="${nx - sp * 0.7}" y="${yTop - sp * 3.2}" width="${headW + sp * 1.4}" height="${sp * 7.2 + below + labH + tabH}" rx="${sp * 0.5}" fill="#f0a83a" opacity=".13"/>`;
+      if (e.rest){
+        const gl = e.d === 'w' ? GLY.restWhole : e.d === 'h' ? GLY.restHalf : e.d === 'e' ? GLY.rest8th : GLY.restQuarter;
+        const ry = e.d === 'w' ? yOf(8) : e.d === 'h' ? yOf(6) : e.d === 'e' ? yOf(5) : yOf(6);
+        g += `<path d="${gl}" transform="translate(${nx} ${ry}) scale(${k})" fill="${e.i === o.cur ? c : '#cbbfa9'}"/>`;
+        if (e.dot) g += `<path d="${GLY.augmentationDot}" transform="translate(${nx + headW + sp * 0.4} ${yOf(7)}) scale(${k})" fill="#cbbfa9"/>`;
+        noteXY[e.i] = { x:nx, y:yOf(6), li };
+        x += wOf(e); return;
+      }
+      const y = yOf(e.pos);
+      for (let p = 0; p >= e.pos; p -= 2) g += `<line x1="${nx - sp * 0.42}" x2="${nx + headW + sp * 0.42}" y1="${yOf(p)}" y2="${yOf(p)}" stroke="#8a7d6a" stroke-width="1.2"/>`;
+      for (let p = 12; p <= e.pos; p += 2) g += `<line x1="${nx - sp * 0.42}" x2="${nx + headW + sp * 0.42}" y1="${yOf(p)}" y2="${yOf(p)}" stroke="#8a7d6a" stroke-width="1.2"/>`;
+      if (e.acc) g += `<path d="${e.acc === 'b' ? GLY.accidentalFlat : e.acc === 'n' ? GLY.accidentalNatural : GLY.accidentalSharp}" transform="translate(${nx - sp * 1.2} ${y}) scale(${k})" fill="${c}"/>`;
+      g += `<path d="${e.d === 'w' ? GLY.noteheadWhole : e.d === 'h' ? GLY.noteheadHalf : GLY.noteheadBlack}" transform="translate(${nx} ${y}) scale(${k})" fill="${c}"/>`;
+      if (e.dot) g += `<path d="${GLY.augmentationDot}" transform="translate(${nx + headW + sp * 0.35} ${e.pos % 2 === 0 ? y - sp / 2 : y}) scale(${k})" fill="${c}"/>`;
+      noteXY[e.i] = { x:nx, y, li, pos:e.pos, d:e.d, c };
+      if (o.lab === 'name') g += `<text x="${nx + headW / 2}" y="${yLab}" font-size="${sp * 1.2}" font-weight="700" fill="${e.i === o.cur ? '#ffcf7a' : '#a89b88'}" text-anchor="middle">${NAMES[S.names][pcOf(e.midi)]}</text>`;
+      if (o.lab === 'tab'){ const p = gtrPos(e.midi), ty = yTab + p.s * sp * 0.95; g += `<rect x="${nx + headW / 2 - sp * 0.55}" y="${ty - sp * 0.6}" width="${sp * 1.1}" height="${sp * 1.2}" fill="#17130f"/><text x="${nx + headW / 2}" y="${ty + sp * 0.42}" font-size="${sp * 1.1}" font-weight="700" fill="${e.i === o.cur ? '#ffcf7a' : '#f1e8da'}" text-anchor="middle">${p.f}</text>`; }
+      x += wOf(e);
+    });
+    // fin del renglón (si no terminó con la barra final)
+    if (!(L.length && L[L.length - 1].bar && L[L.length - 1].i === evs.length - 1)) g += `<line x1="${xEnd}" x2="${xEnd}" y1="${yTop}" y2="${yB}" stroke="#8a7d6a" stroke-width="1.2"/>`;
+  });
+  // plicas, corcheres con barra y ligaduras
+  const ev = evs.filter(e => !e.bar && !e.rest);
+  const stemUp = e => e.pos < 6;
+  const done = new Set();
+  ev.forEach((e, n) => {
+    if (e.d === 'w' || done.has(e.i)) return;
+    const P = noteXY[e.i], nxt = ev[n + 1];
+    const pair = e.d === 'e' && !e.dot && nxt && nxt.d === 'e' && !nxt.dot && Math.abs(e.at % 1) < 1e-6 && Math.abs(nxt.at - e.at - 0.5) < 1e-6 && noteXY[nxt.i].li === P.li;
+    if (pair){
+      const Q = noteXY[nxt.i], up = (e.pos + nxt.pos) / 2 < 6;
+      const ax = up ? P.x + headW - 0.7 : P.x + 0.7, bx = up ? Q.x + headW - 0.7 : Q.x + 0.7;
+      const yb = up ? Math.min(P.y, Q.y) - sp * 3.3 : Math.max(P.y, Q.y) + sp * 3.3;
+      g += `<line x1="${ax}" x2="${ax}" y1="${P.y}" y2="${yb}" stroke="${P.c}" stroke-width="1.4"/><line x1="${bx}" x2="${bx}" y1="${Q.y}" y2="${yb}" stroke="${Q.c}" stroke-width="1.4"/>`;
+      g += `<path d="M${ax - 0.7} ${yb} L${bx + 0.7} ${yb} L${bx + 0.7} ${yb + (up ? sp * 0.5 : -sp * 0.5)} L${ax - 0.7} ${yb + (up ? sp * 0.5 : -sp * 0.5)} Z" fill="#f1e8da"/>`;
+      done.add(nxt.i);
+    } else {
+      const up = stemUp(e), sx = up ? P.x + headW - 0.7 : P.x + 0.7, y2 = up ? P.y - sp * 3.4 : P.y + sp * 3.4;
+      g += `<line x1="${sx}" x2="${sx}" y1="${P.y + (up ? -1 : 1)}" y2="${y2}" stroke="${P.c}" stroke-width="1.4"/>`;
+      if (e.d === 'e') g += `<path d="${up ? GLY.flag8thUp : GLY.flag8thDown}" transform="translate(${sx - 0.7} ${y2}) scale(${k})" fill="${P.c}"/>`;
+    }
+    if (e.tie && nxt && noteXY[nxt.i].li === P.li){
+      const Q = noteXY[nxt.i], up = stemUp(e), yy = up ? P.y + sp * 0.9 : P.y - sp * 0.9, dy = up ? sp * 1.1 : -sp * 1.1;
+      g += `<path d="M${P.x + headW * 0.8} ${yy} Q${(P.x + Q.x) / 2 + headW / 2} ${yy + dy} ${Q.x + headW * 0.2} ${yy}" fill="none" stroke="${P.c}" stroke-width="1.6"/>`;
+    }
+  });
+  return g + '</svg>';
+}
+// Una sola nota (para las preguntas): midi escrito o pos/acc
+function staffNote(n, o = {}){
+  const sp = o.sp || 12, e = n.pos != null ? n : (() => { const x = stSpell(n.m, o.flats); return { pos:x.pos, acc:x.acc || null, midi:n.m }; })();
+  const ev = [{ letter:'', pos:e.pos, acc:e.acc || null, midi:e.midi || 60, d:n.d || 'w', dur:4, at:0, i:0 }];
+  return staffScore(ev, { sp, key:o.key, cur:o.hl ? 0 : null });
+}
+
+/* ============ Leer partitura: nombres, generadores de melodías y de preguntas ============ */
+const SOLF = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
+const stLetName = l => S.names === 'en' ? l : SOLF[ST_LET.indexOf(l)];
+const stName = (l, acc) => stLetName(l) + (acc === '#' ? '♯' : acc === 'b' ? '♭' : '');
+const posLetter = p => ST_LET[((p % 7) + 7) % 7], posOct = p => 4 + Math.floor(p / 7);
+const posTok = p => posLetter(p) + posOct(p);
+const posMidi = (p, acc = '') => 12 * (posOct(p) + 1) + ST_PC[ST_LET.indexOf(posLetter(p))] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0);
+// Suena una nota escrita (la guitarra suena una octava más grave)
+function stPlay(written, t, vol = 0.5){ const p = gtrPos(written); gNote(5 - p.s, written - 12, t ?? ac().currentTime + 0.05, vol); }
+// Melodías nuevas para leer a primera vista. o: key, bars, time, lo, hi (pos), lvl 1–3
+function genMelody(o = {}){
+  const key = o.key || 'C', bars = o.bars || 4, beats = +(o.time || '4/4').split('/')[0], lo = o.lo ?? 4, hi = o.hi ?? 11, lvl = o.lvl || 1;
+  const tonicL = { C:'C', G:'G', D:'D', A:'A', E:'E', F:'F', Bb:'B', Eb:'E' }[key];
+  const tonics = []; for (let p = lo; p <= hi; p++) if (posLetter(p) === tonicL) tonics.push(p);
+  let p = tonics.length ? tonics[rnd(tonics.length)] : Math.round((lo + hi) / 2);
+  const C4 = [['q', 'q', 'q', 'q'], ['h', 'q', 'q'], ['q', 'q', 'h'], ['h', 'h']];
+  const C4b = [['e', 'e', 'q', 'q', 'q'], ['q', 'e', 'e', 'h'], ['q.', 'e', 'q', 'q'], ['q', 'q', 'e', 'e', 'q'], ['h.', 'q']];
+  const C4c = [['q', 'Rq', 'q', 'q'], ['e', 'e', 'e', 'e', 'h'], ['Rq', 'q', 'h'], ['q.', 'e', 'h']];
+  const C3 = [['q', 'q', 'q'], ['h', 'q'], ['h.'], ['q', 'e', 'e', 'q']];
+  const pool = beats === 3 ? C3 : lvl === 1 ? C4 : lvl === 2 ? C4.concat(C4b) : C4.concat(C4b, C4c);
+  const toks = [];
+  for (let b = 0; b < bars; b++){
+    const last = b === bars - 1;
+    const cells = last ? (beats === 3 ? ['h.'] : (Math.random() < 0.5 ? ['w'] : ['h', 'h'])) : pool[rnd(pool.length)];
+    cells.forEach((c, i) => {
+      if (c[0] === 'R'){ toks.push('R' + c[1]); return; }
+      const finalNote = last && i === cells.length - 1;
+      if (finalNote && tonics.length){ p = tonics.reduce((a, x) => Math.abs(x - p) < Math.abs(a - p) ? x : a, tonics[0]); }
+      else if (toks.length){ const steps = lvl === 1 ? [-1, -1, 1, 1, 0, 2, -2] : [-1, -1, 1, 1, 2, -2, 3, -3, 0]; p = Math.max(lo, Math.min(hi, p + steps[rnd(steps.length)])); }
+      let acc = '';
+      if (o.acc && !finalNote && Math.random() < 0.15 && key === 'C' && ['F', 'C', 'G'].includes(posLetter(p))) acc = '#';
+      toks.push(posLetter(p) + acc + posOct(p) + c);
+    });
+    toks.push('|');
+  }
+  return toks.join(' ');
+}
+// Preguntas: ¿qué nota es?
+function qNoteName(lo, hi, o = {}){
+  const p = lo + rnd(hi - lo + 1), acc = o.acc ? ['#', 'b', ''][rnd(3)] : '', l = posLetter(p);
+  const right = stName(l, acc), others = new Set();
+  while (others.size < 3){ const l2 = ST_LET[rnd(7)], a2 = o.acc ? ['#', 'b', ''][rnd(3)] : ''; const n = stName(l2, a2); if (n !== right) others.add(n); }
+  const m = posMidi(p, acc);
+  return { q:`¿Qué nota es?<div class="st-q">${staffNote({ pos:p, acc:acc || null, midi:m }, { hl:true })}</div>`, ch:[right, ...others], ok:0, after:() => stPlay(m), why:`Es ${right}${p < 2 ? ' (abajo del pentagrama, con líneas adicionales)' : p > 10 ? ' (arriba del pentagrama)' : ''}.` };
+}
+// ¿Dónde se toca en la guitarra?
+function qGtrPos(lo, hi){
+  let p, m;
+  do { p = lo + rnd(hi - lo + 1); m = posMidi(p); } while (m - 12 < 40 || m - 12 > 68);
+  const P = gtrPos(m), lab = q => `cuerda ${q.s + 1} · ${q.f ? 'traste ' + q.f : 'al aire'}`;
+  const others = new Set();
+  while (others.size < 3){ const q = { s:rnd(6), f:rnd(4) }; const l = lab(q); if (l !== lab(P) && STD6[5 - q.s] + q.f !== m - 12) others.add(l); }
+  return { q:`¿Dónde se toca esta nota en la 1ª posición?<div class="st-q">${staffNote({ pos:p, midi:m }, { hl:true })}</div>`, ch:[lab(P), ...others], ok:0, after:() => stPlay(m), why:`${stName(posLetter(p))}: ${lab(P)}.` };
+}
+// ¿Cuánto dura?
+const FIGS = [['C5w', 'Redonda', 4], ['C5h', 'Blanca', 2], ['C5q', 'Negra', 1], ['C5e', 'Corchea', 0.5], ['C5h.', 'Blanca con puntillo', 3], ['C5q.', 'Negra con puntillo', 1.5], ['Rw', 'Silencio de redonda', 4], ['Rh', 'Silencio de blanca', 2], ['Rq', 'Silencio de negra', 1], ['Re', 'Silencio de corchea', 0.5]];
+const fmtT = x => x === 0.5 ? '½ tiempo' : x === 1.5 ? '1 tiempo y medio' : x === 1 ? '1 tiempo' : x + ' tiempos';
+function qDur(){
+  const f = FIGS[rnd(FIGS.length)], opts = [...new Set([4, 3, 2, 1.5, 1, 0.5].filter(x => x !== f[2]))].sort(() => Math.random() - 0.5).slice(0, 3);
+  return { q:`¿Cuánto dura esta figura?<div class="st-q">${staffScore(stScore(f[0]), { sp:12 })}</div>`, ch:[fmtT(f[2]), ...opts.map(fmtT)], ok:0, why:`${f[1]}: ${fmtT(f[2])} (en 4/4, contando negras).` };
+}
+// Con armadura: ¿qué nota suena?
+function qKeyNote(){
+  const keys = ['G', 'D', 'F', 'Bb', 'A'], key = keys[rnd(keys.length)], KS = ST_KEYS[key];
+  const a = KS[rnd(KS.length)], cand = []; for (let p = 2; p <= 11; p++) if (posLetter(p) === a[0]) cand.push(p);
+  const p = cand[rnd(cand.length)], right = stName(a[0], a[1]), plain = stName(a[0], ''), other = stName(a[0], a[1] === '#' ? 'b' : '#');
+  const evs = [{ letter:a[0], pos:p, acc:null, midi:posMidi(p, a[1]), d:'w', dur:4, at:0, i:0 }];
+  return { q:`Con esta armadura, ¿qué nota suena?<div class="st-q">${staffScore(evs, { sp:12, key, cur:0 })}</div>`, ch:[right, plain, other], ok:0, after:() => stPlay(posMidi(p, a[1])), why:`La armadura tiene ${right}: todas las ${plain} se tocan ${a[1] === '#' ? 'un traste más arriba' : 'un traste más abajo'}.` };
+}
+function qKeyName(){
+  const keys = ['C', 'G', 'D', 'A', 'F', 'Bb'], key = keys[rnd(keys.length)];
+  const others = keys.filter(k => k !== key).sort(() => Math.random() - 0.5).slice(0, 3);
+  return { q:`¿Qué tonalidad indica esta armadura?<div class="st-q">${staffScore([], { sp:12, key, w:150 })}</div>`, ch:[ST_KEYNAME[key], ...others.map(k => ST_KEYNAME[k])], ok:0, why:key === 'C' ? 'Sin sostenidos ni bemoles: Do mayor (o La menor).' : `${ST_KEYNAME[key]}.` };
+}
+// La alteración dura todo el compás
+function qBarAcc(){
+  const l = ['F', 'C', 'G'][rnd(3)], p = l === 'F' ? 3 : l === 'C' ? 7 : 4;
+  const t = posTok(p), mode = rnd(3);
+  const score = mode === 0 ? `${l}#${posOct(p)}q ${t}q ${t}h |` : mode === 1 ? `${l}#${posOct(p)}q ${l}n${posOct(p)}q ${t}h |` : `${l}#${posOct(p)}h ${posTok(p - 1)}h | ${t}w |`;
+  const evs = stScore(score), target = mode === 2 ? evs.findIndex((e, i) => i > 2 && !e.bar) : 1;
+  const sharp = evs[target].midi % 12 !== ST_PC[ST_LET.indexOf(l)];
+  return { q:`¿Cómo suena la nota marcada?<div class="st-q">${staffScore(evs, { sp:12, cur:target })}</div>`, ch:[stName(l, '#'), stName(l, '')], ok:sharp ? 0 : 1,
+    why:mode === 0 ? 'El ♯ vale hasta el final del compás: la segunda también es sostenida.' : mode === 1 ? 'El becuadro (♮) cancela el sostenido.' : 'En el compás nuevo, el ♯ ya no vale.' };
+}
+
 // Pasos nuevos de las lecciones (se agregan a los que ya tiene el motor de lecciones)
 const CAM_STEPS = {
   // Ir al juego de Ritmo o al Afinador y volver
@@ -6984,9 +7230,165 @@ const CAM_STEPS = {
         if (lock) return; lock = true;
         const g = +x.dataset.i === cur.ok; if (g) ok++;
         sfx(g ? 'ok' : 'bad'); x.classList.add(g ? 'ok' : 'bad');
+        if (cur.after) setTimeout(() => cur.after(), 250);
         $('#cmFb').innerHTML = g ? '✓ ' + (cur.why || '') : `Era <b>${cur.ch[cur.ok]}</b>. ${cur.why || ''}`;
         api.later(() => { n++; ask(); }, g ? 1100 : 2300);
       });
+    };
+    ask();
+  },
+  // Leer y tocar: pentagrama + mástil + guitarra de ejemplo. st: score | gen{}, key, time, lab, bpm, rounds, board, perLine, info (si es solo para mirar)
+  staffplay(st, b, api){
+    let key = st.key || (st.gen && st.gen.key) || 'C', lab = st.lab || 'name', bpm = st.bpm || 66, run = null, timer = 0, raf = 0, evs, board = null, cur = null;
+    const time = st.time === undefined ? '4/4' : st.time;
+    const newMel = () => { if (st.gen){ const g = typeof st.gen === 'function' ? st.gen() : st.gen; key = g.key || 'C'; evs = stScore(genMelody(g), key); } else evs = stScore(st.score, key); };
+    newMel();
+    const notes = () => evs.filter(e => !e.bar && !e.rest);
+    const stop = () => { clearInterval(timer); cancelAnimationFrame(raf); timer = 0; raf = 0; if (run) gChoke(ac().currentTime + 0.05, 0.06); run = null; };
+    const drawStaff = () => { $('#spSt').innerHTML = staffScore(evs, { key, time, lab, cur, perLine:st.perLine || 4 }); };
+    const drawBoard = () => {
+      if (!board) return;
+      const ns = notes(), seen = new Set(), marks = [], hide = lab === 'none';
+      if (!hide) ns.forEach(e => { const p = gtrPos(e.midi), id = p.s + '-' + p.f; if (seen.has(id)) return; seen.add(id); marks.push({ s:p.s, f:p.f, label:NAMES[S.names][pcOf(e.midi)], cls:'faint' }); });
+      const c = cur != null ? evs[cur] : null;
+      if (c && !c.rest){ const p = gtrPos(c.midi); marks.push({ s:p.s, f:p.f, label:NAMES[S.names][pcOf(c.midi)], cls:'target' }); }
+      board.set(marks);
+      const nw = $('#spNow'); if (nw) nw.innerHTML = c && !c.rest ? (() => { const p = gtrPos(c.midi); return `<b>${NAMES[S.names][pcOf(c.midi)]}</b><span>cuerda ${p.s + 1} · ${p.f ? 'traste ' + p.f : 'al aire'}</span>`; })() : c && c.rest ? '<b>—</b><span>silencio: no se toca</span>' : (hide ? '<span>"Solo partitura": el mástil te muestra cada nota recién cuando suena</span>' : '<span>Tocá Escuchar o Empezar</span>');
+    };
+    const draw = () => {
+      b.innerHTML = `${st.html ? `<div class="cm-info">${st.html()}</div>` : ''}
+        <div class="st-wrap" id="spSt"></div>
+        <div class="rt-btns st-opts">${chips('splab', [['name', 'Nombres'], ['tab', 'Con tab'], ['none', 'Solo partitura']], lab)}${st.gen ? '<button class="btn ghost" id="spNew">🔀 Otra melodía</button>' : ''}</div>
+        ${st.board === false ? '' : '<div class="st-now" id="spNow"></div><div class="boardwrap" id="spBoard"></div>'}
+        <div class="sg-ctl"><div class="cp-bpm"><button class="btn ghost" id="spS">−</button><b id="spBpm">${bpm}</b> BPM<button class="btn ghost" id="spF">+</button></div>
+          <button class="btn" id="spHear">🔊 Escuchar</button>
+          ${st.info ? '' : `<div class="seg sg-ej"><button data-e="1" class="${store.get('sgEj', true) ? 'on' : ''}">🎸 Con guitarra de ejemplo</button><button data-e="0" class="${store.get('sgEj', true) ? '' : 'on'}">Sin guitarra</button></div>
+          <span class="sg-sign" id="spSign">${st.gen ? 'Leé la melodía antes de tocar: armadura, compás y la nota más difícil' : 'Seguí la nota naranja'}</span>
+          <button class="btn big" id="spGo">▶ Empezar <kbd>Espacio</kbd></button>`}</div><div id="spRes"></div>`;
+      board = st.board === false ? null : makeBoard($('#spBoard'), { frets:st.frets || 5 });
+      drawStaff(); drawBoard();
+      bindChips(b, (k, v) => { lab = v; drawStaff(); drawBoard(); });
+      $$('.sg-ej button', b).forEach(x => x.onclick = () => { store.set('sgEj', x.dataset.e === '1'); $$('.sg-ej button', b).forEach(y => y.classList.toggle('on', y === x)); });
+      $('#spS').onclick = () => { bpm = Math.max(36, bpm - 4); $('#spBpm').textContent = bpm; };
+      $('#spF').onclick = () => { bpm = Math.min(160, bpm + 4); $('#spBpm').textContent = bpm; };
+      if ($('#spNew')) $('#spNew').onclick = () => { stop(); newMel(); cur = null; draw(); };
+      if ($('#spGo')) $('#spGo').onclick = () => run && !run.demo ? (stop(), cur = null, draw()) : start(false);
+      $('#spHear').onclick = () => run && run.demo ? (stop(), cur = null, draw()) : start(true);
+    };
+    function start(demo){
+      stop(); if (!S.sound) return noSound();
+      const ctx = ac(), spb = 60 / bpm, beats = time ? +time.split('/')[0] : 4, lead = demo ? 0 : 1, t0 = ctx.currentTime + 0.3, rounds = demo ? 1 : (st.rounds || 1);
+      const total = Math.max(...evs.map(e => (e.at || 0) + (e.dur || 0)));
+      const q = [], hits = [], gtr = demo || store.get('sgEj', true);
+      if (lead) for (let k = 0; k < beats; k++) q.push({ t:t0 + k * spb, c:k === 0 });
+      for (let r = 0; r < rounds; r++){
+        const T0 = t0 + (lead * beats + r * Math.ceil(total / beats) * beats) * spb;
+        for (let k = 0; k < Math.ceil(total / beats) * beats; k++) q.push({ t:T0 + k * spb, c:k % beats === 0, soft:true });
+        evs.forEach((e, i) => {
+          if (e.bar) return;
+          const t = T0 + e.at * spb; hits.push({ t, i });
+          const prev = evs.slice(0, i).reverse().find(x => !x.bar);
+          if (!e.rest && gtr && !(prev && prev.tie)) q.push({ t, n:e.midi, dur:e.dur * spb });
+        });
+      }
+      q.sort((a, x) => a.t - x.t);
+      const tEnd = t0 + (lead * beats + rounds * Math.ceil(total / beats) * beats) * spb;
+      let k = 0; run = { demo };
+      timer = setInterval(() => {
+        while (k < q.length && q[k].t < ctx.currentTime + 0.15){
+          const e = q[k++];
+          if (e.c != null) dClick(e.t, e.soft ? false : e.c);
+          if (e.n) stPlay(e.n, e.t, 0.55);
+        }
+        if (ctx.currentTime > tEnd + 0.3) end();
+      }, 25);
+      const f = () => {
+        if (!run) return;
+        const now = ctx.currentTime; let j = null;
+        for (const h of hits){ if (h.t <= now + 0.02) j = h.i; else break; }
+        if (j !== cur){ cur = j; drawStaff(); drawBoard(); }
+        const sg = $('#spSign'), bt = (now - t0) / spb;
+        if (sg) sg.innerHTML = bt < 0 ? '' : bt < lead * beats ? `Preparate… <b>${Math.floor(bt) + 1}</b>` : demo ? 'Escuchá y seguí la nota naranja' : `Compás ${Math.floor((bt - lead * beats) / beats) % Math.ceil(total / beats) + 1}`;
+        raf = requestAnimationFrame(f);
+      };
+      raf = requestAnimationFrame(f);
+      if (demo) $('#spHear').textContent = '■ Parar'; else $('#spGo').innerHTML = '■ Parar <kbd>Espacio</kbd>';
+      function end(){ const d = run && run.demo; stop(); cur = null; draw(); if (d || st.info) return; markPracticed(); $('#spRes').innerHTML = `<div class="cm-fb ok">✓ ¡Listo! ${st.gen ? 'Probá con 🔀 Otra melodía, o ocultá los nombres (Solo partitura).' : 'Cuando te salga, probá en "Solo partitura" y subí el tempo.'}</div>`; api.done(); }
+    }
+    draw();
+    if (st.info) api.done();
+    api.onStop = stop;
+    api.key = e => { if (e.code === 'Space' && $('#spGo')){ if (!e.repeat) $('#spGo').click(); return true; } return false; };
+  },
+  // Poné la nota en el pentagrama (tocás la línea o el espacio). st.gen() → { q, ok:[pos…], acc:'#'|'b'|'' , all:bool }
+  staffpick(st, b, api){
+    const N = st.n || 8, need = st.need || Math.ceil(N * 0.7), lo = st.lo ?? -5, hi = st.hi ?? 14;
+    let n = 0, ok = 0, Q = null, placed = [], acc = '', hover = null, lock = false;
+    const sp = 13, k = sp / 360, x0 = 8, top = sp * Math.max(1.5, (hi - 10) / 2 + 2), yB = top + 4 * sp, H = yB + sp * Math.max(1.6, (2 - lo) / 2 + 1.4), W = 330, nxC = 190;
+    const yOf = p => yB - (p - 2) * sp / 2, headW = 425 * k;
+    const svg = (marks) => {
+      let g = `<svg class="st-svg st-pick" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+      for (let i = 0; i < 5; i++) g += `<line x1="${x0}" x2="${W - 4}" y1="${top + i * sp}" y2="${top + i * sp}" stroke="#8a7d6a" stroke-width="1.2"/>`;
+      g += `<path d="${GLY.gClef}" transform="translate(${x0 + 5} ${yOf(4)}) scale(${k})" fill="#f1e8da"/>`;
+      // guías tenues de las líneas adicionales posibles
+      for (let p = 0; p >= lo; p -= 2) g += `<line x1="${nxC - 70}" x2="${nxC + 90}" y1="${yOf(p)}" y2="${yOf(p)}" stroke="#8a7d6a" stroke-width="1" stroke-dasharray="3 5" opacity=".35"/>`;
+      for (let p = 12; p <= hi; p += 2) g += `<line x1="${nxC - 70}" x2="${nxC + 90}" y1="${yOf(p)}" y2="${yOf(p)}" stroke="#8a7d6a" stroke-width="1" stroke-dasharray="3 5" opacity=".35"/>`;
+      marks.forEach((m, i) => {
+        const x = nxC + (m.dx || 0), y = yOf(m.p);
+        for (let p = 0; p >= m.p; p -= 2) g += `<line x1="${x - sp * 0.45}" x2="${x + headW + sp * 0.45}" y1="${yOf(p)}" y2="${yOf(p)}" stroke="${m.c}" stroke-width="1.4"/>`;
+        for (let p = 12; p <= m.p; p += 2) g += `<line x1="${x - sp * 0.45}" x2="${x + headW + sp * 0.45}" y1="${yOf(p)}" y2="${yOf(p)}" stroke="${m.c}" stroke-width="1.4"/>`;
+        if (m.acc) g += `<path d="${m.acc === 'b' ? GLY.accidentalFlat : GLY.accidentalSharp}" transform="translate(${x - sp * 1.25} ${y}) scale(${k})" fill="${m.c}"/>`;
+        g += `<path d="${GLY.noteheadWhole}" transform="translate(${x} ${y}) scale(${k})" fill="${m.c}" opacity="${m.ghost ? 0.45 : 1}"/>`;
+        if (m.lab) g += `<text x="${x + headW + 10}" y="${y + 5}" font-size="13" font-weight="700" fill="${m.c}">${m.lab}</text>`;
+      });
+      return g + '</svg>';
+    };
+    const render = (fb) => {
+      const marks = placed.map(p => ({ p:p.p, acc:p.acc, c:p.res === 'ok' ? '#79c97b' : p.res === 'bad' ? '#ef6a5e' : '#f0a83a', lab:p.res ? stName(posLetter(p.p), p.acc) : '' }));
+      if (fb) Q.ok.forEach(p => { if (!placed.some(x => x.p === p)) marks.push({ p, acc:Q.acc, c:'#79c97b', ghost:true, lab:stName(posLetter(p), Q.acc), dx:40 }); });
+      if (hover != null && !lock) marks.push({ p:hover, acc, c:'#ffcf7a', ghost:true });
+      $('#pkSt').innerHTML = svg(marks);
+      bindPick();
+    };
+    const bindPick = () => {
+      const el = $('#pkSt svg'); if (!el) return;
+      const posAt = ev => { const r = el.getBoundingClientRect(), y = (ev.clientY - r.top) * H / r.height; return Math.max(lo, Math.min(hi, Math.round(2 + (yB - y) / (sp / 2)))); };
+      el.onpointermove = ev => { if (lock) return; const p = posAt(ev); if (p !== hover){ hover = p; render(); } };
+      el.onpointerleave = () => { if (hover != null){ hover = null; render(); } };
+      el.onclick = ev => {
+        if (lock) return;
+        const p = posAt(ev);
+        if (Q.all){ const i = placed.findIndex(x => x.p === p); if (i >= 0) placed.splice(i, 1); else placed.push({ p, acc }); stPlay(posMidi(p, acc)); render(); return; }
+        placed = [{ p, acc }]; check();
+      };
+    };
+    const check = () => {
+      lock = true;
+      placed.forEach(x => x.res = Q.ok.includes(x.p) && (x.acc || '') === (Q.acc || '') ? 'ok' : 'bad');
+      const good = placed.length && placed.every(x => x.res === 'ok') && (!Q.all || Q.ok.every(p => placed.some(x => x.p === p)));
+      if (good) ok++;
+      sfx(good ? 'ok' : 'bad');
+      const t0 = ac().currentTime + 0.05;
+      (good ? placed.map(x => x.p) : Q.ok).forEach((p, i) => stPlay(posMidi(p, Q.acc), t0 + i * 0.45));
+      render(true);
+      $('#pkFb').innerHTML = good ? `✓ ${Q.why || '¡Bien!'}` : `${Q.all ? 'Faltaron o sobraron notas.' : 'No era ahí.'} En verde: dónde va. ${Q.why || ''}`;
+      api.later(() => { n++; ask(); }, good ? 1500 : 3200);
+    };
+    const ask = () => {
+      if (n >= N){
+        if (ok >= need){ b.innerHTML = `<div class="cm-fb ok">✓ ${ok} de ${N}. ¡Ya ubicás las notas en el pentagrama! Tocá Siguiente.</div>`; api.done(); }
+        else { b.innerHTML = `<div class="cm-fb bad">${ok} de ${N}. Repasá el paso anterior y probá de nuevo.</div><button class="btn" id="pkR">Otra vez</button>`; $('#pkR').onclick = () => { n = 0; ok = 0; ask(); }; }
+        return;
+      }
+      Q = st.gen(); placed = []; acc = ''; hover = null; lock = false;
+      b.innerHTML = `<div class="cm-qn">${n + 1} de ${N} · ${ok} bien</div><div class="cm-q">${Q.q}</div>
+        ${st.accs ? `<div class="rt-btns pk-acc">${chips('pkacc', [['', '♮ Natural'], ['#', '♯ Sostenido'], ['b', '♭ Bemol']], '')}<span class="ch-sm">Elegí primero la alteración y después tocá en el pentagrama.</span></div>` : ''}
+        <div class="st-wrap pk-wrap" id="pkSt"></div>
+        <div class="rt-btns">${Q.all ? '<button class="btn big" id="pkOk">✓ Listo</button>' : ''}<span class="ch-sm">${Q.all ? 'Tocá en cada lugar donde va. Si te equivocás, tocá la nota otra vez para sacarla.' : 'Tocá la línea o el espacio donde va la nota.'}</span></div>
+        <div class="cm-fb" id="pkFb"></div>`;
+      if (st.accs) bindChips(b, (kk, v) => { acc = v; });
+      if ($('#pkOk')) $('#pkOk').onclick = () => { if (!lock) check(); };
+      render();
     };
     ask();
   },
@@ -7497,6 +7899,212 @@ const DESAF3 = { id:'e3des', e:3, n:10, des:true, t:'Desafío de la etapa', s:'U
 ]};
 
 LECC.push(...LECC_E3, DESAF3);
+
+/* ============ Leer partitura (Camino, pestaña 4) ============ */
+Object.assign(GLOS, {
+  pentagrama:'Las 5 líneas donde se escribe la música. Cuanto más arriba está una nota, más aguda suena.',
+  'clave de sol':'El signo del principio. Se enrolla en la 2ª línea y dice que esa línea es Sol (G). Es la clave de la guitarra.',
+  'líneas adicionales':'Rayitas cortas para escribir notas más graves o más agudas que el pentagrama.',
+  sostenido:'♯: la nota sube medio tono, o sea un traste más arriba en la guitarra.',
+  bemol:'♭: la nota baja medio tono, o sea un traste más abajo en la guitarra.',
+  becuadro:'♮: cancela el sostenido o el bemol; la nota vuelve a ser natural.',
+  armadura:'Los ♯ o ♭ que van al principio de cada renglón: valen para toda la partitura, en todas las octavas.',
+  compás:'Un grupito de tiempos entre dos barras. 4/4: 4 negras por compás.',
+  puntillo:'Un punto al lado de la nota: le suma la mitad de lo que dura.',
+  ligadura:'Una curva que une dos notas iguales: se toca la primera y se deja sonar lo que duran las dos.'
+});
+const rng = (a, b) => a + rnd(b - a + 1);
+const qHigher = () => {
+  let p1 = rng(0, 12), p2; do { p2 = rng(0, 12); } while (Math.abs(p2 - p1) < 2);
+  const evs = stScore(`${posTok(p1)}w ${posTok(p2)}w`);
+  return { q:`¿Cuál suena más aguda?<div class="st-q">${staffScore(evs, { sp:12 })}</div><div class="st-12"><span>1</span><span>2</span></div>`, ch:['La nota 1', 'La nota 2'], ok:p1 > p2 ? 0 : 1,
+    after:() => { const t = ac().currentTime + 0.05; stPlay(evs[0].midi, t); stPlay(evs[1].midi, t + 0.6); }, why:'La que está más arriba en el pentagrama suena más aguda.' };
+};
+const pickOne = (lo, hi, o = {}) => () => {
+  const p = rng(lo, hi), l = posLetter(p), acc = o.acc ? ['#', 'b'][rnd(2)] : '';
+  const ok = []; for (let x = lo; x <= hi; x++) if (posLetter(x) === l) ok.push(x);
+  return { q:`Poné un <b>${stName(l, acc)}</b>${ok.length > 1 ? ' <span class="ch-sm">(cualquiera de los que entran)</span>' : ''}`, ok, acc, why:`${stName(l, acc)}${acc ? `: la nota ${stLetName(l)} con ${acc === '#' ? 'sostenido' : 'bemol'} adelante` : ''}.` };
+};
+const pickAll = () => {
+  const l = ST_LET[rnd(7)], ok = []; for (let x = -5; x <= 14; x++) if (posLetter(x) === l) ok.push(x);
+  return { q:`Encontrá <b>todos los ${stLetName(l)}</b> que se pueden tocar en la guitarra <span class="ch-sm">(${ok.length} en total, contando las líneas adicionales)</span>`, ok, acc:'', all:true, why:`Hay ${ok.length} ${stLetName(l)} en el rango de la guitarra: misma nota, distinta octava.` };
+};
+const MEL = {
+  oda:'B4q B4q C5q D5q | D5q C5q B4q A4q | G4q G4q A4q B4q | B4q. A4e A4h | B4q B4q C5q D5q | D5q C5q B4q A4q | G4q G4q A4q B4q | A4q. G4e G4h |',
+  saints:'C4q E4q F4q G4q~ | G4w | C4q E4q F4q G4q~ | G4w | C4q E4q F4q G4h E4h | C4h E4h D4w |',
+  e12:'E5q F5q G5h | F5q E5q D5h | C5q D5q E5q F5q | E5w |',
+  e123:'G4q A4q B4q C5q | D5h B4h | C5q B4q A4q G4q | A4w |',
+  riff:'E3e E3e G3q A3q Rq | E3e E3e G3q A3h | C4q B3q A3q G3q | E3w |',
+  low:'A3q B3q C4q D4q | E4h D4h | C4q B3q A3q G3q | A3w |',
+  chrom:'E4q F4q F#4q G4q | G#4q A4q A#4q B4q | C5w |',
+  flat:'B4q Bb4q A4q G4q | F4q G4q A4q Bb4q | A4w |',
+  fmaj:'F4q G4q A4q B4q | C5h A4h | G4q A4q B4q G4q | F4w |',
+  dmaj:'D4q E4q F4q G4q | A4h F4h | G4q B4q A4q C5q | D5w |',
+  vals:'E4h G4q | C5h. | B4q A4q G4q | E4h. | F4h A4q | D5h. | C5q B4q G4q | C5h. |',
+  ritmo:'G4q. A4e B4q G4q | C5e B4e A4e G4e A4h | B4q. C5e D5q B4q~ | B4h Rh |',
+  figs:'C5w | C5h C5h | C5q C5q C5q C5q | C5e C5e C5e C5e C5e C5e C5e C5e |',
+  rests:'Rw | C5h Rh | C5q Rq C5q Rq | C5e Re C5e Re C5e Re C5e Re |',
+  open:'E3w | A3w | D4w | G4w | B4w | E5w |',
+  pos1:'E3q F3q G3q A3q | B3q C4q D4q E4q | F4q G4q A4q B4q | C5q D5q E5q F5q | G5w |',
+  lines:'E4w G4w B4w D5w F5w |',
+  spaces:'F4w A4w C5w E5w |',
+  up:'C4q D4q E4q F4q | G4q A4q B4q C5q |',
+  ledLow:'E3q F3q G3q A3q | B3q C4q D4q E4q |',
+  ledHigh:'F5q G5q A5q B5q | C6w |',
+  barAcc:'F#4q F4q Fn4q F4q | F4w |'
+};
+
+const LECC_P = [
+  { id:'p1', e:4, n:1, t:'El pentagrama y la clave de sol', s:'Dónde se escriben las notas', steps:[
+    { type:'info', k:'ENTENDÉ', t:'El pentagrama', html:() => `<div class="st-wrap">${staffScore(stScore(MEL.up), { sp:11 })}</div><p>La música se escribe en el ${gw('pentagrama')}: <b>5 líneas</b> y los <b>4 espacios</b> que quedan entre ellas. Las líneas se cuentan <b>de abajo hacia arriba</b> (la 1ª es la de abajo).</p><p>Cada nota va en una línea o en un espacio. <b>Más arriba = más aguda</b>, más abajo = más grave. Y de una línea al espacio de al lado hay <b>una sola nota de diferencia</b> (Do, Re, Mi…).</p>`,
+      btns:[['🔊 Escuchar cómo sube', () => { const t = ac().currentTime + 0.05; stScore(MEL.up).filter(e => !e.bar).forEach((e, i) => stPlay(e.midi, t + i * 0.32)); }]] },
+    { type:'info', k:'ENTENDÉ', t:'La clave de sol', html:() => `<div class="st-wrap" style="max-width:340px">${staffScore([{ letter:'G', pos:4, acc:null, midi:67, d:'w', dur:4, at:0, i:0 }], { sp:13, cur:0 })}</div><p>El signo del principio es la ${gw('clave de sol')}. Fijate que se <b>enrolla en la 2ª línea</b>: eso quiere decir que <b>la 2ª línea es Sol (G)</b>. A partir de ahí se cuentan todas las demás.</p><p>Es la clave de la guitarra: todas las partituras de guitarra la usan.</p>` },
+    { type:'earq', k:'JUGÁ', t:'¿Cuál suena más aguda?', n:6, need:5, gen:qHigher },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Cuántas líneas tiene el pentagrama?', ['5', '4', '6'], 0],
+      ['Las líneas se cuentan…', ['De abajo hacia arriba', 'De arriba hacia abajo', 'Como quieras'], 0],
+      ['La clave de sol dice que la 2ª línea es…', ['Sol (G)', 'Do (C)', 'Mi (E)'], 0]] }
+  ]},
+  { id:'p2', e:4, n:2, t:'Notas en líneas y espacios', s:'Mi Sol Si Re Fa · Fa La Do Mi', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Las notas de las líneas', html:() => `<div class="st-wrap">${staffScore(stScore(MEL.lines), { sp:11, lab:'name' })}</div><p>De abajo hacia arriba, las líneas son <b>${['E', 'G', 'B', 'D', 'F'].map(l => stLetName(l)).join(' – ')}</b>.</p><p>Truco: "<b>Mi Sol Si Re Fa</b>" se dice de un tirón. (En inglés: <b>E</b>very <b>G</b>ood <b>B</b>oy <b>D</b>oes <b>F</b>ine.)</p>`,
+      btns:[['🔊 Escuchar', () => { const t = ac().currentTime + 0.05; stScore(MEL.lines).filter(e => !e.bar).forEach((e, i) => stPlay(e.midi, t + i * 0.45)); }]] },
+    { type:'info', k:'ENTENDÉ', t:'Las notas de los espacios', html:() => `<div class="st-wrap">${staffScore(stScore(MEL.spaces), { sp:11, lab:'name' })}</div><p>En los espacios, de abajo hacia arriba: <b>${['F', 'A', 'C', 'E'].map(l => stLetName(l)).join(' – ')}</b>. En inglés forman la palabra <b>FACE</b> (cara).</p>`,
+      btns:[['🔊 Escuchar', () => { const t = ac().currentTime + 0.05; stScore(MEL.spaces).filter(e => !e.bar).forEach((e, i) => stPlay(e.midi, t + i * 0.45)); }]] },
+    { type:'info', k:'ENTENDÉ', t:'O contá de a una', html:() => `<div class="st-wrap">${staffScore(stScore('E4q F4q G4q A4q B4q C5q D5q E5q F5q |'), { sp:11, lab:'name' })}</div><p>Si te olvidás el truco, partí de una que sepas (el <b>Sol</b> de la clave) y contá: línea, espacio, línea… cada paso es la nota siguiente: ${['G', 'A', 'B', 'C'].map(stLetName).join(', ')}…</p>` },
+    { type:'earq', k:'JUGÁ', t:'¿Qué nota es?', n:10, need:8, gen:() => qNoteName(2, 10) },
+    { type:'staffpick', k:'JUGÁ', t:'Poné la nota', n:8, need:6, lo:1, hi:11, gen:pickOne(2, 10) },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['La 1ª línea (la de abajo) es…', ['Mi (E)', 'Fa (F)', 'Sol (G)'], 0],
+      ['Los espacios, de abajo hacia arriba, son…', ['Fa La Do Mi', 'Mi Sol Si Re', 'Do Re Mi Fa'], 0],
+      ['De una línea al espacio de arriba hay…', ['Una nota de diferencia', 'Dos notas', 'Una octava'], 0]] }
+  ]},
+  { id:'p3', e:4, n:3, t:'Líneas adicionales', s:'Las notas graves y agudas', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Más allá del pentagrama', html:() => `<div class="st-wrap">${staffScore(stScore(MEL.ledLow), { sp:11, lab:'name' })}</div><p>Las notas que no entran se escriben con ${gw('líneas adicionales')}: rayitas cortas que siguen el mismo orden (línea, espacio, línea…).</p><ul class="cm-ul"><li><b>${stLetName('C')} central</b>: 1 línea adicional abajo.</li><li>Abajo de eso: ${stLetName('B')}, ${stLetName('A')} (2 líneas), ${stLetName('G')}, ${stLetName('F')} (3 líneas) y <b>${stLetName('E')}</b> abajo de la 3ª: <b>es la cuerda 6 al aire</b>, la nota más grave de la guitarra.</li></ul>`,
+      btns:[['🔊 Escuchar', () => { const t = ac().currentTime + 0.05; stScore(MEL.ledLow).filter(e => !e.bar).forEach((e, i) => stPlay(e.midi, t + i * 0.35)); }]] },
+    { type:'info', k:'ENTENDÉ', t:'Y arriba', html:() => `<div class="st-wrap">${staffScore(stScore(MEL.ledHigh), { sp:11, lab:'name' })}</div><p>Arriba pasa lo mismo: ${stLetName('G')} justo arriba de la 5ª línea, <b>${stLetName('A')} en la 1ª línea adicional</b>, ${stLetName('B')}, y <b>${stLetName('C')} en la 2ª</b>. En la guitarra, ese ${stLetName('C')} agudo es la cuerda 1, traste 8.</p>` },
+    { type:'earq', k:'JUGÁ', t:'¿Qué nota es?', n:10, need:7, gen:() => Math.random() < 0.6 ? qNoteName(-5, 1) : qNoteName(11, 14) },
+    { type:'staffpick', k:'JUGÁ', t:'Poné la nota (con líneas adicionales)', n:8, need:6, lo:-5, hi:14, gen:() => Math.random() < 0.5 ? pickOne(-5, 1)() : pickOne(11, 14)() },
+    { type:'staffpick', k:'DESAFÍO', t:'Todas las octavas', n:5, need:4, lo:-5, hi:14, gen:pickAll, html:() => '' },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['El Do central va…', ['En la 1ª línea adicional de abajo', 'En el 3er espacio', 'En la 1ª línea'], 0],
+      ['La cuerda 6 al aire (Mi grave) se escribe…', ['Abajo de la 3ª línea adicional', 'En la 1ª línea', 'En el 4º espacio'], 0],
+      ['Las líneas adicionales siguen…', ['El mismo orden: línea, espacio, línea…', 'Otro orden', 'Solo valen para la batería'], 0]] }
+  ]},
+  { id:'p4', e:4, n:4, t:'Del pentagrama a la guitarra', s:'La 1ª posición', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Las 6 cuerdas al aire, escritas', html:() => `<div class="st-wrap">${staffScore(stScore(MEL.open), { sp:10, lab:'tab', perLine:6 })}</div><p>Así se escriben las cuerdas al aire, de la 6 a la 1. Un dato importante: <b>la guitarra suena una octava más grave de lo que se escribe</b>. Se escribe más arriba para no llenar todo de líneas adicionales (a veces la clave tiene un <b>8</b> chiquito abajo que lo recuerda).</p>`,
+      btns:[['🔊 Escuchar las 6', () => { const t = ac().currentTime + 0.05; stScore(MEL.open).filter(e => !e.bar).forEach((e, i) => stPlay(e.midi, t + i * 0.55)); }]] },
+    { type:'staffplay', k:'TOCALO', t:'Las cuerdas al aire', score:MEL.open, lab:'tab', bpm:70, perLine:6 },
+    { type:'info', k:'ENTENDÉ', t:'La 1ª posición', html:() => `<div class="st-wrap">${staffScore(stScore(MEL.pos1), { sp:10, lab:'tab' })}</div><p>En la <b>1ª posición</b> la mano izquierda queda quieta en los trastes 1 a 4: <b>un dedo por traste</b> (dedo 1 en el traste 1, dedo 2 en el 2, dedo 3 en el 3, dedo 4 en el 4). Con eso llegás a todas las notas naturales, del ${stLetName('E')} grave al ${stLetName('G')} agudo. Debajo del pentagrama ves la tab: el número es el traste y la línea es la cuerda.</p>` },
+    { type:'staffplay', k:'TOCALO', t:'Toda la 1ª posición', score:MEL.pos1, lab:'tab', bpm:66 },
+    { type:'earq', k:'JUGÁ', t:'¿Dónde se toca?', n:8, need:6, gen:() => qGtrPos(-5, 11) },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['La guitarra suena…', ['Una octava más grave de lo escrito', 'Igual que lo escrito', 'Una octava más aguda'], 0],
+      ['En la 1ª posición…', ['Un dedo por traste, del 1 al 4', 'Todo con el dedo 1', 'Solo cuerdas al aire'], 0],
+      ['La nota de la 2ª línea (Sol) se toca en…', ['La cuerda 3 al aire', 'La cuerda 1 al aire', 'La cuerda 6 traste 3'], 0]] }
+  ]},
+  { id:'p5', e:4, n:5, t:'Figuras y silencios', s:'Cuánto dura cada nota', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Las figuras', html:() => `<div class="st-wrap">${staffScore(stScore(MEL.figs), { sp:10, time:'4/4' })}</div><table class="cm-tbl"><tr><th>Figura</th><td><b>Redonda</b></td><td><b>Blanca</b></td><td><b>Negra</b></td><td><b>Corchea</b></td></tr><tr><th>Dura</th><td>4 tiempos</td><td>2 tiempos</td><td>1 tiempo</td><td>½ tiempo</td></tr></table><p>La forma de la nota dice <b>cuánto dura</b>: redonda (hueca, sin palito), blanca (hueca, con palito), negra (rellena), corchea (rellena con banderita; si hay dos juntas, se unen con una barra).</p>`,
+      btns:[['🔊 Escuchar', () => { const sp = 60 / 80, t = ac().currentTime + 0.1; stScore(MEL.figs).filter(e => !e.bar).forEach(e => stPlay(e.midi, t + e.at * sp)); }]] },
+    { type:'info', k:'ENTENDÉ', t:'Los silencios y el puntillo', html:() => `<div class="st-wrap">${staffScore(stScore(MEL.rests), { sp:10, time:'4/4' })}</div><p>Cada figura tiene su <b>silencio</b>, que dura lo mismo pero <b>no se toca</b> (y si una cuerda sigue sonando, se apaga). El de redonda cuelga de la 4ª línea; el de blanca se apoya en la 3ª.</p><p>El ${gw('puntillo')} (un punto al lado) suma la mitad: <b>blanca con puntillo = 3 tiempos</b>, negra con puntillo = 1 tiempo y medio.</p>` },
+    { type:'earq', k:'JUGÁ', t:'¿Cuánto dura?', n:8, need:6, gen:qDur },
+    { type:'staffplay', k:'TOCALO', t:'Ritmos en una sola nota', score:'B4q B4q B4h | B4e B4e B4q B4h | B4h. Rq | B4q Rq B4h |', lab:'tab', bpm:72, rounds:2,
+      html:() => '<p>Todo en la cuerda 2 al aire, así te concentrás solo en <b>cuánto dura</b> cada nota. Contá en voz alta: "1, 2, 3, 4".</p>' },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['¿Cuántas negras entran en una blanca?', ['2', '4', '1'], 0],
+      ['Una blanca con puntillo dura…', ['3 tiempos', '2 tiempos', '4 tiempos'], 0],
+      ['Un silencio de negra…', ['Dura 1 tiempo sin tocar', 'Se toca suave', 'No dura nada'], 0]] }
+  ]},
+  { id:'p6', e:4, n:6, t:'El compás', s:'4/4, 3/4 y las barras', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Qué dicen los números', html:() => `<div class="st-wrap">${staffScore(stScore('C5q D5q E5q C5q | E5h E5h |'), { sp:11, time:'4/4' })}</div><p>Los dos números del principio son el ${gw('compás')}: el de <b>arriba</b> dice <b>cuántos tiempos</b> hay en cada compás; el de abajo, qué figura vale un tiempo (4 = la negra).</p><ul class="cm-ul"><li><b>4/4</b>: 4 negras por compás. El más común (rock, pop).</li><li><b>3/4</b>: 3 negras por compás. El de los valses: "UN-dos-tres".</li><li>Las <b>barras</b> separan los compases. La <b>barra doble</b> (una fina y una gruesa) marca el final.</li></ul>` },
+    { type:'earq', k:'JUGÁ', t:'¿Está completo el compás?', n:6, need:5, gen:() => {
+      const opts = [['C5h C5h', 4], ['C5q C5q C5h', 4], ['C5h C5q', 3], ['C5q C5q C5q', 3], ['C5h. C5q', 4], ['C5w', 4], ['C5q C5h', 3], ['C5e C5e C5q C5h', 4]];
+      const [sc, tot] = opts[rnd(opts.length)], meter = Math.random() < 0.5 ? 4 : 3, full = tot === meter;
+      return { q:`En <b>${meter}/4</b>, ¿este compás está completo?<div class="st-q">${staffScore(stScore(sc + ' |'), { sp:11, time:meter + '/4' })}</div>`, ch:['Sí, está justo', tot > meter ? 'No, le sobran tiempos' : 'No, le faltan tiempos'], ok:full ? 0 : 1, why:`Suma ${tot} tiempos y el compás pide ${meter}.` };
+    } },
+    { type:'staffplay', k:'TOCALO', t:'Un vals en 3/4', score:MEL.vals, time:'3/4', lab:'name', bpm:84,
+      html:() => '<p>Contá "<b>UN</b>-dos-tres" con el primero más fuerte. Las blancas con puntillo duran el compás entero.</p>' },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['En 4/4, el número de arriba (4) dice…', ['Que hay 4 tiempos por compás', 'Que hay que tocar 4 veces', 'La cuerda 4'], 0],
+      ['El vals va en…', ['3/4', '4/4', '2/4'], 0],
+      ['La barra doble al final significa…', ['Que termina la música', 'Que hay que repetir todo', 'Un silencio'], 0]] }
+  ]},
+  { id:'p7', e:4, n:7, t:'Leer melodías: cuerdas agudas', s:'Cuerdas 1, 2 y 3', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Cómo leer una melodía', html:() => `<ol class="cm-ol"><li><b>Antes de tocar, mirá:</b> la armadura, el compás y si hay alguna nota rara.</li><li><b>Leé el nombre</b> de la nota, ubicala en la guitarra y tocala.</li><li><b>Contá</b> lo que dura mientras mirás la siguiente.</li><li><b>No pares</b> si te equivocás: el click sigue. Leer es como hablar: de corrido.</li></ol><p>Abajo de cada ejercicio podés elegir <b>Nombres</b>, <b>Con tab</b> o <b>Solo partitura</b>. La meta es llegar a "Solo partitura".</p>` },
+    { type:'staffplay', k:'TOCALO', t:'Cuerdas 1 y 2', score:MEL.e12, lab:'name', bpm:66, rounds:2 },
+    { type:'staffplay', k:'TOCALO', t:'Cuerdas 1, 2 y 3', score:MEL.e123, lab:'name', bpm:66, rounds:2 },
+    { type:'staffplay', k:'TOCALO', t:'Oda a la alegría (Beethoven)', score:MEL.oda, key:'G', lab:'name', bpm:80, perLine:4,
+      html:() => '<p>Una melodía de 1824 que seguro conocés. Fijate la <b>negra con puntillo + corchea</b> del compás 4: "taaa-ta".</p>' },
+    { type:'staffplay', k:'LEÉ', t:'Una melodía nueva', gen:{ key:'C', lo:4, hi:11, lvl:1 }, lab:'none', bpm:60 },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['Antes de tocar una partitura conviene mirar…', ['La armadura, el compás y las notas difíciles', 'Solo la primera nota', 'Nada, tocar directo'], 0],
+      ['Si te equivocás leyendo…', ['Seguís sin parar', 'Volvés a empezar', 'Parás la música'], 0],
+      ['El Mi de la cuerda 1 al aire se escribe…', ['En el 4º espacio', 'En la 1ª línea', 'Abajo del pentagrama'], 0]] }
+  ]},
+  { id:'p8', e:4, n:8, t:'Leer melodías: cuerdas graves', s:'Cuerdas 4, 5 y 6', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Las cuerdas graves', html:() => `<div class="st-wrap">${staffScore(stScore(MEL.ledLow), { sp:10, lab:'tab' })}</div><p>Las cuerdas 4, 5 y 6 se escriben <b>abajo del pentagrama</b>, con líneas adicionales. Contá las rayitas: 3 líneas = ${stLetName('F')} (cuerda 6, traste 1), y justo abajo de la 3ª, el ${stLetName('E')} grave al aire.</p>` },
+    { type:'staffplay', k:'TOCALO', t:'Un riff grave', score:MEL.riff, lab:'tab', bpm:84, rounds:2, html:() => '<p>Un riff de rock con corcheas y un silencio. Las dos primeras notas son corcheas: "ta-ta".</p>' },
+    { type:'staffplay', k:'TOCALO', t:'Melodía en las graves', score:MEL.low, lab:'name', bpm:66, rounds:2 },
+    { type:'staffplay', k:'TOCALO', t:'When the Saints (tradicional)', score:MEL.saints, lab:'name', bpm:96, html:() => `<p>La curva que une dos notas iguales es una ${gw('ligadura')}: tocás la primera y la dejás sonar lo que duran las dos.</p>` },
+    { type:'earq', k:'JUGÁ', t:'¿Dónde se toca?', n:8, need:6, gen:() => qGtrPos(-5, 2) },
+    { type:'staffplay', k:'LEÉ', t:'Una melodía nueva en las graves', gen:{ key:'C', lo:-5, hi:3, lvl:1 }, lab:'none', bpm:60 }
+  ]},
+  { id:'p9', e:4, n:9, t:'Sostenidos, bemoles y becuadro', s:'Las alteraciones', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Medio tono = un traste', html:() => `${ART.piano()}<p>Entre dos notas naturales hay, casi siempre, una nota en el medio (las teclas negras del piano). La distancia más chica es el <b>medio tono</b>, y en la guitarra es <b>un traste</b>.</p><ul class="cm-ul"><li><b>♯ ${gw('sostenido')}</b>: sube medio tono → <b>un traste más arriba</b>. ${stName('F', '#')} = ${stLetName('F')} + 1 traste.</li><li><b>♭ ${gw('bemol')}</b>: baja medio tono → <b>un traste más abajo</b>. ${stName('B', 'b')} = ${stLetName('B')} − 1 traste.</li><li>Ojo: entre ${stLetName('E')}–${stLetName('F')} y ${stLetName('B')}–${stLetName('C')} no hay nota en el medio (ya están a un traste).</li></ul>` },
+    { type:'info', k:'ENTENDÉ', t:'Cómo se escriben', html:() => `<div class="st-wrap">${staffScore(stScore('F4h F#4h | G4h Gb4h | B4h Bb4h | C5w |'), { sp:11, lab:'tab' })}</div><p>La alteración va <b>adelante</b> de la nota, en la misma línea o espacio. En la tab ves que el número cambia en 1: es el traste de al lado.</p><p>Una misma nota puede tener dos nombres: <b>${stName('F', '#')} = ${stName('G', 'b')}</b> (es el mismo traste). Se llaman notas <b>enarmónicas</b>.</p>`,
+      btns:[['🔊 F y F♯', () => { const t = ac().currentTime + 0.05; stPlay(65, t); stPlay(66, t + 0.6); }], ['🔊 B y B♭', () => { const t = ac().currentTime + 0.05; stPlay(71, t); stPlay(70, t + 0.6); }]] },
+    { type:'info', k:'ENTENDÉ', t:'Cuánto vale una alteración', html:() => `<div class="st-wrap">${staffScore(stScore(MEL.barAcc), { sp:11, lab:'name' })}</div><ol class="cm-ol"><li>Un ♯ o ♭ escrito en el medio de la música vale <b>hasta el final de ese compás</b>, para esa nota (por eso la 2ª nota también es ${stName('F', '#')}, aunque no lo diga).</li><li>El <b>♮ ${gw('becuadro')}</b> lo cancela: la nota vuelve a ser natural.</li><li>En el <b>compás siguiente</b> se borra todo y la nota vuelve a ser natural.</li></ol>` },
+    { type:'earq', k:'JUGÁ', t:'¿Qué nota es?', n:8, need:6, gen:() => qNoteName(2, 10, { acc:true }) },
+    { type:'staffpick', k:'JUGÁ', t:'Poné la nota con su alteración', n:6, need:4, lo:1, hi:11, accs:true, gen:pickOne(2, 10, { acc:true }) },
+    { type:'earq', k:'JUGÁ', t:'¿Sigue valiendo el sostenido?', n:6, need:5, gen:qBarAcc },
+    { type:'staffplay', k:'TOCALO', t:'Subiendo de a medio tono', score:MEL.chrom, lab:'tab', bpm:66 },
+    { type:'staffplay', k:'TOCALO', t:'Con bemoles', score:MEL.flat, lab:'tab', bpm:66 },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['En la guitarra, un sostenido es…', ['Un traste más arriba', 'Un traste más abajo', 'Otra cuerda'], 0],
+      ['Un ♯ escrito en un compás vale…', ['Hasta el final de ese compás', 'Para toda la canción', 'Solo para esa nota'], 0],
+      ['F♯ y G♭ son…', ['La misma nota (mismo traste)', 'Notas distintas', 'Acordes'], 0]] }
+  ]},
+  { id:'p10', e:4, n:10, t:'La armadura', s:'Los ♯ y ♭ del principio', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Una alteración para toda la canción', html:() => `<div class="st-wrap">${staffScore(stScore('G4q A4q B4q C5q | D5q E5q F5q G5q | F5q D5q B4q G4q | F4h G4h |', 'G'), { sp:11, key:'G', lab:'name' })}</div><p>Los ♯ o ♭ que van <b>al principio de cada renglón</b>, justo después de la clave, son la ${gw('armadura')}. Valen para <b>toda la partitura y en todas las octavas</b>.</p><p>Acá hay un ♯ en la línea de ${stLetName('F')}: <b>todos los ${stLetName('F')} se tocan ${stName('F', '#')}</b> (mirá los nombres), aunque no tengan el ♯ al lado.</p>` },
+    { type:'info', k:'ENTENDÉ', t:'Qué tonalidad es', html:() => `<table class="cm-tbl"><tr><th>Armadura</th><th>Tonalidad</th></tr>${['C', 'G', 'D', 'A', 'F', 'Bb'].map(k => `<tr><td>${ST_KEYS[k].length ? ST_KEYS[k].map(a => stName(a[0], a[1])).join(' ') : 'nada'}</td><td><b>${ST_KEYNAME[k]}</b></td></tr>`).join('')}</table><p>La armadura te dice la <b>tonalidad</b> (lo de la Etapa 3). Trucos: con sostenidos, la tonalidad mayor está <b>medio tono arriba del último ♯</b>. Con bemoles, es el <b>penúltimo ♭</b> (y con uno solo, ${stLetName('F')}).</p>` },
+    { type:'earq', k:'JUGÁ', t:'¿Qué nota suena?', n:8, need:6, gen:qKeyNote },
+    { type:'earq', k:'JUGÁ', t:'¿Qué tonalidad es?', n:6, need:4, gen:qKeyName },
+    { type:'staffplay', k:'TOCALO', t:'En Fa mayor (un ♭)', score:MEL.fmaj, key:'F', lab:'tab', bpm:66 },
+    { type:'staffplay', k:'TOCALO', t:'En Re mayor (dos ♯)', score:MEL.dmaj, key:'D', lab:'tab', bpm:66 },
+    { type:'staffplay', k:'LEÉ', t:'Una melodía nueva en Sol', gen:{ key:'G', lo:2, hi:10, lvl:1 }, lab:'none', bpm:60 },
+    { type:'quiz', k:'MINI PRUEBA', t:'¿Te acordás?', qs:[
+      ['La armadura vale…', ['Para toda la partitura, en todas las octavas', 'Solo para el primer compás', 'Solo para esa línea del pentagrama'], 0],
+      ['Un solo ♯ (en Fa) es la armadura de…', ['Sol mayor', 'Re mayor', 'Fa mayor'], 0],
+      ['Un solo ♭ (en Si) es la armadura de…', ['Fa mayor', 'Si mayor', 'Do mayor'], 0]] }
+  ]},
+  { id:'p11', e:4, n:11, t:'Ritmos más ricos', s:'Corcheas, puntillo, ligaduras y silencios', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Contar "1 y 2 y"', html:() => `<div class="st-wrap">${staffScore(stScore(MEL.ritmo), { sp:11, time:'4/4' })}</div><ul class="cm-ul"><li><b>Corcheas</b>: contá "1 y 2 y 3 y 4 y": cada corchea dura un "1" o un "y".</li><li><b>Negra con puntillo + corchea</b>: "1 (2) y": la negra con puntillo dura el 1 y el 2, y la corchea cae en el "y" del 2.</li><li><b>${gw('ligadura')}</b>: la curva entre dos notas iguales; se toca una vez y dura las dos, aunque pase al compás siguiente.</li><li><b>Silencio</b>: la mano izquierda afloja o la derecha apoya para que no suene.</li></ul>`,
+      btns:[['🔊 Escuchar', () => { const sp = 60 / 76, t = ac().currentTime + 0.1, ev = stScore(MEL.ritmo); ev.forEach((e, i) => { if (e.bar || e.rest) return; const pv = ev.slice(0, i).reverse().find(x => !x.bar); if (!(pv && pv.tie)) stPlay(e.midi, t + e.at * sp); }); }]] },
+    { type:'staffplay', k:'TOCALO', t:'Con puntillo y ligadura', score:MEL.ritmo, lab:'name', bpm:66, rounds:2 },
+    { type:'staffplay', k:'LEÉ', t:'Melodía nueva con corcheas', gen:{ key:'C', lo:2, hi:10, lvl:2 }, lab:'name', bpm:60 },
+    { type:'staffplay', k:'LEÉ', t:'Melodía nueva con silencios', gen:{ key:'G', lo:2, hi:10, lvl:3 }, lab:'none', bpm:60 }
+  ]},
+  { id:'p12', e:4, n:12, t:'Lectura a primera vista', s:'Leer algo que nunca viste', steps:[
+    { type:'info', k:'ENTENDÉ', t:'Cómo se entrena', html:() => `<ol class="cm-ol"><li><b>30 segundos antes de tocar:</b> clave, armadura (¿qué notas cambian?), compás, la nota más aguda y la más grave, y los ritmos raros.</li><li><b>Elegí un tempo lento</b> en el que puedas no parar. Mejor lento y seguido que rápido y cortado.</li><li><b>Mirá un poco adelante:</b> mientras tocás una nota, ya leé la siguiente.</li><li><b>No mires la guitarra</b> más de lo necesario: los ojos en la partitura.</li><li><b>Todos los días un poquito:</b> 5 minutos con melodías nuevas rinden más que una hora una vez por semana.</li></ol><p>Acá las melodías se arman solas: cada vez que tocás <b>🔀 Otra melodía</b> es una nueva.</p>` },
+    { type:'staffplay', k:'NIVEL 1', t:'Do mayor, cuerdas agudas', gen:{ key:'C', lo:4, hi:11, lvl:1 }, lab:'none', bpm:60 },
+    { type:'staffplay', k:'NIVEL 2', t:'Todo el rango, con corcheas', gen:{ key:'C', lo:-3, hi:11, lvl:2 }, lab:'none', bpm:60 },
+    { type:'staffplay', k:'NIVEL 3', t:'Con armadura y silencios', gen:() => ({ key:['G', 'F', 'D'][rnd(3)], lo:0, hi:10, lvl:3 }), lab:'none', bpm:60 },
+    { type:'staffplay', k:'NIVEL 3', t:'En 3/4', gen:() => ({ key:['C', 'G'][rnd(2)], lo:2, hi:10, lvl:2, time:'3/4' }), time:'3/4', lab:'none', bpm:72 },
+    { type:'info', k:'LISTO', t:'Para seguir', html:() => '<p>Con esto ya podés leer partituras de guitarra en 1ª posición. Repetí estos ejercicios seguido (cada vez son melodías nuevas) y después probá con partituras simples de canciones que te gusten.</p>' }
+  ]}
+];
+const DESAFP = { id:'pdes', e:4, n:13, des:true, t:'Desafío de lectura', s:'Un poco de todo', steps:[
+  { type:'info', k:'DESAFÍO', t:'¿Leés partitura?', html:() => '<p>Notas en todas las octavas, alteraciones, armadura, dónde se toca y una melodía nueva sin nombres. Si te sale, completás <b>Leer partitura</b>. 🏆</p>' },
+  { type:'earq', k:'NOTAS', t:'¿Qué nota es?', n:8, need:7, gen:() => qNoteName(-5, 14, { acc:Math.random() < 0.3 }) },
+  { type:'staffpick', k:'NOTAS', t:'Todas las octavas', n:3, need:3, lo:-5, hi:14, gen:pickAll },
+  { type:'staffpick', k:'ALTERACIONES', t:'Poné la nota', n:4, need:3, lo:-3, hi:12, accs:true, gen:pickOne(-3, 12, { acc:true }) },
+  { type:'earq', k:'ARMADURA', t:'¿Qué nota suena?', n:4, need:3, gen:qKeyNote },
+  { type:'earq', k:'GUITARRA', t:'¿Dónde se toca?', n:5, need:4, gen:() => qGtrPos(-5, 11) },
+  { type:'earq', k:'RITMO', t:'¿Cuánto dura?', n:4, need:3, gen:qDur },
+  { type:'staffplay', k:'LECTURA', t:'Una melodía que nunca viste', gen:() => ({ key:['C', 'G'][rnd(2)], lo:0, hi:10, lvl:2 }), lab:'none', bpm:60 },
+  { type:'info', k:'🏆', t:'¡Leés partitura!', html:() => '<p>Ya sabés ubicar cualquier nota en el pentagrama (en todas sus octavas), leer figuras, silencios, compás, alteraciones y armadura, y llevarlo a la guitarra. Para no perderlo: un ratito de <b>Lectura a primera vista</b> cada tanto.</p>' }
+]};
+
+LECC.push(...LECC_P, DESAFP);
 const camStage = e => LECC.filter(l => l.e === e);
 const camN = e => camStage(e).filter(l => !l.des).length;
 const CAM_N = camN(1);
@@ -7528,15 +8136,16 @@ VIEWS.camino = () => {
   const row = (l, st) => `<button class="cm-l ${st} ${l.des ? 'des' : ''}" data-l="${l.id}"><i>${st === 'ok' ? '✓' : l.des ? '★' : l.n}</i><div><b>${l.t}</b><span>${l.s}</span></div><small>${st === 'now' ? 'seguí acá →' : st === 'ok' ? 'repasar' : ''}</small></button>`;
   const intro = e === 1 ? 'De cero a tus primeros acordes. Cada lección son unos minutos: entendés, escuchás, lo probás con la guitarra y una mini prueba.'
     : e === 2 ? 'De tus primeros acordes a tocar temas: power chords, cejillas, rasgueos, arpegios y hojas de acordes. Siempre con un ejemplo sonando para tocar junto.'
-    : 'Entender lo que tocás (tonalidad, grados, progresiones) y solear: la pentatónica, frases, cajas, bends y vibrato, siempre con una banda sonando.';
-  view.innerHTML = `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>EL CAMINO · ETAPA ${e}</small>${CAMINO[e - 1].t}</h2></div>
+    : e === 3 ? 'Entender lo que tocás (tonalidad, grados, progresiones) y solear: la pentatónica, frases, cajas, bends y vibrato, siempre con una banda sonando.'
+    : 'Aprendé a leer partitura de guitarra desde cero: el pentagrama, todas las notas (con líneas adicionales), figuras, compás, sostenidos y bemoles, armadura y lectura a primera vista. Se puede hacer en paralelo con las otras etapas.';
+  view.innerHTML = `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>EL CAMINO · ${etq(e)}</small>${CAMINO[e - 1].t}</h2></div>
     <div class="tabs cm-etapas">${CAMINO.map(c => `<button data-e="${c.n}" class="${c.n === e ? 'on' : ''}">${c.n} · ${c.t}${camStage(c.n).every(l => done[l.id]) ? ' ✓' : ''}</button>`).join('')}</div>
     <p class="hm-intro">${intro}</p>
     <div class="panel cm-map">
       <div class="cm-prog"><span>${nDone} de ${N} lecciones</span><div class="xpbar"><i style="width:${nDone / N * 100}%"></i></div></div>
       ${L.map(l => row(l, done[l.id] ? 'ok' : l === nx ? 'now' : '')).join('')}
     </div>
-    ${all ? (e < 3 ? `<div class="cm-know"><span>🏆 Etapa ${e} completa.</span><button class="btn big" id="cmE2">Seguir con la Etapa ${e + 1}: ${CAMINO[e].t} →</button></div>` : `<p class="hm-intro">🏆 Etapa 3 completa. Para seguir creciendo, un ratito de <b>Improvisar sobre bases</b> todos los días.</p>`)
+    ${all ? (e < 3 ? `<div class="cm-know"><span>🏆 Etapa ${e} completa.</span><button class="btn big" id="cmE2">Seguir con la Etapa ${e + 1}: ${CAMINO[e].t} →</button></div>` : e === 3 ? `<p class="hm-intro">🏆 Etapa 3 completa. Para seguir creciendo, un ratito de <b>Improvisar sobre bases</b> todos los días.</p>` : `<p class="hm-intro">🏆 ¡Ya leés partitura! Un ratito de <b>Lectura a primera vista</b> cada tanto para no perderlo.</p>`)
       : `<div class="cm-know"><span>¿Ya tocás y sabés todo esto?</span><button class="btn ghost" id="cmKnow">Ya sé esto: saltear la etapa</button></div>`}`;
   $$('[data-l]').forEach(b => b.onclick = () => { CAM.cur = b.dataset.l; go('leccion'); });
   $$('.cm-etapas [data-e]').forEach(b => b.onclick = () => { CAM.e = +b.dataset.e; store.set('camE', CAM.e); VIEWS.camino(); });
@@ -7557,7 +8166,7 @@ VIEWS.leccion = () => {
   const L = LECC.find(l => l.id === CAM.cur) || camNext() || LECC[0];
   CAM.cur = L.id; CAM.e = L.e; store.set('camE', L.e);
   let si = store.get('camStep', {})[L.id] || 0, stepDone = false, timers = [], SA = null;
-  const lTag = L.des ? `ETAPA ${L.e} · DESAFÍO` : `ETAPA ${L.e} · LECCIÓN ${L.n} DE ${camN(L.e)}`;
+  const lTag = L.des ? `${etq(L.e)} · DESAFÍO` : `${etq(L.e)} · LECCIÓN ${L.n} DE ${camN(L.e)}`;
   if (si >= L.steps.length) si = 0;
   const later = (f, ms) => timers.push(setTimeout(f, ms));
   const clearT = () => { timers.forEach(clearTimeout); timers = []; if (SA && SA.onStop) SA.onStop(); SA = null; MIC.onNote = null; MIC.expect = null; MIC.onPitch = null; };
@@ -7603,8 +8212,8 @@ VIEWS.leccion = () => {
     if (first){ addXP(25); confetti(); sfx('win'); }
     const nx = camNext();
     view.innerHTML = `<div class="ghead"><button class="back" data-go="camino">← Camino</button><h2><small>${lTag}</small>${L.t}</h2></div>
-      <div class="panel result"><div class="r-title">${L.des ? `¡ETAPA ${L.e} COMPLETA! 🏆` : '¡LECCIÓN TERMINADA!'}</div><div class="r-big">✓<small>${L.t}</small></div>
-      <p class="sub">${L.des ? (L.e === 1 ? 'Cerraste la etapa de primeros pasos. Seguí con la Etapa 2: Tocar temas.' : L.e === 2 ? 'Cerraste la etapa 2: ya tocás temas. Seguí con la Etapa 3: Entender y solear.' : 'Cerraste la etapa 3: ya entendés lo que tocás y soleás. ¡A improvisar!') : 'Lo de la mini prueba entra a tu repaso: te lo voy a preguntar de nuevo en unos días.'}</p>
+      <div class="panel result"><div class="r-title">${L.des ? (L.e === 4 ? '¡YA LEÉS PARTITURA! 🏆' : `¡ETAPA ${L.e} COMPLETA! 🏆`) : '¡LECCIÓN TERMINADA!'}</div><div class="r-big">✓<small>${L.t}</small></div>
+      <p class="sub">${L.des ? (L.e === 1 ? 'Cerraste la etapa de primeros pasos. Seguí con la Etapa 2: Tocar temas.' : L.e === 2 ? 'Cerraste la etapa 2: ya tocás temas. Seguí con la Etapa 3: Entender y solear.' : L.e === 3 ? 'Cerraste la etapa 3: ya entendés lo que tocás y soleás. ¡A improvisar!' : 'Completaste Leer partitura: del pentagrama a la guitarra.') : 'Lo de la mini prueba entra a tu repaso: te lo voy a preguntar de nuevo en unos días.'}</p>
       <div class="r-btns">${todayNextBtn()}${nx ? `<button class="btn big" id="cmNx">Siguiente: ${esc(nx.t)} →</button>` : ''}<button class="btn ghost" data-go="camino">Ver el Camino</button><button class="btn ghost" data-go="home">Inicio</button></div></div>`;
     if ($('#cmNx')) $('#cmNx').onclick = () => { CAM.cur = nx.id; go('leccion'); };
   }
