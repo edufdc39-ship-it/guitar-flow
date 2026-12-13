@@ -914,13 +914,29 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 .sg-ex:hover{border-color:var(--amber)}.sg-ex small{font-size:11px;letter-spacing:.06em;color:var(--mute);font-weight:700}.sg-ex b{font-size:16px}.sg-ex span{font-size:13px;color:var(--mute)}.sg-ex i{font-style:normal;color:var(--amber);font-weight:700;font-size:13px;margin-top:4px}
 .cm-note{font-size:13px;color:var(--mute);margin:6px 0}
 .cm-info.sm p{font-size:14px;margin:4px 0}
+.cm-st{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:4px 0 16px}
+.cm-st button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#1d1813;border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--ink);cursor:pointer;font:inherit;min-height:150px}
+.cm-st button:hover{border-color:rgba(240,168,58,.6)}
+.cm-st button.on{border:2px solid var(--amber);background:#2a2015;padding:13px}
+.cm-st small{font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--amber)}
+.cm-st b{font-size:17px}.cm-st span{font-size:12.5px;color:var(--mute);line-height:1.4;flex:1}
+.cm-st i{display:block;width:100%;height:6px;border-radius:4px;background:#2c251d;overflow:hidden}.cm-st em{display:block;height:100%;background:var(--ok)}
+.cm-st u{text-decoration:none;font-size:12px;color:var(--mute)}.cm-st button.ok u{color:var(--ok)}
+.cm-sel{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:4px 2px 8px}
+@media (max-width:820px){.cm-st{grid-template-columns:repeat(3,1fr)}.cm-st span{display:none}.cm-st button{min-height:0}}
+.hb-tag{font-style:normal;color:var(--amber);font-weight:700}
+.sec-h{margin:22px 0 10px;font-size:18px}.sec-h small{font-size:13px;color:var(--mute);font-weight:500;margin-left:6px}
+.tec-box{background:#1a1511;border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:12px 0}
+.tec-box summary{cursor:pointer;font-weight:700;font-size:16px;padding:4px 0}.tec-box summary small{font-weight:500;color:var(--mute);font-size:13px;margin-left:6px}
+.tec-box .hb-list{margin-top:8px}
+.tec-tabs{margin:6px 0 12px}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.56</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.57</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -977,7 +993,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.56';
+const APP_V = 'v0.57';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1803,17 +1819,17 @@ VIEWS.home = () => {
   <h1 class="hb-h">${lvl ? '¿Qué tocamos hoy?' : '¡Hola! Empecemos'}</h1>
   ${card}
   <div class="hb-list">
-    ${row('camino', '🧭', 'Aprender paso a paso', curE >= 2 ? `Etapa ${curE} · ${CAMINO[curE - 1].t}: ${nx ? `${nLec ? 'seguí con' : 'empezá por'} ${nx.n}. ${esc(nx.t)}` : '¡completa!'} · ${nLec} de ${camN(curE)}` : nLec ? `Seguí con la lección ${nx ? nx.n : CAM_N}: ${nx ? esc(nx.t) : '¡terminaste!'}` : 'Lecciones cortas, de cero a tocar con una base')}
-    ${row('speed', '⚡', 'Velocidad y técnica', 'Ejercicios con metrónomo que sube solo')}
+    ${row('camino', '🧭', 'Aprender paso a paso', `<i class="hb-tag">5 etapas: de cero a avanzado</i> ` + (curE >= 2 ? `Vas por la etapa ${curE} · ${CAMINO[curE - 1].t}: ${nx ? `${nLec ? 'seguí con' : 'empezá por'} ${nx.n}. ${esc(nx.t)}` : '¡completa!'}` : nLec ? `Seguí con la lección ${nx ? nx.n : CAM_N}: ${nx ? esc(nx.t) : '¡terminaste!'}` : 'Lecciones cortas, con ejemplos para tocar junto'))}
+    ${row('speed', '⚡', 'Velocidad y técnica', 'Metrónomo que sube solo · Técnica avanzada: legato, sweep, tapping, corridas')}
     ${row('impro', '🎸', 'Improvisar sobre bases', 'Tocá solos sobre una banda: el mástil te muestra qué notas usar')}
     ${row('ritmo', '🥁', 'Ritmo y rasgueos', 'Leé ritmos y practicá rasgueos con la guitarra de ejemplo')}
-    ${row('mastil', '🎯', 'Mástil', 'Juegos para saber dónde está cada nota')}
+    ${row('mastil', '🎯', 'Mástil', 'Dónde está cada nota · Formas CAGED, escalas y arpegios en todo el mástil')}
     ${row('oido', '👂', 'Oído', 'Reconocer notas, intervalos y acordes')}
     ${row('herr', '🛠️', 'Afinador y acordes', 'Herramientas para cuando las necesites')}
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.56 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.57 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
@@ -1854,7 +1870,10 @@ VIEWS.mastil = () => {
       <p>Estudiá las 5 cajas, memorizalas y reconstruilas de memoria, o tocalas subiendo y bajando mientras la app te escucha.</p>
       <div class="meta"><span>3 modos</span><span>Mejor <b>${'★'.repeat(b3) || '—'}</b></span></div>
     </button>
-  </section>`;
+  </section>
+  <h3 class="sec-h">Todo el mástil <small>para ver y practicar libre, en cualquier tonalidad</small></h3>
+  <div class="hb-list">${tecRows('mastil')}</div>`;
+  $$('[data-tec]', view).forEach(b => b.onclick = () => tecGo(b.dataset.tec));
   return {};
 };
 VIEWS.oido = () => {
@@ -4003,7 +4022,7 @@ VIEWS.speed = () => {
   let chip = store.get('spChip', 'tu'), adding = false, reset = 0;
   if (chip === 'temas') chip = 'tu';
   const head = `<div class="ghead"><button class="back" data-go="home">← Inicio</button>
-    <h2><small>VELOCIDAD</small>Metrónomo con curva</h2><span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>`;
+    <h2><small>VELOCIDAD Y TÉCNICA</small>Metrónomo con curva</h2><span class="hear" id="hear">${MIC.on ? '🎤 escuchando…' : ''}</span></div>`;
   function card(ex, R, lv, fav){
     const r = R[ex.id] && R[ex.id].rec, Lv = lv[ex.fam] || 0, lock = !ex.song && ex.lvl - 1 > Lv;
     const prev = lock ? SPEX.find(e => e.fam === ex.fam && e.lvl === ex.lvl - 1) : null;
@@ -4040,6 +4059,7 @@ VIEWS.speed = () => {
       <div class="sp-month">${spMonthHTML()}</div>
       <button class="btn big sp-quick" id="spQuick">⚡ Sesión rápida · 3 ejercicios<small>Mezcla familias: cuesta un poco más en el momento, pero se te queda más.</small></button>
     </div>
+    <details class="tec-box" ${store.get('tecOpen', true) ? 'open' : ''}><summary>🎸 Técnica avanzada <small>con la guitarra de ejemplo · de fácil a muy difícil</small></summary><div class="hb-list">${tecRows('speed')}</div></details>
     ${chips('spc', [['tu','Tu nivel'],['all','Todos'],['fav','⭐ Favoritos'], ...Object.entries(SPF)], chip)}
     ${form}
     <div class="sp-grid">${list.map(e => card(e, R, lv, fav)).join('')}${extra}
@@ -4053,6 +4073,8 @@ VIEWS.speed = () => {
       : `<span>¿Seguro? Se borra ${reset === 'all' ? '<b>todo tu progreso</b>' : '<b>el progreso de Velocidad</b>'} de este dispositivo y no se puede deshacer.</span>
           <button class="btn" data-rs="yes" style="background:var(--bad)">Sí, borrar</button><button class="t-more" data-rs="no">Cancelar</button>`}</div>`;
     bindChips(view, (k, v) => { chip = v; adding = false; store.set('spChip', chip); render(); });
+    $$('[data-tec]', view).forEach(b => b.onclick = () => tecGo(b.dataset.tec));
+    $('.tec-box', view).addEventListener('toggle', e => store.set('tecOpen', e.target.open));
     $('#spReset').onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.id === 'rs0') reset = 1;
@@ -8837,6 +8859,76 @@ const DESAF5 = { id:'e5des', e:5, n:17, des:true, t:'Desafío avanzado', s:'Todo
 ]};
 
 LECC.push(...LECC_E5, DESAF5);
+/* ============ Práctica libre: Técnica avanzada (en Velocidad) y Todo el mástil (en Mástil) ============ */
+const PATS_ALL = ['ud', 'g3', 'g4', 'th', 'zz'], SUBS_ALL = ['e', 't', 's', 'x'];
+const TEC_ITEMS = [
+  { id:'corr', in:['speed'], ic:'🏃', t:'Corridas de escala', d:'3 notas por cuerda o formas CAGED · 5 patrones · de corcheas a seisillos', html:'Elegí posición, patrón, figura y técnica. Empezá lento y en corcheas; cuando salga limpio, subí el tempo con + o pasá a una figura más rápida.', tabs:[
+    { n:'3 notas por cuerda', keySel:true, qSel:true, step:{ type:'run', sys:'3nps', key:9, q:'m', pats:PATS_ALL, subs:SUBS_ALL, techs:['alt', 'eco', 'leg'], bpm:90 } },
+    { n:'Formas CAGED', keySel:true, qSel:true, step:{ type:'run', key:7, posL:'E', pats:PATS_ALL, subs:SUBS_ALL, techs:['alt', 'eco', 'leg'], bpm:84 } }] },
+  { id:'arp', in:['speed', 'mastil'], ic:'🔺', t:'Arpegios', d:'Mayor, menor y de séptima en las 5 formas · corridas con púa alternada o economy', html:'Los arpegios son las notas del acorde: lo más seguro para solear. Mirá las formas y después corrélas con la guitarra de ejemplo.', tabs:[
+    { n:'Corridas', keySel:true, arpSel:['M', 'm', '7', 'maj7', 'm7', 'm7b5'], step:{ type:'run', key:9, arp:'m', posL:'E', pats:['ud', 'g3', 'g4'], subs:SUBS_ALL, techs:['alt', 'eco'], bpm:80 } },
+    { n:'Ver en el mástil', step:{ type:'shapes', views:['arp', 'scale', 'chord'], key:9, arp:'m', arpSel:['M', 'm', '7', 'maj7', 'm7', 'm7b5'], keySel:true, lab:'deg' } }] },
+  { id:'leg', in:['speed'], ic:'〰️', t:'Legato', d:'Hammer-on y pull-off: licks fácil, medio y difícil, y escalas ligadas', tabs:[
+    { n:'Licks', step:{ type:'licks', back:AB('rock'), lv:[{ n:'Fácil', notes:LK5.legE, bpm:72 }, { n:'Medio', notes:LK5.legM, bpm:72 }, { n:'Difícil', notes:LK5.legD, bpm:60 }] } },
+    { n:'Escala ligada', keySel:true, qSel:true, step:{ type:'run', sys:'3nps', key:9, q:'m', pats:['ud', 'g3', 'g4'], subs:['t', 's', 'x'], techs:['leg'], bpm:90 } }] },
+  { id:'pua', in:['speed'], ic:'⛏️', t:'Púa: alternada, economy e híbrida', d:'La misma corrida con cada técnica · licks con púa y dedos', tabs:[
+    { n:'Alternada y economy', keySel:true, qSel:true, step:{ type:'run', sys:'3nps', key:9, q:'m', pats:['ud', 'g3', 'g4'], subs:SUBS_ALL, techs:['alt', 'eco'], bpm:90 } },
+    { n:'Híbrido', step:{ type:'licks', back:{ key:9, mode:'M', prog:'vamp', style:'pop' }, lv:[{ n:'Fácil', notes:LK5.hybE, bpm:80 }, { n:'Medio', notes:LK5.hybM, bpm:76 }, { n:'Difícil', notes:LK5.hybD, bpm:64 }] } }] },
+  { id:'sweep', in:['speed'], ic:'🌊', t:'Sweep picking', d:'Arpegios barridos en 3, 4 y 5 cuerdas', tabs:[
+    { n:'Licks', step:{ type:'licks', back:{ key:9, mode:'m', prog:'harm', style:'rock' }, lv:[{ n:'Fácil', notes:LK5.swE, bpm:56 }, { n:'Medio', notes:LK5.swM, bpm:56 }, { n:'Difícil', notes:LK5.swD, bpm:48 }] } },
+    { n:'Arpegios con economy', keySel:true, arpSel:['M', 'm'], step:{ type:'run', key:9, arp:'m', posL:'E', pats:['ud'], subs:['t', 's', 'x'], techs:['eco'], bpm:70 } }] },
+  { id:'tap', in:['speed'], ic:'👆', t:'Tapping', d:'En una cuerda y en dos, en tresillos y semicorcheas', tabs:[
+    { n:'Licks', step:{ type:'licks', back:{ key:9, mode:'m', prog:'bal', style:'rock' }, lv:[{ n:'Fácil', notes:LK5.tapE, bpm:66 }, { n:'Medio', notes:LK5.tapM, bpm:62 }, { n:'Difícil', notes:LK5.tapD, bpm:58 }] } }] },
+  { id:'ritmo', in:['speed'], ic:'⏱️', t:'Ritmo en el solo', d:'El mismo motivo en corcheas, tresillos, semicorcheas, mezclado y desde el "y"', tabs:[
+    { n:'Licks', step:{ type:'licks', back:AB('rock'), lv:[{ n:'Corcheas', notes:motif([1], 16), bpm:84 }, { n:'Tresillos', notes:motif([2 / 3], 24), bpm:80 }, { n:'Semicorcheas', notes:motif([0.5], 32), bpm:76 }, { n:'Mezclado', notes:motif([1, 1, 0.5, 0.5, 0.5, 0.5, 2 / 3, 2 / 3, 2 / 3, 1, 1], 22), bpm:76 }, { n:'Desde el "y"', notes:motif([1], 15), bpm:84, off:1 }] } }] },
+  { id:'formas', in:['mastil'], ic:'🧩', t:'Formas CAGED', d:'Acordes, arpegios y escalas en las 5 formas, en cualquier tonalidad', html:'Elegí la tonalidad y recorré las 5 formas. Con <b>Ver las demás formas</b> ves cómo se pegan una con otra y cubren todo el mástil.', tabs:[
+    { n:'Ver en el mástil', step:{ type:'shapes', views:['chord', 'arp', 'scale'], key:7, keySel:true, qSel:true, lab:'deg' } },
+    { n:'Corridas', keySel:true, qSel:true, step:{ type:'run', key:7, posL:'E', pats:PATS_ALL, subs:SUBS_ALL, techs:['alt', 'eco', 'leg'], bpm:84 } }] },
+  { id:'nps', in:['mastil'], ic:'🎼', t:'3 notas por cuerda', d:'Las 7 posiciones de la escala, con los dedos', tabs:[
+    { n:'Ver en el mástil', step:{ type:'shapes', sys:'3nps', key:9, q:'m', keySel:true, qSel:true, lab:'fing' } },
+    { n:'Corridas', keySel:true, qSel:true, step:{ type:'run', sys:'3nps', key:9, q:'m', pats:PATS_ALL, subs:SUBS_ALL, techs:['alt', 'eco', 'leg'], bpm:90 } }] },
+  { id:'buscar', in:['mastil'], ic:'🔎', t:'Buscar notas en todo el mástil', d:'Tocá en el mástil todas las veces que aparece una nota', tabs:[
+    { n:'Cuerdas 6 y 5', again:true, step:{ type:'neckfind', strs:[5, 4], n:4 } },
+    { n:'Las 6 cuerdas', again:true, step:{ type:'neckfind', n:5 } },
+    { n:'Sostenidos y bemoles', again:true, step:{ type:'neckfind', n:5, notes:[1, 3, 6, 8, 10] } }] }
+];
+const TEC = { cur:null, from:null };
+function tecRows(where){
+  const ORD = { speed:['corr', 'arp', 'leg', 'pua', 'sweep', 'tap', 'ritmo'], mastil:['formas', 'nps', 'arp', 'buscar'] }[where];
+  return ORD.map(id => TEC_ITEMS.find(x => x.id === id)).map(x => `<button class="hb-row" data-tec="${x.id}"><span class="ic">${x.ic}</span><span class="tx"><b>${x.t}</b><span>${x.d}</span></span><span class="ar">›</span></button>`).join('');
+}
+function tecGo(id){ TEC.cur = id; TEC.from = CUR; store.set('tecCur', id); go('tec'); }
+VIEWS.tec = () => {
+  const it = TEC_ITEMS.find(x => x.id === (TEC.cur || store.get('tecCur', ''))) || TEC_ITEMS[0];
+  const from = TEC.from === 'mastil' || TEC.from === 'speed' ? TEC.from : it.in[0];
+  let ti = 0, key = null, q = null, arp = null, T = [];
+  const api = { L:{ id:'tec' }, si:0, done(){}, save(){}, later(fn, ms){ T.push(setTimeout(fn, ms)); }, onStop:null, key:null };
+  const stopAll = () => { try { if (api.onStop) api.onStop(); } catch (e){} api.onStop = null; api.key = null; T.forEach(clearTimeout); T = []; };
+  view.innerHTML = `<div class="ghead"><button class="back" data-go="${from}">← ${from === 'mastil' ? 'Mástil' : 'Velocidad y técnica'}</button><h2><small>${from === 'mastil' ? 'TODO EL MÁSTIL' : 'TÉCNICA AVANZADA'}</small>${it.t}</h2></div>
+    ${it.html ? `<p class="hm-intro">${it.html}</p>` : ''}
+    ${it.tabs.length > 1 ? `<div class="tec-tabs">${chips('tt', it.tabs.map((t, i) => [String(i), t.n]), '0')}</div>` : ''}
+    <div class="panel"><div id="tecOpt" class="jm-set"></div><div id="tecHost"></div></div>`;
+  const show = () => {
+    stopAll();
+    const tb = it.tabs[ti], st = Object.assign({}, tb.step);
+    if (tb.keySel && key != null) st.key = key;
+    if (tb.qSel && q) st.q = q;
+    if (tb.arpSel && arp && tb.arpSel.includes(arp)) st.arp = arp;
+    let opt = '';
+    if (tb.keySel) opt += `<div class="jm-row"><span>Tonalidad</span><select id="tecKey">${[...Array(12).keys()].map(pc => `<option value="${pc}" ${pc === st.key ? 'selected' : ''}>${NAMES[S.names][pc]}</option>`).join('')}</select>${tb.qSel ? chips('tq', [['M', 'mayor'], ['m', 'menor']], st.q || 'M') : ''}</div>`;
+    if (tb.arpSel) opt += `<div class="jm-row"><span>Acorde</span>${chips('ta', tb.arpSel.map(id => [id, `${chT(id).sym || 'mayor'} <small>${chT(id).dg.join(' ')}</small>`]), st.arp)}</div>`;
+    if (tb.again) opt += `<div class="jm-row"><button class="btn ghost" id="tecAgain">🔁 Empezar otra vez</button></div>`;
+    const o = $('#tecOpt'); o.innerHTML = opt; o.style.display = opt ? '' : 'none';
+    if ($('#tecKey')) $('#tecKey').onchange = e => { key = +e.target.value; show(); };
+    if ($('#tecAgain')) $('#tecAgain').onclick = () => show();
+    bindChips(o, (k, v) => { if (k === 'tq') q = v; else if (k === 'ta') arp = v; show(); });
+    CAM_STEPS[st.type](st, $('#tecHost'), api);
+  };
+  bindChips($('.tec-tabs') || document.createElement('div'), (k, v) => { ti = +v; show(); });
+  show();
+  return { cleanup(){ stopAll(); }, key(e){ return api.key ? api.key(e) : false; } };
+};
+
 const camStage = e => LECC.filter(l => l.e === e);
 const camN = e => camStage(e).filter(l => !l.des).length;
 const CAM_N = camN(1);
@@ -8871,8 +8963,10 @@ VIEWS.camino = () => {
     : e === 3 ? 'Entender lo que tocás (tonalidad, grados, progresiones) y solear: la pentatónica, frases, cajas, bends y vibrato, siempre con una banda sonando.'
     : e === 5 ? 'Para llegar a tocar como un guitarrista avanzado: todo el mástil con CAGED y 3 notas por cuerda, arpegios, modos, solear siguiendo los acordes, legato, sweep, tapping, ritmo y sacar solos de oído. Cada ejercicio va de fácil a muy difícil: elegí el nivel y subí el tempo cuando salga limpio.'
     : 'Aprendé a leer partitura de guitarra desde cero: el pentagrama, todas las notas (con líneas adicionales), figuras, compás, sostenidos y bemoles, armadura y lectura a primera vista. Se puede hacer en paralelo con las otras etapas.';
-  view.innerHTML = `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>EL CAMINO · ${etq(e)}</small>${CAMINO[e - 1].t}</h2></div>
-    <div class="tabs cm-etapas">${CAMINO.map(c => `<button data-e="${c.n}" class="${c.n === e ? 'on' : ''}">${c.n} · ${c.t}${camStage(c.n).every(l => done[l.id]) ? ' ✓' : ''}</button>`).join('')}</div>
+  view.innerHTML = `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>APRENDER PASO A PASO</small>Elegí una etapa</h2></div>
+    <div class="cm-etapas cm-st">${CAMINO.map(c => { const LL = camStage(c.n), nd = LL.filter(l => !l.des && done[l.id]).length, NN = camN(c.n), ok = LL.every(l => done[l.id]);
+      return `<button data-e="${c.n}" class="${c.n === e ? 'on' : ''} ${ok ? 'ok' : ''}"><small>ETAPA ${c.n}${c.n === 4 ? ' · cuando quieras' : ''}</small><b>${c.t}</b><span>${c.d}</span><i><em style="width:${nd / NN * 100}%"></em></i><u>${ok ? '✓ completa' : nd ? `${nd} de ${NN} lecciones` : `${NN} lecciones`}</u></button>`; }).join('')}</div>
+    <div class="cm-sel">${CAMINO[e - 1].t.toUpperCase()} · LAS LECCIONES</div>
     <p class="hm-intro">${intro}</p>
     <div class="panel cm-map">
       <div class="cm-prog"><span>${nDone} de ${N} lecciones</span><div class="xpbar"><i style="width:${nDone / N * 100}%"></i></div></div>
