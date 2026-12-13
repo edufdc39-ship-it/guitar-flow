@@ -26,7 +26,7 @@ button{cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
 
 /* Header */
-.top{position:sticky;top:0;z-index:20;background:rgba(20,17,14,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;background:rgba(20,17,14,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:18px;height:60px}
 .brand{font-family:var(--head);font-size:22px;letter-spacing:.06em;display:flex;align-items:center;gap:10px;white-space:nowrap}
 .brand b{color:var(--amber)}
@@ -45,7 +45,7 @@ select{background:var(--panel);border:1px solid var(--line);border-radius:9px;pa
 .icon.on::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
 
 /* Mic panel */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(30,26,22,.97);border-top:1px solid var(--line);backdrop-filter:blur(6px);box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(30,26,22,.97);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 -10px 30px rgba(0,0,0,.35)}
 .dock[hidden]{display:none}
 body.docked main{padding-bottom:110px}
 .dock-in{display:flex;align-items:center;gap:14px;min-height:62px}
@@ -974,7 +974,7 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.62</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.63</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -1034,7 +1034,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.62';
+const APP_V = 'v0.63';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1104,8 +1104,8 @@ function weekHTML(){
 /* ============ Sonido ============ */
 let AC = null;
 function ac(){
-  if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
-  if (AC.state === 'suspended') AC.resume();
+  if (!AC){ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e){} AC = new (window.AudioContext || window.webkitAudioContext)(); setTimeout(() => { try { gBus(); } catch (e){} }, 30); }
+  if (AC.state === 'suspended' && !AC.__paused) AC.resume();   // en pausa porque saliste de la app: sigue al volver
   return AC;
 }
 const KS = {};
@@ -1141,6 +1141,15 @@ function ksBuffer(midi, tone = 0){
   const fl = Math.floor(sr * 0.25);
   for (let i = len - fl; i < len; i++) d[i] *= (len - i) / fl;
   return (KS[key] = { buf, rate: f * (N + 0.5) / sr });
+}
+// Preparar de antemano el sonido de guitarra (la sala y las notas de un ejercicio), de a poquito y antes de tocar,
+// así en un celular lento no se traba el sonido la primera vez que suena cada nota
+function gWarm(notes){
+  const ms = [];
+  try { const sh = tshift(); (notes || []).forEach(n => (n.ch || [n]).forEach(q => { if (q && q.s != null && q.f != null){ const m = midiAt(q.s, q.f) + sh; if (!ms.includes(m)) ms.push(m); } })); } catch (e){}
+  let i = -1;
+  const step = () => { try { if (i < 0) gBus(); else if (!KS[ms[i] + ':0']) ksBuffer(ms[i]); } catch (e){ return; } if (++i < ms.length) setTimeout(step, 30); };
+  setTimeout(step, 60);
 }
 // Salida de la guitarra: cuerpo de madera (graves y presencia), un poco de compresión y una sala chica.
 let GBUS = null;
@@ -1789,7 +1798,7 @@ function todayPlan(){
   if (nx || (lv0 >= 1 && T.done.includes('leccion'))){
     const due = qDue().length + chDue().length;
     return [
-      due ? { g:'repaso', min:2, t:'Repaso', s:`${due} cosa${due > 1 ? 's' : ''} para repasar`, go:'repaso' } : { g:'mastil', min:2, t:'Mástil', s:'¿Qué nota es? · una ronda', go:'g1' },
+      due ? { g:'repaso', min:2, t:'Repaso', s:`${Math.min(due, 8)} pregunta${Math.min(due, 8) > 1 ? 's' : ''} de repaso`, go:'repaso' } : { g:'mastil', min:2, t:'Mástil', s:'¿Qué nota es? · una ronda', go:'g1' },
       { g:'leccion', min:3, t:'Lección', s:nx ? `${nx.n}. ${nx.t}` : 'Lección de hoy hecha', go:'leccion', lec:nx && nx.id },
       lv0 === 3 ? { g:'impro', min:5, t:'Improvisar', s:'Un solo sobre una base', go:'impro' } : { g:'ritmo', min:5, t:'Ritmo', s:'Leé y tocá un ritmo', go:'ritmo' }
     ].map(x => Object.assign(x, { done:T.done.includes(x.g) }));
@@ -1872,7 +1881,7 @@ VIEWS.home = () => {
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.62 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.63 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
@@ -1884,11 +1893,13 @@ VIEWS.home = () => {
 const BK_SKIP = k => /^(micdev|gate|dock|rtHitE|rtLat_.*|spView|tecOpen|progOpen|progX|fgView|today|bkLast)$/.test(k);
 function bkCollect(){
   const data = {};
-  for (let i = 0; i < localStorage.length; i++){
-    const K = localStorage.key(i); if (!K || !K.startsWith('gtr.')) continue;
-    const k = K.slice(4); if (BK_SKIP(k)) continue;
-    try { data[k] = JSON.parse(localStorage.getItem(K)); } catch (e){}
-  }
+  try {
+    for (let i = 0; i < localStorage.length; i++){
+      const K = localStorage.key(i); if (!K || !K.startsWith('gtr.')) continue;
+      const k = K.slice(4); if (BK_SKIP(k)) continue;
+      try { data[k] = JSON.parse(localStorage.getItem(K)); } catch (e){}
+    }
+  } catch (e){}
   return { app:'Guitar Flow', tipo:'copia', v:1, ver:APP_V, fecha:new Date().toISOString(), data };
 }
 const bkIsO = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -1924,7 +1935,7 @@ const BK_RULE = {
 ['xp','best1','best2','best3stars','g3boxStars','apLevel','intLevel','chLevel','melLen','rtMax','spLvl','camDone','camStep','startLvl'].forEach(k => BK_RULE[k] = bkMax);
 function bkApply(data, mode){
   if (mode === 'rep'){
-    const K = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith('gtr.') && !BK_SKIP(k.slice(4))) K.push(k); }
+    const K = []; try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith('gtr.') && !BK_SKIP(k.slice(4))) K.push(k); } } catch (e){}
     K.forEach(k => { try { localStorage.removeItem(k); } catch (e){} });
     Object.keys(data).forEach(k => { if (!BK_SKIP(k)) store.set(k, data[k]); });
   } else {
@@ -1942,7 +1953,8 @@ VIEWS.copia = () => {
   const fD = iso => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('es', { day:'numeric', month:'numeric', year:'numeric' }) + ' ' + d.toLocaleTimeString('es', { hour:'2-digit', minute:'2-digit' }); };
   function main(msg, ok){
     const last = store.get('bkLast', null), L = bkSum(bkLocal());
-    view.innerHTML = head + `<p class="hm-intro">Tu avance se guarda solo en este equipo. Con una copia lo tenés en un archivo: si se borra algo lo recuperás, y también te sirve para pasarlo de la PC al celular (o al revés).</p>
+    let canSave = true; try { localStorage.setItem('gtr.__t', '1'); localStorage.removeItem('gtr.__t'); } catch (e){ canSave = false; }
+    view.innerHTML = head + `${canSave ? '' : '<div class="cm-fb bad">⚠️ Este navegador no deja guardar nada (puede ser una ventana privada o de incógnito): lo que hagas se pierde al cerrarlo. Abrí la app en una ventana normal.</div>'}<p class="hm-intro">Tu avance se guarda solo en este equipo. Con una copia lo tenés en un archivo: si se borra algo lo recuperás, y también te sirve para pasarlo de la PC al celular (o al revés).</p>
       ${msg ? `<div class="cm-fb ${ok ? 'ok' : 'bad'}">${msg}</div>` : ''}
       <div class="panel bk-p">
         <h3>💾 Guardar una copia</h3>
@@ -4085,8 +4097,9 @@ function spChart(id, goal){
     <div class="sp-chart-lg"><span><i style="background:#f0a83a"></i>Récord del día</span>${D.techo.length ? '<span><i style="background:#e0705a"></i>Techo (donde se ensucia)</span><span><i style="background:#6cc4f0"></i>Tempo de trabajo</span>' : ''}${goal ? '<span><i style="background:#79c97b"></i>Meta del nivel</span>' : ''}</div>`;
 }
 // Mini gráfico (para la lista de "Tu progreso")
-function spSpark(id){
-  const P = spChartData(id).rec; if (P.length < 2) return '';
+function spSpark(id, h){
+  // h: el historial ya leído (así la lista no vuelve a leer todo lo guardado por cada ejercicio)
+  const P = h ? Object.entries(Object.fromEntries(h.map(x => [x[0], x[1]]))).sort((a, b) => a[0] < b[0] ? -1 : 1) : spChartData(id).rec; if (P.length < 2) return '';
   const vs = P.map(p => p[1]), lo = Math.min(...vs), hi = Math.max(...vs), W = 120, H = 30;
   const pts = P.map((p, i) => `${(i / (P.length - 1) * (W - 4) + 2).toFixed(1)},${(H - 3 - (p[1] - lo) / Math.max(1, hi - lo) * (H - 6)).toFixed(1)}`).join(' ');
   return `<svg class="sp-spark" viewBox="0 0 ${W} ${H}"><polyline points="${pts}" fill="none" stroke="#f0a83a" stroke-width="2" stroke-linejoin="round"/></svg>`;
@@ -4096,7 +4109,7 @@ function spProgList(){
   if (!ids.length) return '<p class="cm-note">Cuando practiques un ejercicio en dos días distintos, acá vas a ver cómo subiste.</p>';
   return ids.map(id => { const base = id.split(':')[0], ex = SPEX.find(e => e.id === base); if (!ex) return '';
     const h = H[id], f = h[0][1], l = h[h.length - 1][1];
-    return `<button class="sp-pr" data-pr="${esc(base)}"><span><b>${esc(ex.name)}</b><small>${SPF[ex.fam]}${id.includes(':') ? ' · variación' : ''} · ${h.length} días</small></span>${spSpark(id)}<em>${f} → <b>${l}</b>${l > f ? ` <i class="ok">+${l - f}</i>` : ''}</em></button>`; }).join('');
+    return `<button class="sp-pr" data-pr="${esc(base)}"><span><b>${esc(ex.name)}</b><small>${SPF[ex.fam]}${id.includes(':') ? ' · variación' : ''} · ${h.length} días</small></span>${spSpark(id, h)}<em>${f} → <b>${l}</b>${l > f ? ` <i class="ok">+${l - f}</i>` : ''}</em></button>`; }).join('');
 }
 // "Hace un mes vs hoy": la familia que más subió en los últimos 30 días
 function spMonth(){
@@ -4680,6 +4693,7 @@ VIEWS.spx = () => {
   const bpmEl = () => $('#spBpm') || { textContent:'', classList:{ add(){}, remove(){}, toggle(){} } };
   const ex = spVariant(spGet(SP.cur));
   if (!ex){ setTimeout(() => go('speed')); return {}; }
+  if (AC) gWarm(ex.notes);
   const quick = SP.quick;
   let rec = (spRecs()[ex.id] || {}).rec || null;
   const oldRec = rec, R0base = rec ? Math.max(rec, Math.round(ex.r0 * 0.75)) : ex.r0;
@@ -7789,6 +7803,7 @@ const CAM_STEPS = {
     const ex = { notes:st.notes.map(n => Object.assign({ len:1 }, n)) };
     const slots = ex.notes.reduce((a, n) => a + n.len, 0) + (st.off || 0), barsN = Math.ceil(slots / 8 - 1e-6);
     let bpm = st.bpm || 72, run = null, timer = 0, raf = 0;
+    if (AC) gWarm(ex.notes);
     const stop = () => { clearInterval(timer); cancelAnimationFrame(raf); timer = 0; raf = 0; if (run) gChoke(ac().currentTime + 0.05, 0.06); run = null; };
     const draw = () => {
       b.innerHTML = `${st.html ? `<div class="cm-info">${st.html()}</div>` : ''}<div class="lk-tab" id="lkTab"></div>
@@ -9986,16 +10001,17 @@ VIEWS.leccion = () => {
 
 // Repaso del día: preguntas de las lecciones (y después los acordes ⭐)
 VIEWS.repaso = () => {
-  const list = qDue().sort(() => Math.random() - 0.5).slice(0, 8), A = qAll();
+  const rv0 = store.get('qRev', {}), list = qDue().map(k => [k, rv0[k].due, Math.random()]).sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[2] - b[2]).slice(0, 8).map(x => x[0]), A = qAll();
   let i = 0, ok = 0, lock = false;
   const head = `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>REPASO DEL DÍA</small>Lo que ya aprendiste</h2></div>`;
   const draw = () => {
     if (i >= list.length){
-      const ch = chDue().length;
+      const ch = chDue().length, more = qDue().length;
       if (list.length) markPracticed();
       view.innerHTML = head + `<div class="panel result"><div class="r-title">REPASO LISTO</div><div class="r-big">${ok}/${list.length}<small>preguntas bien</small></div>
         <p class="sub">Lo que salió bien vuelve más adelante; lo que costó, vuelve mañana.</p>
-        <div class="r-btns">${todayNextBtn()}${ch ? `<button class="btn big" data-go="chrev">Seguir con tus acordes ⭐ (${ch})</button>` : ''}<button class="btn ghost" data-go="home">Inicio</button></div></div>`;
+        <div class="r-btns">${todayNextBtn()}${ch ? `<button class="btn big" data-go="chrev">Seguir con tus acordes ⭐ (${ch})</button>` : ''}${more ? `<button class="btn ghost" id="qMore">Otra tanda (quedan ${more})</button>` : ''}<button class="btn ghost" data-go="home">Inicio</button></div>${more ? '<p class="hint">No hace falta hacer todo junto: lo que queda espera para otro día.</p>' : ''}</div>`;
+      if ($('#qMore')) $('#qMore').onclick = () => VIEWS.repaso();
       return;
     }
     const k = list[i], [q, chs, good] = A[k], order = chs.map((c, j) => j).sort(() => Math.random() - 0.5);
@@ -10056,6 +10072,22 @@ let lastVert = innerWidth < 660;
 addEventListener('resize', () => {
   const v = innerWidth < 660;
   if (v !== lastVert){ lastVert = v; if (CUR !== 'home') go(CUR); }
+});
+// En el celular: la pantalla no se apaga mientras practicás (hasta 10 minutos después del último toque),
+// y si salís de la app el sonido queda en pausa y sigue donde estaba al volver (en la PC sigue sonando en otra pestaña)
+const PHONE = matchMedia('(pointer: coarse)').matches;
+let WL = null, wlLast = 0;
+async function wakeHold(){
+  if (WL || !('wakeLock' in navigator) || document.hidden) return;
+  try { WL = await navigator.wakeLock.request('screen'); WL.addEventListener('release', () => { WL = null; }); } catch (e){ WL = null; }
+}
+const wakeTouch = () => { wlLast = Date.now(); wakeHold(); };
+addEventListener('pointerdown', wakeTouch, true); addEventListener('keydown', wakeTouch, true);
+setInterval(() => { if (WL && Date.now() - wlLast > 600000){ WL.release().catch(() => {}); WL = null; } }, 30000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ if (PHONE && AC && AC.state === 'running'){ AC.__paused = true; AC.suspend().catch(() => {}); } return; }
+  if (AC && AC.state !== 'running' && AC.state !== 'closed'){ AC.__paused = false; AC.resume().catch(() => {}); }
+  if (Date.now() - wlLast < 600000) wakeHold();
 });
 // Funciona sin internet y se puede instalar como app (cuando se abre desde el link)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
