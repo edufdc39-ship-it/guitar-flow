@@ -930,13 +930,31 @@ svg.cm-tab{display:block;width:100%;max-width:520px;height:auto;margin:6px 0;bac
 .tec-box summary{cursor:pointer;font-weight:700;font-size:16px;padding:4px 0}.tec-box summary small{font-weight:500;color:var(--mute);font-size:13px;margin-left:6px}
 .tec-box .hb-list{margin-top:8px}
 .tec-tabs{margin:6px 0 12px}
+.mk text.mksub{font-size:11px;font-weight:800;fill:#ffcf7a;paint-order:stroke;stroke:#17110b;stroke-width:3px;text-anchor:start}
+.mk.faint text.mksub{fill:rgba(255,207,122,.6)}
+.sh-exp{font-size:14px;line-height:1.5;margin:10px 2px 0;color:var(--ink);max-width:820px}
+.tm-load{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.tm-load label{cursor:pointer}
+.tm-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tm-row .t-more,.tm-abv .t-more{padding:2px 8px}
+.tm-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.tm-name{font-size:17px}
+.tm-wave{display:block;width:100%;height:110px;background:#17130f;border:1px solid var(--line);border-radius:12px;cursor:pointer;touch-action:none}
+.tm-mks{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tm-mk{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid rgba(108,196,240,.45);background:rgba(108,196,240,.1);color:var(--ink);cursor:pointer}
+.tm-mk small{color:var(--mute)}.tm-mk.add{border-color:var(--line);background:none;color:var(--mute)}
+.tm-mk.ed{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 8px}.tm-mk.ed input{background:none;border:0;color:var(--ink);font:inherit;width:110px}
+.tm-tr{display:grid;gap:10px}.tm-time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;margin-left:6px}
+.tm-abv{font-variant-numeric:tabular-nums;font-size:14px;min-width:70px}
+.btn.on{border-color:var(--amber);color:var(--amber2)}
+.tm-big{font-size:18px;min-width:52px}
+.tm-help{margin-top:8px}
+.tm-row .hb-row{flex:1}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.57</span></div>
+    <div class="brand" data-go="home" title="Ir al inicio" role="button">🎸 <span>GUITAR <b>FLOW</b></span> <span class="tag">v0.58</span></div>
     <div class="xp"><span class="lvl" id="xpLvl">Nivel 1</span><div class="xpbar"><i id="xpFill"></i></div><span class="txt" id="xpTxt">0 XP</span></div>
     <div class="ctrls">
       <div class="seg" id="segNames" title="Nombres de las notas"><button data-v="en">C-D-E</button><button data-v="lat">Do-Re-Mi</button></div>
@@ -993,7 +1011,7 @@ const TUNINGS = {
   opend:    { label:'Open D', open:[62,57,54,50,45,38] },
   dadgad:   { label:'DADGAD', open:[62,57,55,50,45,38] }
 };
-const APP_V = 'v0.57';
+const APP_V = 'v0.58';
 const tshift = () => TUNINGS[S.tuning].shift || 0;   // diferencia entre lo que se ve y lo que suena
 const DEG = {0:'1',3:'b3',5:'4',7:'5',10:'b7'};
 const pcOf = m => ((m % 12) + 12) % 12;
@@ -1559,7 +1577,7 @@ function makeBoard(host, opt = {}){
     set(marks){
       marksG.innerHTML = marks.map(m => {
         const [x, y] = P(ax(m.f), cS(m.s));
-        return `<g class="mk ${m.cls || ''}" transform="translate(${x},${y})"><circle r="14"/>${m.label != null && m.label !== '' ? `<text y="4.5">${m.label}</text>` : ''}</g>`;
+        return `<g class="mk ${m.cls || ''}" transform="translate(${x},${y})"><circle r="14"/>${m.label != null && m.label !== '' ? `<text y="4.5">${m.label}</text>` : ''}${m.sub != null && m.sub !== '' ? `<text class="mksub" x="15" y="-9">${m.sub}</text>` : ''}</g>`;
       }).join('');
     },
     pop(s, f, text, cls){
@@ -1822,6 +1840,7 @@ VIEWS.home = () => {
     ${row('camino', '🧭', 'Aprender paso a paso', `<i class="hb-tag">5 etapas: de cero a avanzado</i> ` + (curE >= 2 ? `Vas por la etapa ${curE} · ${CAMINO[curE - 1].t}: ${nx ? `${nLec ? 'seguí con' : 'empezá por'} ${nx.n}. ${esc(nx.t)}` : '¡completa!'}` : nLec ? `Seguí con la lección ${nx ? nx.n : CAM_N}: ${nx ? esc(nx.t) : '¡terminaste!'}` : 'Lecciones cortas, con ejemplos para tocar junto'))}
     ${row('speed', '⚡', 'Velocidad y técnica', 'Metrónomo que sube solo · Técnica avanzada: legato, sweep, tapping, corridas')}
     ${row('impro', '🎸', 'Improvisar sobre bases', 'Tocá solos sobre una banda: el mástil te muestra qué notas usar')}
+    ${row('temas', '🎧', 'Sacar temas', 'Cargá un mp3: más lento, en loop y con el tono para tu afinación')}
     ${row('ritmo', '🥁', 'Ritmo y rasgueos', 'Leé ritmos y practicá rasgueos con la guitarra de ejemplo')}
     ${row('mastil', '🎯', 'Mástil', 'Dónde está cada nota · Formas CAGED, escalas y arpegios en todo el mástil')}
     ${row('oido', '👂', 'Oído', 'Reconocer notas, intervalos y acordes')}
@@ -1829,7 +1848,7 @@ VIEWS.home = () => {
   </div>
   <div class="hb-foot"><span>📅 ${Math.min(weekCount(), 3)} de 3 días esta semana</span><span>🏆 ${got.length} de ${LOGROS.length} logros</span>${spMonth().length ? `<span>📈 ${SPF[spMonth()[0].fam]}: ${spMonth()[0].from} → ${spMonth()[0].now} BPM</span>` : ''}
     ${lvl ? `<button class="hm-chg" id="hmChg">Cambiar mi punto de partida</button>` : ''}</div>
-  <p class="foot">Guitar Flow v0.57 · Tu progreso se guarda en este dispositivo.</p>`;
+  <p class="foot">Guitar Flow v0.58 · Tu progreso se guarda en este dispositivo.</p>`;
   if ($('#hbMore')) $('#hbMore').onclick = () => { const l = spQuickPick(); SP.quick = { list:l, i:0 }; SP.cur = l[0]; go('spx'); };
   $$('[data-lv]', view).forEach(b => b.onclick = () => { store.set('startLvl', +b.dataset.lv); go('home'); });
   if ($('#hmChg')) $('#hmChg').onclick = () => { store.set('startLvl', 0); go('home'); };
@@ -7921,7 +7940,7 @@ function shPositions(o){
     return [0, 1, 2, 3, 4, 5, 6].map(d => { const ns = nps3(o.key, iv, d); return { deg:d, notes:ns, fr:Math.min(...ns.map(n => n.f)) }; })
       .sort((a, b) => a.fr - b.fr).map((p, i) => Object.assign(p, { label:`Posición ${i + 1}`, short:String(i + 1) }));
   }
-  return cagedAll(o.key, o.q).map(sh => { const r = cagedNotes(sh, iv); return { sh, notes:r.notes, fr:r.a, label:`Forma ${sh.L}`, short:sh.L }; });
+  return cagedAll(o.key, o.q).map(sh => { const r = cagedNotes(sh, iv); return { sh, notes:r.notes, fr:r.a, label:`Forma de ${sh.L}`, short:sh.L }; });
 }
 
 /* ---------- Mástil chiquito (para preguntas): marks {s, f, label, cls: root | chord | q | dim} ---------- */
@@ -8013,8 +8032,8 @@ function qNeckNote(maxF = 12, strs = [0, 1, 2, 3, 4, 5]){
 function qShapeName(q = 'M'){
   const key = SH_KEYS[rnd(SH_KEYS.length)], L = CAGED_ORD[rnd(5)], sh = cagedShape(key, q, L);
   const marks = sh.grip.map(n => ({ s:n.s, f:n.f, cls:pcOf(midiAt(n.s, n.f)) === key ? 'root' : '', label:pcOf(midiAt(n.s, n.f)) === key ? 'R' : '' }));
-  return { q:`¿Qué forma es este acorde? <small>(R = la tónica)</small>${miniNeck(marks)}`, ch:CAGED_ORD.map(x => `Forma ${x}`), ok:CAGED_ORD.indexOf(L), after:() => shStrum(sh.grip),
-    why:`Es la forma de ${L}${q === 'm' ? 'm' : ''} abierto, corrida al traste ${sh.lo}: la tónica más grave está en la cuerda ${sh.rs + 1}.` };
+  return { q:`¿Qué forma es este acorde? <small>(R = la tónica)</small>${miniNeck(marks)}`, ch:CAGED_ORD.map(x => `Forma de ${x}`), ok:CAGED_ORD.indexOf(L), after:() => shStrum(sh.grip),
+    why:`Es la forma del acorde de ${L}${q === 'm' ? 'm' : ''} abierto, corrida al traste ${sh.lo}: la tónica más grave está en la cuerda ${sh.rs + 1}.` };
 }
 // ¿Qué acorde es? (forma CAGED en cualquier lugar)
 function qShapeChord(q = 'M'){
@@ -8085,7 +8104,7 @@ Object.assign(CAM_STEPS, {
   // Formas en el mástil: CAGED (acorde / arpegio / escala) o 3 notas por cuerda
   shapes(st, b, api){
     const sys = st.sys || 'caged', views = st.views || ['scale'];
-    let key = st.key ?? 7, q = st.q || 'M', what = st.what || views[0], lab = st.lab || 'deg', all = !!st.all, T = [], board = null, arp = st.arp || null;
+    let key = st.key ?? 7, q = st.q || 'M', what = st.what || views[0], lab = !st.lab || st.lab === 'deg' ? 'both' : st.lab, all = !!st.all, T = [], board = null, arp = st.arp || null;
     const arpId = () => arp || q;
     const qq = () => arp ? ARP_Q(arp) : q;
     const scale = () => st.scale || (arp ? ARP_SC[arp] : (q === 'm' ? 'min' : 'maj'));
@@ -8096,28 +8115,41 @@ Object.assign(CAM_STEPS, {
     const draw = hot => {
       const P = posList(); pi = Math.min(pi, P.length - 1);
       const p = P[pi], ns = notesOf(p), fing = shFingers(ns, sys === '3nps' && what === 'scale' ? '3nps' : 'caged'), ct = shPcs(key, arpId());
-      const lb = n => { const m = midiAt(n.s, n.f); return lab === 'notes' ? nn(m) : lab === 'deg' ? DEGN[pcOf(m - key)] : lab === 'fing' ? String(fing[n.s + ':' + n.f] ?? '') : ''; };
+      const lb = n => { const m = midiAt(n.s, n.f); return lab === 'notes' || lab === 'both' ? nn(m) : lab === 'deg' ? DEGN[pcOf(m - key)] : lab === 'fing' ? String(fing[n.s + ':' + n.f] ?? '') : ''; };
+      const sb = n => lab === 'both' ? DEGN[pcOf(midiAt(n.s, n.f) - key)] : '';
       const marks = [];
       if (all) P.forEach((pp, j) => { if (j === pi) return; notesOf(pp).forEach(n => { if (!ns.some(x => x.s === n.s && x.f === n.f) && !marks.some(x => x.s === n.s && x.f === n.f)) marks.push({ s:n.s, f:n.f, label:lab === 'fing' ? '' : lb(n), cls:'faint' + (pcOf(midiAt(n.s, n.f)) === key ? ' root' : '') }); }); });
-      ns.forEach(n => { const pc = pcOf(midiAt(n.s, n.f)); marks.push({ s:n.s, f:n.f, label:lb(n), cls:[pc === key ? 'root' : what === 'scale' && st.hlChord !== false && ct.includes(pc) ? 'chord' : '', hot && hot.s === n.s && hot.f === n.f ? 'target' : ''].join(' ') }); });
+      ns.forEach(n => { const pc = pcOf(midiAt(n.s, n.f)); marks.push({ s:n.s, f:n.f, label:lb(n), sub:sb(n), cls:[pc === key ? 'root' : what === 'scale' && st.hlChord !== false && ct.includes(pc) ? 'chord' : '', hot && hot.s === n.s && hot.f === n.f ? 'target' : ''].join(' ') }); });
       board.set(marks);
       const inf = $('#shInfo', b);
       if (inf) inf.innerHTML = `<b>${title()}</b> · ${p.label} <small>(${p.fr === 0 ? 'al aire' : 'desde el traste ' + p.fr})</small> · ${what === 'chord' ? 'el acorde' : what === 'arp' ? 'arpegio' : 'escala'}`;
+      const ex = $('#shExp', b);
+      if (ex){
+        const L = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a.join('');
+        const cid = arpId(), cpcs = shPcs(key, cid), cn = arp ? chSym(key, arp) : `${NAMES[S.names][key]} ${q === 'm' ? 'menor' : 'mayor'}`;
+        const cl = L(cpcs.map(pc => NAMES[S.names][pc])), dg = L(chT(cid).dg);
+        const spc = SC_IV[scale()].map(i => pcOf(key + i));
+        ex.innerHTML = what === 'chord' ? `<b>Acorde de ${cn}:</b> ${cl} (grados ${dg}). Son las notas que suenan juntas.${views.includes('scale') ? ' Para ver las 7 notas de la escala, tocá <b>Escala</b>.' : ''}`
+          : what === 'arp' ? `<b>Arpegio de ${cn}:</b> las notas del acorde (${cl}), repartidas en todas las cuerdas para tocarlas de a una.${views.includes('scale') ? ' Con <b>Escala</b> ves todas las notas de la tonalidad.' : ''}`
+          : `<b>${st.scale && SC_NAME[st.scale] ? SC_NAME[st.scale] : 'Escala'} de ${NAMES[S.names][key]}${st.scale ? '' : q === 'm' ? ' menor' : ' mayor'}:</b> ${L(spc.map(pc => NAMES[S.names][pc]))}.${st.hlChord !== false ? ` En <b style="color:#79c97b">verde</b>, las del acorde (${cl}): las más seguras para empezar y terminar frases.` : ''}`;
+      }
     };
     const P0 = posList();
     b.innerHTML = `${st.html ? `<div class="cm-info">${st.html()}</div>` : ''}
       ${st.keySel ? `<div class="jm-row"><span>Tonalidad</span><select id="shKey">${[...Array(12).keys()].map(pc => `<option value="${pc}" ${pc === key ? 'selected' : ''}>${NAMES[S.names][pc]}</option>`).join('')}</select>${st.qSel ? chips('shq', [['M', 'mayor'], ['m', 'menor']], q) : ''}</div>` : ''}
       ${st.arpSel ? `<div class="jm-row"><span>Acorde</span>${chips('sha', st.arpSel.map(id => [id, `${chT(id).sym || 'mayor'} <small>${chT(id).dg.join(' ')}</small>`]), arp)}</div>` : ''}
-      <div class="jm-row"><span>${sys === '3nps' ? 'Posición' : 'Forma'}</span><div id="shPos">${chips('shp', P0.map((p, i) => [String(i), p.short]), String(pi))}</div></div>
-      <div class="jm-row">${views.length > 1 ? chips('shw', views.map(v => [v, { chord:'Acorde', arp:'Arpegio', scale:'Escala' }[v]]), what) : ''}${chips('shl', [['deg', 'Grados'], ['notes', 'Notas'], ['fing', 'Dedos'], ['none', 'Nada']], lab)}<div class="seg sh-all"><button class="${all ? 'on' : ''}" id="shAll">Ver las demás ${sys === '3nps' ? 'posiciones' : 'formas'}</button></div></div>
+      <div class="jm-row"><span>Dónde</span><div id="shPos">${chips('shp', P0.map((p, i) => [String(i), p.label]), String(pi))}</div></div>
+      ${views.length > 1 ? `<div class="jm-row"><span>Ver</span>${chips('shw', views.map(v => [v, { chord:'Acorde', arp:'Arpegio', scale:'Escala' }[v]]), what)}</div>` : ''}
+      <div class="jm-row"><span>Mostrar</span>${chips('shl', [['both', 'Notas y grados'], ['notes', 'Notas'], ['deg', 'Grados'], ['fing', 'Dedos'], ['none', 'Nada']], lab)}<div class="seg sh-all"><button class="${all ? 'on' : ''}" id="shAll">Ver las demás ${sys === '3nps' ? 'posiciones' : 'formas'}</button></div></div>
       <div class="sh-info" id="shInfo"></div>
       <div class="boardwrap" id="shBoard"></div>
-      <div class="legend"><span><i style="background:var(--amber)"></i>Tónica</span>${what === 'scale' && st.hlChord !== false ? '<span><i style="background:#79c97b"></i>Notas del acorde: las más seguras</span>' : ''}<span><i style="background:var(--ink)"></i>${what === 'chord' ? 'Notas del acorde' : what === 'arp' ? 'Notas del arpegio' : 'Resto de la escala'}</span>${all ? '<span><i style="background:rgba(241,232,218,.25)"></i>Las otras formas: se pegan una con otra</span>' : ''}</div>
+      <p class="sh-exp" id="shExp"></p>
+      <div class="legend"><span><i style="background:var(--amber)"></i>Tónica (grado 1)</span>${what === 'scale' && st.hlChord !== false ? '<span><i style="background:#79c97b"></i>Notas del acorde: las más seguras</span>' : ''}<span><i style="background:var(--ink)"></i>${what === 'chord' ? 'Notas del acorde' : what === 'arp' ? 'Notas del arpegio' : 'Resto de la escala'}</span>${all ? '<span><i style="background:rgba(241,232,218,.25)"></i>Las otras formas: se pegan una con otra</span>' : ''}</div>
       <div class="rt-btns"><button class="btn" id="shPlay">🔊 Escuchar</button><button class="btn ghost" id="shNext">Siguiente ${sys === '3nps' ? 'posición' : 'forma'} →</button></div>`;
     board = makeBoard($('#shBoard', b), { frets:17 });
     const redraw = () => { T.forEach(clearTimeout); T = []; draw(); };
     const bindPos = () => bindChips($('#shPos', b), (k, v) => { pi = +v; redraw(); });
-    const rebuild = () => { const P = posList(); pi = Math.min(pi, P.length - 1); $('#shPos', b).innerHTML = chips('shp', P.map((p, i) => [String(i), p.short]), String(pi)); bindPos(); redraw(); };
+    const rebuild = () => { const P = posList(); pi = Math.min(pi, P.length - 1); $('#shPos', b).innerHTML = chips('shp', P.map((p, i) => [String(i), p.label]), String(pi)); bindPos(); redraw(); };
     $$('.chips', b).forEach(c => { if (c.dataset.k === 'shp') return; c.addEventListener('click', e => {
       const x = e.target.closest('button'); if (!x) return;
       $$('button', c).forEach(y => y.classList.toggle('on', y === x));
@@ -8153,14 +8185,14 @@ Object.assign(CAM_STEPS, {
     const bpmOf = () => Math.round((st.bpm || 80) * ({ e:1, t:0.85, s:0.72, x:0.6 }[sub]) * (pat === 'ud' ? 1 : 0.92));
     b.innerHTML = `${st.html ? `<div class="cm-info">${st.html()}</div>` : ''}
       <div class="jm-set">
-        ${st.fixPos ? '' : `<div class="jm-row"><span>${sys === '3nps' ? 'Posición' : 'Forma'}</span>${chips('rp', P.map((p, i) => [String(i), p.short]), String(pi))}</div>`}
+        ${st.fixPos ? '' : `<div class="jm-row"><span>Dónde</span>${chips('rp', P.map((p, i) => [String(i), p.label]), String(pi))}</div>`}
         ${pats.length > 1 ? `<div class="jm-row"><span>Patrón</span>${chips('rt', pats.map(k => [k, RUN_PATS[k].n]), pat)}</div>` : ''}
         ${subs.length > 1 ? `<div class="jm-row"><span>Figura</span>${chips('rs', subs.map(k => [k, `${RUN_SUB[k].n} <small>${RUN_SUB[k].d}</small>`]), sub)}</div>` : ''}
         ${techs.length > 1 ? `<div class="jm-row"><span>Técnica</span>${chips('rq', techs.map(k => [k, TECH[k]]), tech)}</div>` : ''}
       </div>
       <div class="boardwrap sm" id="rnBoard"></div><div id="rnLick"></div>`;
     board = makeBoard($('#rnBoard', b), { frets:17 });
-    const mark = hot => { const ns = notesOf(P[pi]); board.set(ns.map(n => ({ s:n.s, f:n.f, label:DEGN[pcOf(midiAt(n.s, n.f) - key)], cls:[pcOf(midiAt(n.s, n.f)) === key ? 'root' : '', hot && hot.s === n.s && hot.f === n.f ? 'target' : ''].join(' ') }))); };
+    const mark = hot => { const ns = notesOf(P[pi]); board.set(ns.map(n => ({ s:n.s, f:n.f, label:nn(midiAt(n.s, n.f)), sub:DEGN[pcOf(midiAt(n.s, n.f) - key)], cls:[pcOf(midiAt(n.s, n.f)) === key ? 'root' : '', hot && hot.s === n.s && hot.f === n.f ? 'target' : ''].join(' ') }))); };
     const build = () => {
       if (inner && api.onStop) api.onStop();
       const ns = notesOf(P[pi]), up = shSort(ns), seq = RUN_PATS[pat].f(up);
@@ -8859,6 +8891,208 @@ const DESAF5 = { id:'e5des', e:5, n:17, des:true, t:'Desafío avanzado', s:'Todo
 ]};
 
 LECC.push(...LECC_E5, DESAF5);
+/* ============ Sacar temas: un audio propio, más lento, en loop y con otro tono (SoundTouch, sin IA y sin internet) ============ */
+// Los audios quedan guardados en este dispositivo (IndexedDB); lo demás (loop, marcadores, velocidad, tono) en store 'temas'
+const TDB = {
+  db:null,
+  open(){ return this.db ? Promise.resolve(this.db) : new Promise((ok, ko) => { const r = indexedDB.open('gf-temas', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(this.db = r.result); r.onerror = () => ko(r.error); }); },
+  async run(mode, fn){ const db = await this.open(); return new Promise((ok, ko) => { const t = db.transaction('f', mode), st = t.objectStore('f'), r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error); }); },
+  put(k, v){ return this.run('readwrite', s => s.put(v, k)); },
+  get(k){ return this.run('readonly', s => s.get(k)); },
+  del(k){ return this.run('readwrite', s => s.delete(k)); }
+};
+let ST_LIB = null;
+const stLib = () => ST_LIB ? Promise.resolve(ST_LIB) : import('./soundtouch.js').then(m => (ST_LIB = m));
+const TM = { cur:null, buf:null };
+const tmList = () => store.get('temas', []);
+const tmSave = m => { const l = tmList().filter(x => x.id !== m.id); l.unshift(m); store.set('temas', l.slice(0, 12)); };
+const fmtS = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${String(Math.floor(s)).padStart(2, '0')}`; };
+const SEMI = [[-2, '−1 tono'], [-1, '−½'], [0, 'Original'], [1, '+½'], [2, '+1 tono']];
+const SEMI_TXT = { '-2':'El tema baja un tono entero.', '-1':'El tema baja medio tono.', '0':'El tema suena tal cual está grabado.',
+  '1':'Para temas grabados <b>½ tono abajo</b> (Guns N’ Roses, Pearl Jam, Hendrix, Stevie Ray Vaughan…): ahora suena como en afinación estándar. Tocás con tu guitarra afinada normal y en los mismos trastes de la tab.',
+  '2':'Para temas grabados <b>1 tono abajo</b> (D estándar, muchos de grunge y metal): suena como en estándar.' };
+
+VIEWS.temas = () => {
+  let P = null;   // reproductor del tema abierto
+  const head = `<div class="ghead"><button class="back" data-go="home">← Inicio</button><h2><small>PRACTICAR</small>Sacar temas</h2></div>`;
+  function list(msg){
+    if (P){ P.kill(); P = null; }
+    const L = tmList();
+    view.innerHTML = head + `<p class="hm-intro">Cargá el mp3 de un tema (o un video con audio) para tocar encima: <b>más lento sin cambiar el tono</b>, <b>repitiendo un pedacito</b> y con el <b>tono ajustado</b> a tu afinación. El audio queda solo en este dispositivo.</p>
+      <div class="panel tm-load"><label class="btn big" for="tmFile">📂 Cargar audio</label><input type="file" id="tmFile" accept="audio/*,video/*" hidden><span class="sg-sign" id="tmMsg">${msg || 'mp3, m4a, wav, ogg o un video mp4'}</span></div>
+      ${L.length ? `<h3 class="sec-h">Tus temas</h3><div class="hb-list">${L.map(m => `<div class="hb-row tm-row" data-open="${esc(m.id)}" role="button" tabindex="0"><span class="ic">🎵</span><span class="tx"><b>${esc(m.name)}</b><span>${fmtS(m.dur)} · ${m.semi ? SEMI.find(x => x[0] === m.semi)[1] + ' · ' : ''}${m.speed}%${m.marks && m.marks.length ? ' · ' + m.marks.length + ' marcadores' : ''}</span></span><button class="t-more" data-del="${esc(m.id)}" title="Quitar">✕</button><span class="ar">›</span></div>`).join('')}</div>` : ''}`;
+    $('#tmFile').onchange = e => { const f = e.target.files[0]; if (f) loadFile(f); };
+    $$('[data-del]').forEach(b => b.onclick = async e => { e.stopPropagation(); const id = b.dataset.del; store.set('temas', tmList().filter(x => x.id !== id)); try { await TDB.del(id); } catch (er){} list(); });
+    $$('[data-open]').forEach(b => b.onclick = () => openSaved(b.dataset.open));
+  }
+  const busy = t => { const m = $('#tmMsg'); if (m) m.textContent = t; };
+  async function decode(ab){ const ctx = ac(); return await ctx.decodeAudioData(ab); }
+  async function loadFile(f){
+    busy('Cargando… (un tema largo tarda unos segundos)');
+    try {
+      const ab = await f.arrayBuffer(), buf = await decode(ab.slice(0));
+      const id = f.name + ':' + f.size, old = tmList().find(x => x.id === id);
+      const m = old || { id, name:f.name.replace(/\.[^.]+$/, ''), dur:buf.duration, speed:100, semi:0, A:null, B:null, loop:false, marks:[], key:9, q:'m', sc:'pm', pos:0, up:false };
+      m.dur = buf.duration;
+      let saved = true; try { await TDB.put(id, f); } catch (er){ saved = false; }
+      tmSave(m); player(m, buf, saved ? '' : 'No se pudo guardar el audio en el dispositivo: la próxima vez vas a tener que cargarlo de nuevo.');
+    } catch (er){ busy('No se pudo abrir ese archivo. Probá con un mp3.'); }
+  }
+  async function openSaved(id){
+    const m = tmList().find(x => x.id === id); if (!m) return;
+    busy('Abriendo…');
+    try {
+      const f = await TDB.get(id);
+      if (!f){ list(`No encontré el audio de "${m.name}" en este dispositivo: cargalo de nuevo (los marcadores se mantienen).`); return; }
+      const buf = await decode(await f.arrayBuffer());
+      m.last = Date.now(); tmSave(m); player(m, buf);
+    } catch (er){ list('No se pudo abrir el audio. Cargalo de nuevo.'); }
+  }
+  function player(m, buf, warn){
+    const ctx = ac(), dur = buf.duration;
+    let sh = null, playing = false, raf = 0, loops = 0, editMk = false, drag = null, board = null;
+    const gain = ctx.createGain(); gain.gain.value = 0.9; gain.connect(ctx.destination);
+    const save = () => tmSave(m);
+    const now = () => sh ? Math.min(dur, sh.timePlayed) : (m.pos || 0);
+    view.innerHTML = head + `${warn ? `<div class="cm-fb bad">${warn}</div>` : ''}
+      <div class="panel tm-pl">
+        <div class="tm-top"><b class="tm-name">🎵 <span id="tmName"></span></b><button class="btn ghost" id="tmBack">Cambiar de tema</button></div>
+        <canvas id="tmWave" class="tm-wave"></canvas>
+        <div class="tm-mks" id="tmMks"></div>
+        <div class="tm-tr">
+          <div class="tm-row"><button class="btn ghost" id="tmRw" title="Atrás 5 s (←)">⏪ 5 s</button><button class="btn big" id="tmPlay">▶ Tocar <kbd>Espacio</kbd></button><button class="btn ghost" id="tmFw" title="Adelante 5 s (→)">5 s ⏩</button><span class="tm-time" id="tmTime"></span></div>
+          <div class="tm-row tm-ab"><button class="btn ghost" id="tmA">Marcar A</button><span class="tm-abv" id="tmAv"></span><button class="btn ghost" id="tmB">Marcar B</button><span class="tm-abv" id="tmBv"></span><button class="btn ghost ${m.loop ? 'on' : ''}" id="tmLoop">🔁 Repetir A-B</button></div>
+        </div>
+        <p class="cm-note tm-help">Arrastrá sobre la onda para elegir el pedacito a repetir, o tocá en la onda para ir a ese momento.</p>
+      </div>
+      <div class="panel">
+        <div class="jm-row"><span>Velocidad</span><input type="range" min="40" max="100" step="5" id="tmSp" style="flex:1;min-width:150px"><b class="tm-big" id="tmSpv"></b></div>
+        <div class="jm-row" style="margin-top:8px"><span></span>${chips('tmsp', [['50', '50%'], ['60', '60%'], ['70', '70%'], ['85', '85%'], ['100', '100%']], String(m.speed))}<div class="seg"><button id="tmUp" class="${m.up ? 'on' : ''}">📈 Subir +5% en cada vuelta</button></div></div>
+        <p class="cm-note">El tono no cambia aunque lo pongas lento. Con <b>Subir +5% en cada vuelta</b>, cada vez que se repite el pedacito va un poco más rápido, hasta el 100%.</p>
+      </div>
+      <div class="panel">
+        <div class="jm-row"><span>Tono del tema</span>${chips('tmsm', SEMI.map(([v, l]) => [String(v), l]), String(m.semi))}</div>
+        <p class="sh-exp" id="tmSmTxt"></p>
+        <p class="cm-note">También podés dejar el tema <b>Original</b> y afinar tu guitarra igual que el tema (arriba, en la afinación: "½ tono abajo", y el Afinador te guía).</p>
+      </div>
+      <div class="panel">
+        <div class="jm-row"><span>En el mástil</span><select id="tmKey">${[...Array(12).keys()].map(pc => `<option value="${pc}" ${pc === m.key ? 'selected' : ''}>${NAMES[S.names][pc]}</option>`).join('')}</select>${chips('tmq', [['M', 'mayor'], ['m', 'menor']], m.q)}${chips('tmsc', [['p', 'Pentatónica'], ['e', 'Escala'], ['b', 'Blues']], m.sc === 'pm' || m.sc === 'pM' ? 'p' : m.sc === 'blues' ? 'b' : 'e')}</div>
+        <div class="boardwrap" id="tmBoard"></div>
+        <p class="cm-note">Elegí la tonalidad del tema y buscá las notas mientras suena. En naranja, la tónica. Si no sabés la tonalidad, probá: la nota en la que "descansa" el tema es la tónica.</p>
+      </div>`;
+    $('#tmName').textContent = m.name;
+    // --- motor de audio
+    async function mk(){
+      const lib = await stLib();
+      sh = new lib.PitchShifter(ctx, buf, 4096);
+      sh.tempo = m.speed / 100; sh.pitchSemitones = m.semi;
+      sh.percentagePlayed = Math.min(0.999, (m.pos || 0) / dur);
+      sh.on('play', d => tick(d.timePlayed));
+    }
+    function tick(t){
+      if (m.loop && m.A != null && m.B != null && m.B > m.A + 0.2 && t >= m.B){
+        seek(m.A); loops++;
+        if (m.up && m.speed < 100){ m.speed = Math.min(100, m.speed + 5); applySpeed(); toast(`Vuelta ${loops + 1}: ${m.speed}%`); }
+        return;
+      }
+      if (t >= dur - 0.05){ pause(); seek(m.loop && m.A != null ? m.A : 0); }
+    }
+    async function play(){
+      if (!S.sound) return noSound();
+      if (!sh) await mk();
+      if (ctx.state !== 'running') await ctx.resume();
+      sh.connect(gain); playing = true; $('#tmPlay').innerHTML = '⏸ Pausa <kbd>Espacio</kbd>'; markPracticed();
+    }
+    function pause(){ if (sh && playing) sh.disconnect(); playing = false; m.pos = now(); save(); const b = $('#tmPlay'); if (b) b.innerHTML = '▶ Tocar <kbd>Espacio</kbd>'; }
+    function seek(t){ t = Math.max(0, Math.min(dur - 0.1, t)); m.pos = t; if (sh){ sh.percentagePlayed = t / dur; sh.timePlayed = t; } }
+    function applySpeed(){ if (sh) sh.tempo = m.speed / 100; $('#tmSp').value = m.speed; $('#tmSpv').textContent = m.speed + '%'; $$('[data-k="tmsp"] button').forEach(b => b.classList.toggle('on', +b.dataset.v === m.speed)); save(); }
+    // --- onda
+    const cv = $('#tmWave'), N = 900, peaks = new Float32Array(N);
+    { const ch = buf.getChannelData(0), step = Math.floor(ch.length / N); for (let i = 0; i < N; i++){ let mx = 0; for (let j = i * step, e = j + step; j < e; j += 8){ const v = Math.abs(ch[j]); if (v > mx) mx = v; } peaks[i] = mx; } let top = 0; peaks.forEach(v => top = Math.max(top, v)); if (top) for (let i = 0; i < N; i++) peaks[i] /= top; }
+    function draw(){
+      const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1;
+      if (cv.width !== Math.round(W * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      const X = t => t / dur * W, a = drag && drag.moved ? Math.min(drag.a, drag.b) : m.A, b2 = drag && drag.moved ? Math.max(drag.a, drag.b) : m.B;
+      if (a != null && b2 != null){ g.fillStyle = m.loop || (drag && drag.moved) ? 'rgba(240,168,58,.22)' : 'rgba(240,168,58,.1)'; g.fillRect(X(a), 0, X(b2) - X(a), H); g.fillStyle = '#f0a83a'; g.fillRect(X(a) - 1, 0, 2, H); g.fillRect(X(b2) - 1, 0, 2, H); g.font = '700 11px system-ui'; g.fillText('A', X(a) + 3, 12); g.fillText('B', X(b2) + 3, 12); }
+      const bw = W / N; g.fillStyle = 'rgba(241,232,218,.45)';
+      for (let i = 0; i < N; i++){ const h = Math.max(1, peaks[i] * (H - 22)); g.fillRect(i * bw, (H - h) / 2 + 4, Math.max(1, bw - 0.6), h); }
+      (m.marks || []).forEach(k => { g.fillStyle = '#6cc4f0'; g.fillRect(X(k.t) - 1, H - 10, 2, 10); });
+      const t = now(); g.fillStyle = '#fff'; g.fillRect(X(t) - 1, 0, 2, H);
+      const tt = $('#tmTime'); if (tt) tt.textContent = `${fmtS(t)} / ${fmtS(dur)}`;
+    }
+    const loopF = () => { draw(); raf = requestAnimationFrame(loopF); };
+    const tAt = e => { const r = cv.getBoundingClientRect(); return Math.max(0, Math.min(dur, (e.clientX - r.left) / r.width * dur)); };
+    cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); drag = { a:tAt(e), b:tAt(e), x:e.clientX, moved:false }; };
+    cv.onpointermove = e => { if (!drag) return; drag.b = tAt(e); if (Math.abs(e.clientX - drag.x) > 6) drag.moved = true; };
+    cv.onpointerup = () => {
+      if (!drag) return;
+      if (drag.moved){ m.A = Math.min(drag.a, drag.b); m.B = Math.max(drag.a, drag.b); m.loop = true; $('#tmLoop').classList.add('on'); seek(m.A); abTxt(); save(); }
+      else seek(drag.a);
+      drag = null;
+    };
+    // --- A-B
+    const abTxt = () => {
+      $('#tmAv').innerHTML = m.A != null ? `${fmtS(m.A)}.${Math.floor((m.A % 1) * 10)} <button class="t-more" data-n="A-">‹</button><button class="t-more" data-n="A+">›</button>` : '—';
+      $('#tmBv').innerHTML = m.B != null ? `${fmtS(m.B)}.${Math.floor((m.B % 1) * 10)} <button class="t-more" data-n="B-">‹</button><button class="t-more" data-n="B+">›</button>` : '—';
+      $$('[data-n]').forEach(b => b.onclick = () => { const k = b.dataset.n[0], d = b.dataset.n[1] === '+' ? 0.1 : -0.1; m[k] = Math.max(0, Math.min(dur, m[k] + d)); abTxt(); save(); });
+    };
+    $('#tmA').onclick = () => { m.A = now(); if (m.B != null && m.B <= m.A) m.B = null; abTxt(); save(); };
+    $('#tmB').onclick = () => { m.B = now(); if (m.A == null || m.A >= m.B) m.A = Math.max(0, m.B - 4); m.loop = true; $('#tmLoop').classList.add('on'); seek(m.A); abTxt(); save(); };
+    $('#tmLoop').onclick = () => { if (m.A == null || m.B == null){ toast('Primero marcá A y B (o arrastrá sobre la onda)'); return; } m.loop = !m.loop; $('#tmLoop').classList.toggle('on', m.loop); if (m.loop && (now() < m.A || now() > m.B)) seek(m.A); save(); };
+    // --- marcadores
+    function mks(){
+      const L = (m.marks || []).slice().sort((a, b) => a.t - b.t);
+      $('#tmMks').innerHTML = L.map((k, i) => editMk ? `<span class="tm-mk ed"><input value="${esc(k.n)}" data-mi="${i}" maxlength="20"><button class="t-more" data-md="${i}">✕</button></span>` : `<button class="tm-mk" data-mt="${k.t}">${esc(k.n)} <small>${fmtS(k.t)}</small></button>`).join('')
+        + `<button class="tm-mk add" id="tmMkAdd">＋ Marcador</button>${L.length ? `<button class="tm-mk add" id="tmMkEd">${editMk ? '✓ Listo' : '✎ Editar'}</button>` : ''}`;
+      m.marks = L;
+      $$('[data-mt]').forEach(b => b.onclick = () => seek(+b.dataset.mt));
+      $$('[data-mi]').forEach(x => x.oninput = () => { m.marks[+x.dataset.mi].n = x.value || 'Parte'; save(); });
+      $$('[data-md]').forEach(x => x.onclick = () => { m.marks.splice(+x.dataset.md, 1); save(); mks(); });
+      $('#tmMkAdd').onclick = () => { m.marks.push({ t:now(), n:['Intro', 'Riff', 'Estrofa', 'Estribillo', 'Puente', 'Solo'][m.marks.length] || `Parte ${m.marks.length + 1}` }); save(); mks(); };
+      if ($('#tmMkEd')) $('#tmMkEd').onclick = () => { editMk = !editMk; mks(); };
+    }
+    // --- mástil
+    function neck(){
+      const sc = m.sc === 'blues' ? 'blues' : m.sc === 'pm' || m.sc === 'pM' ? (m.q === 'M' ? 'pM' : 'pm') : (m.q === 'M' ? 'maj' : 'nat');
+      const key = m.q === 'M' && sc === 'blues' ? pcOf(m.key + 9) : m.key;   // blues en mayor: la de su relativa menor
+      board.set(impNotes(sc, key, 'all', 15).map(n => { const pc = pcOf(midiAt(n.s, n.f)); return { s:n.s, f:n.f, label:nn(midiAt(n.s, n.f)), cls:pc === m.key ? 'root' : '' }; }));
+    }
+    // --- controles
+    $('#tmBack').onclick = () => list();
+    $('#tmPlay').onclick = () => playing ? pause() : play();
+    $('#tmRw').onclick = () => seek(now() - 5);
+    $('#tmFw').onclick = () => seek(now() + 5);
+    $('#tmSp').oninput = e => { m.speed = +e.target.value; applySpeed(); };
+    $('#tmUp').onclick = () => { m.up = !m.up; $('#tmUp').classList.toggle('on', m.up); save(); };
+    $('#tmKey').onchange = e => { m.key = +e.target.value; save(); neck(); };
+    bindChips(view, (k, v) => {
+      if (k === 'tmsp'){ m.speed = +v; applySpeed(); }
+      else if (k === 'tmsm'){ m.semi = +v; if (sh) sh.pitchSemitones = m.semi; $('#tmSmTxt').innerHTML = SEMI_TXT[v]; save(); }
+      else if (k === 'tmq'){ m.q = v; save(); neck(); }
+      else if (k === 'tmsc'){ m.sc = v === 'p' ? 'pm' : v === 'b' ? 'blues' : 'nat'; save(); neck(); }
+    });
+    $('#tmSmTxt').innerHTML = SEMI_TXT[m.semi];
+    board = makeBoard($('#tmBoard'), { frets:15 });
+    applySpeed(); abTxt(); mks(); neck(); loopF();
+    P = {
+      kill(){ pause(); cancelAnimationFrame(raf); try { gain.disconnect(); } catch (e){} if (sh) sh.off(); sh = null; },
+      key(e){
+        if (e.target && e.target.tagName === 'INPUT') return false;
+        if (e.code === 'Space'){ if (!e.repeat) $('#tmPlay').click(); return true; }
+        if (e.code === 'ArrowLeft'){ seek(now() - 5); return true; }
+        if (e.code === 'ArrowRight'){ seek(now() + 5); return true; }
+        if (e.code === 'KeyA'){ $('#tmA').click(); return true; }
+        if (e.code === 'KeyB'){ $('#tmB').click(); return true; }
+        if (e.code === 'KeyL'){ $('#tmLoop').click(); return true; }
+        return false;
+      }
+    };
+  }
+  list();
+  return { cleanup(){ if (P) P.kill(); P = null; }, key(e){ return P ? P.key(e) : false; } };
+};
+
 /* ============ Práctica libre: Técnica avanzada (en Velocidad) y Todo el mástil (en Mástil) ============ */
 const PATS_ALL = ['ud', 'g3', 'g4', 'th', 'zz'], SUBS_ALL = ['e', 't', 's', 'x'];
 const TEC_ITEMS = [
